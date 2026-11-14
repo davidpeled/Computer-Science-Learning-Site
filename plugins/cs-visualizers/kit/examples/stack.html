@@ -1189,6 +1189,133 @@ pre {
   }
 }
 
+/* Tree and binary tree renderer */
+.kit-tree-stage {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
+}
+.kit-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+.kit-tree-field {
+  position: relative;
+  width: 100%;
+}
+.kit-tree-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kit-tree-edge {
+  stroke: color-mix(in oklch, var(--color-ink-muted) 50%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: opacity var(--kit-ms, 0ms) var(--ease-out);
+}
+.kit-tree-edge.mark-focus { stroke: var(--color-viz-focus); stroke-width: 3; }
+.kit-tree-edge.mark-change { stroke: var(--color-viz-change); stroke-width: 3; }
+.kit-tree-edge.mark-settled { stroke: var(--color-viz-settled); stroke-width: 3; }
+.kit-tree-edge.mark-accent { stroke: var(--color-viz-accent); stroke-width: 3; }
+.kit-tree-edge.mark-dim { stroke: color-mix(in oklch, var(--color-ink-muted) 20%, transparent); }
+.kit-tree-node {
+  --fill: var(--color-viz-idle);
+  --fg: var(--color-ink);
+  position: absolute;
+  transition: opacity var(--kit-ms, 0ms) var(--ease-out);
+}
+.kit-tree-node.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
+.kit-tree-node.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
+.kit-tree-node.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
+.kit-tree-node.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-on-viz); }
+.kit-tree-node.mark-dim { --fill: var(--color-viz-dim); }
+.kit-tree-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: background-color, color;
+  transition-timing-function: ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-tree-label.kit-tree-round {
+  border-radius: 9999px;
+}
+.kit-tree-badge {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  color: var(--color-ink-soft);
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--kit-ms, 0ms) var(--ease-out);
+}
+.kit-tree-badge i {
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-surface-sunken);
+  font-style: normal;
+}
+.kit-tree-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+.kit-tree-strip-title {
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-tree-chips {
+  display: contents;
+}
+.kit-tree-none {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+.kit-tree-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-viz-idle);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kit-tree-chip.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
+.kit-tree-chip.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
+.kit-tree-chip.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
+.kit-tree-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+.kit-tree-chip.mark-dim { background: var(--color-viz-dim); }
+@media (min-width: 640px) {
+  .kit-tree-label {
+    font-size: 0.875rem;
+  }
+  .kit-tree-badge {
+    font-size: 0.75rem;
+  }
+}
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 160">
@@ -1566,7 +1693,10 @@ function validateScenario(sc) {
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR) add('"kind" must be "diagram", "array", "buckets", "stack" or "queue".');
+  var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree" or "binary-tree".');
+  }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -1747,6 +1877,96 @@ function validateScenario(sc) {
         if (!linearIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
         if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
       });
+    });
+  }
+
+  if (TREE) {
+    // Limits mirror the site's tree-layout.ts (TREE_*); scripts/kit.test.mjs checks they agree.
+    var treeBinary = sc.kind === "binary-tree";
+    var treeLimits = treeBinary ? { label: 3, nodes: 11, leaves: 0 } : { label: 6, nodes: 16, leaves: 7 };
+    var treeById = {};
+    var treeNodes = Array.isArray(sc.nodes) ? sc.nodes : [];
+    if (!treeNodes.length) add('"nodes" must be a non-empty array. The first node is the root.');
+    if (treeNodes.length > treeLimits.nodes) add("A " + sc.kind + " page has room for " + treeLimits.nodes + " nodes at most; draw the part that matters.");
+    if (sc.strip !== undefined && (typeof sc.strip !== "string" || !sc.strip || sc.strip.length > 20)) add('"strip" must be a short title such as "Visited".');
+    treeNodes.forEach(function (n, i) {
+      var where = "nodes[" + i + "]";
+      if (!n || typeof n.id !== "string" || !n.id) return add(where + ': "id" is required.');
+      where += ' ("' + n.id + '")';
+      if (treeById[n.id]) add(where + ": duplicate id.");
+      treeById[n.id] = n;
+      if (typeof n.label !== "string" || !n.label || n.label.length > treeLimits.label) {
+        add(where + ': "label" must be 1 to ' + treeLimits.label + " characters (it is drawn inside the node).");
+      }
+      if (!Array.isArray(n.children)) add(where + ': "children" must be an array of node ids (use [] for a leaf).');
+    });
+    var treeParents = {};
+    treeNodes.forEach(function (n) {
+      if (!n || !Array.isArray(n.children)) return;
+      var where = 'node "' + n.id + '"';
+      if (treeBinary && n.children.length > 2) add(where + ": a binary tree node has at most two children, written [left, right].");
+      n.children.forEach(function (child) {
+        if (child === null) {
+          if (!treeBinary) add(where + ': null is only for "binary-tree", to say a left or right side is empty.');
+          return;
+        }
+        if (typeof child !== "string" || !treeById[child]) return add(where + ': child "' + child + '" is not a node id.');
+        if (treeParents[child] !== undefined) add(where + ': child "' + child + '" already has the parent "' + treeParents[child] + '". In a tree every node has exactly one parent.');
+        treeParents[child] = n.id;
+      });
+    });
+    var treeRoot = treeNodes[0];
+    if (treeRoot && treeParents[treeRoot.id] !== undefined) add("The first node is the root, so no node may list it as a child.");
+    var treeReached = {};
+    (function reach(id) {
+      var node = treeById[id];
+      if (!node || treeReached[id]) return;
+      treeReached[id] = true;
+      (Array.isArray(node.children) ? node.children : []).forEach(function (child) {
+        if (typeof child === "string") reach(child);
+      });
+    })(treeRoot && treeRoot.id);
+    treeNodes.forEach(function (n) {
+      if (n && treeById[n.id] === n && !treeReached[n.id]) add('node "' + n.id + '" is not connected to the root (the first node).');
+    });
+    if (!treeBinary) {
+      var treeLeaves = treeNodes.filter(function (n) {
+        return n && Array.isArray(n.children) && n.children.length === 0;
+      }).length;
+      if (treeLeaves > treeLimits.leaves) add("A tree page has room for " + treeLimits.leaves + " leaves at most, but this one has " + treeLeaves + ".");
+    }
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!treeById[id]) add(where + ': marks refers to unknown node "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of node ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!treeById[id]) add(where + ': hidden refers to unknown node "' + id + '".');
+          });
+      }
+      if (step.visited !== undefined) {
+        if (!Array.isArray(step.visited)) add(where + ': "visited" must be an array of node ids.');
+        else
+          step.visited.forEach(function (id, n) {
+            if (!treeById[id]) add(where + ': visited refers to unknown node "' + id + '".');
+            else if (step.visited.indexOf(id) !== n) add(where + ': visited lists "' + id + '" twice.');
+          });
+        if (step.visited.length && sc.strip === undefined) add(where + ': "visited" needs a top-level "strip" title, such as "strip": "Visited".');
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of node id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!treeById[id]) add(where + ': badges refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
+          });
+      }
     });
   }
 
@@ -1967,6 +2187,122 @@ function queueLayout(waiting, items, done) {
         front: first === undefined ? null : { x: places[first].x, y: QUEUE_TAG_Y, z: 0 },
         back: last === undefined ? null : { x: places[last].x, y: QUEUE_TAG_Y, z: 0 },
     };
+}
+
+/**
+ * Pure layout for the tree renderer (general trees and binary trees).
+ * Single source of truth, like the stack and queue layout:
+ *
+ *  - the site's TreeView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same tree.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every top-level name
+ * is prefixed (TREE_, tree) because the kit inlines all geometry files into one scope.
+ *
+ * The layout is computed from the whole tree, hidden nodes included, so a node that appears
+ * later never pushes the others around. All coordinates are percents of the stage: x of its
+ * width, y of its height.
+ *
+ *  - general tree: leaves take the slots left to right, and a parent is centered over its children.
+ *  - binary tree: every node takes the slot of its position in the in-order walk (left subtree,
+ *    node, right subtree), so a missing child leaves a visible gap and left stays left.
+ */
+/** Longest label that fits a node. Both limits are enforced by the kit's validator. */
+const TREE_LABEL_MAX = 6;
+const TREE_BINARY_LABEL_MAX = 3;
+const TREE_MAX_NODES = 16;
+const TREE_MAX_LEAVES = 7;
+const TREE_BINARY_MAX_NODES = 11;
+const TREE_GENERAL_W = 13;
+const TREE_GENERAL_H = 7; // in stage-width units, like every y below until the final conversion
+const TREE_BINARY_W = 8;
+const TREE_BINARY_H = 8;
+const TREE_BADGE_ROOM = 5;
+function treeClamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+function treeLayout(nodes, binary) {
+    const byId = {};
+    nodes.forEach(function (node) {
+        byId[node.id] = node;
+    });
+    const depths = {};
+    const slots = {};
+    let next = 0;
+    let deepest = 0;
+    function place(id, depth) {
+        var _a, _b;
+        depths[id] = depth;
+        if (depth > deepest)
+            deepest = depth;
+        const children = byId[id].children;
+        if (binary) {
+            const left = (_a = children[0]) !== null && _a !== void 0 ? _a : null;
+            const right = (_b = children[1]) !== null && _b !== void 0 ? _b : null;
+            if (left !== null)
+                place(left, depth + 1);
+            slots[id] = next++;
+            if (right !== null)
+                place(right, depth + 1);
+            return;
+        }
+        const kids = children.filter(function (child) {
+            return child !== null;
+        });
+        if (kids.length === 0) {
+            slots[id] = next++;
+            return;
+        }
+        kids.forEach(function (child) {
+            place(child, depth + 1);
+        });
+        slots[id] = (slots[kids[0]] + slots[kids[kids.length - 1]]) / 2;
+    }
+    if (nodes.length > 0)
+        place(nodes[0].id, 0);
+    const nodeW = binary ? TREE_BINARY_W : TREE_GENERAL_W;
+    const nodeHeight = binary ? TREE_BINARY_H : TREE_GENERAL_H;
+    const height = treeClamp(24 + 16 * deepest, 40, 80);
+    const margin = nodeW / 2 + 2;
+    const span = next - 1;
+    const top = nodeHeight / 2 + 2;
+    const bottom = nodeHeight / 2 + TREE_BADGE_ROOM + 2;
+    const pitch = deepest > 0 ? (height - top - bottom) / deepest : 0;
+    const spots = {};
+    Object.keys(depths).forEach(function (id) {
+        spots[id] = {
+            x: span > 0 ? margin + (slots[id] * (100 - 2 * margin)) / span : 50,
+            y: ((deepest === 0 ? height / 2 : top + depths[id] * pitch) / height) * 100,
+        };
+    });
+    const nodeH = (nodeHeight / height) * 100;
+    const edges = [];
+    Object.keys(depths).forEach(function (id) {
+        byId[id].children.forEach(function (child) {
+            if (child === null)
+                return;
+            edges.push({
+                from: id,
+                to: child,
+                x1: spots[id].x,
+                y1: spots[id].y + nodeH / 2,
+                x2: spots[child].x,
+                y2: spots[child].y - nodeH / 2,
+            });
+        });
+    });
+    return { ratio: "100 / " + height, nodeW: nodeW, nodeH: nodeH, round: binary, spots: spots, depths: depths, edges: edges };
+}
+/**
+ * The mark an edge is drawn with: the shared mark when both ends have it (a path or a subtree lights up
+ * as one piece), "dim" when either end is out of play, and null for an ordinary edge.
+ */
+function treeEdgeMark(from, to) {
+    if (from === "dim" || to === "dim")
+        return "dim";
+    return from !== undefined && from === to ? from : null;
 }
 
 /*
@@ -2548,6 +2884,125 @@ function createLinear(stage, sc) {
   };
 }
 
+/* ───────────────────────── Tree and binary tree renderer ───────────────────────── */
+
+function createTree(stage, sc) {
+  var layout = treeLayout(sc.nodes, sc.kind === "binary-tree");
+  stage.classList.add("kit-tree-stage");
+  var wrap = el("div", "kit-tree");
+  var field = el("div", "kit-tree-field");
+  field.style.aspectRatio = layout.ratio;
+  wrap.appendChild(field);
+  stage.appendChild(wrap);
+
+  var canvas = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "class": "kit-tree-edges", "aria-hidden": "true" });
+  field.appendChild(canvas);
+  var edges = layout.edges.map(function (edge) {
+    var line = svg("line", { x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: edge.y2, "class": "kit-tree-edge" });
+    canvas.appendChild(line);
+    return { node: line, from: edge.from, to: edge.to };
+  });
+
+  var labels = {};
+  var nodes = {};
+  var badges = {};
+  sc.nodes.forEach(function (n) {
+    var spot = layout.spots[n.id];
+    var node = el("div", "kit-tree-node");
+    node.style.left = spot.x - layout.nodeW / 2 + "%";
+    node.style.top = spot.y - layout.nodeH / 2 + "%";
+    node.style.width = layout.nodeW + "%";
+    node.style.height = layout.nodeH + "%";
+    node.appendChild(el("span", layout.round ? "kit-tree-label kit-tree-round" : "kit-tree-label", n.label));
+    field.appendChild(node);
+    nodes[n.id] = node;
+    labels[n.id] = n.label;
+
+    var note = el("span", "kit-tree-badge");
+    note.style.left = spot.x - layout.nodeW + "%";
+    note.style.top = spot.y + layout.nodeH / 2 + "%";
+    note.style.width = layout.nodeW * 2 + "%";
+    note.appendChild(el("i"));
+    field.appendChild(note);
+    badges[n.id] = note;
+  });
+
+  var strip = null;
+  var chips = null;
+  if (sc.strip) {
+    strip = el("div", "kit-tree-strip");
+    strip.appendChild(el("span", "kit-tree-strip-title", sc.strip));
+    chips = el("span", "kit-tree-chips");
+    strip.appendChild(chips);
+    wrap.appendChild(strip);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var gone = {};
+    (step.hidden || []).forEach(function (id) {
+      gone[id] = true;
+    });
+    field.style.setProperty("--kit-ms", ms + "ms");
+    sc.nodes.forEach(function (n) {
+      nodes[n.id].style.opacity = gone[n.id] ? "0" : "1";
+      setMark(nodes[n.id], marks[n.id] || null, "mark-");
+      var text = (step.badges || {})[n.id];
+      badges[n.id].style.visibility = text === undefined ? "hidden" : "visible";
+      badges[n.id].style.opacity = gone[n.id] ? "0" : "1";
+      badges[n.id].firstChild.textContent = text === undefined ? "" : text;
+    });
+    edges.forEach(function (edge) {
+      edge.node.style.opacity = gone[edge.from] || gone[edge.to] ? "0" : "1";
+      edge.node.setAttribute("class", "kit-tree-edge");
+      var mark = treeEdgeMark(marks[edge.from], marks[edge.to]);
+      if (mark) edge.node.classList.add("mark-" + mark);
+    });
+    if (chips) {
+      chips.textContent = "";
+      var visited = step.visited || [];
+      if (!visited.length) chips.appendChild(el("span", "kit-tree-none", "nothing yet"));
+      visited.forEach(function (id) {
+        var chip = el("span", "kit-tree-chip", labels[id]);
+        if (marks[id]) chip.classList.add("mark-" + marks[id]);
+        chips.appendChild(chip);
+      });
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var gone = {};
+      (step.hidden || []).forEach(function (id) {
+        gone[id] = true;
+      });
+      var shown = sc.nodes.filter(function (n) {
+        return !gone[n.id];
+      });
+      var sentences = [];
+      shown.forEach(function (n) {
+        var names = n.children
+          .filter(function (child) {
+            return child !== null && !gone[child];
+          })
+          .map(function (child) {
+            return labels[child];
+          });
+        if (names.length) sentences.push(n.label + " has " + (names.length === 1 ? "child " : "children ") + names.join(", ") + ".");
+      });
+      var visited = (step.visited || []).map(function (id) {
+        return labels[id];
+      });
+      return (
+        (sc.kind === "binary-tree" ? "A binary tree" : "A tree") + " with " + shown.length + " " + (shown.length === 1 ? "node" : "nodes") + ". " +
+        sentences.join(" ") + (sc.strip ? " " + sc.strip + ": " + (visited.length ? visited.join(", ") : "nothing yet") + "." : "") + " " + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -2612,6 +3067,7 @@ function initVisualizer(root) {
     sc.kind === "array" ? createArray(stage, sc)
     : sc.kind === "buckets" ? createBuckets(stage, sc)
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
+    : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

@@ -18,6 +18,7 @@ Pick **one idea** from the change, the one a developer reading the diff would fi
 - objects or modules talking to each other, or the shape of an architecture → scenario `kind` `"diagram"`, field name `Architecture`, hue `262`
 - a procedure working over a list or collection → scenario `kind` `"array"`, field name `Algorithms`, hue `262`
 - a collection that hands items out in a fixed order, last in first out or first in first out → scenario `kind` `"stack"` or `"queue"`, field name `Data Structures`, hue `160`
+- a hierarchy: one root whose nodes contain other nodes, such as folders, menus, a parsed expression or a search tree → scenario `kind` `"tree"` (any number of children) or `"binary-tree"` (a left and a right), field name `Data Structures`, hue `160`
 
 If the change contains several unrelated ideas, make one page per idea, or ask the user which one they want.
 

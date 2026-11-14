@@ -2,6 +2,8 @@ import type { Topic } from "@/kernel";
 import type { DataStructuresCategory } from "../categories";
 import { stack } from "./stack";
 import { queue } from "./queue";
+import { tree } from "./tree";
+import { binaryTree } from "./binary-tree";
 // @new-topic-import
 
 /**
@@ -11,5 +13,7 @@ import { queue } from "./queue";
 export const dataStructuresTopics: Topic<DataStructuresCategory>[] = [
   stack,
   queue,
+  tree,
+  binaryTree,
   // @new-topic
 ];

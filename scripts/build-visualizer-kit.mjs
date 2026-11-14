@@ -6,7 +6,7 @@
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
  * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
- * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), and the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts).
+ * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts) and the tree layout (tree-layout.ts next to it).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -43,6 +43,7 @@ export const GEOMETRY_FILES = [
   join("algorithms", "visuals", "bucket-layout.ts"),
   join("algorithms", "visuals", "bubble-geometry.ts"),
   join("data-structures", "visuals", "linear-layout.ts"),
+  join("data-structures", "visuals", "tree-layout.ts"),
 ];
 
 /** Returns { "relative/path": "contents" } for every generated file. */

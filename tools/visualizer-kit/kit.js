@@ -577,6 +577,125 @@ function createLinear(stage, sc) {
   };
 }
 
+/* ───────────────────────── Tree and binary tree renderer ───────────────────────── */
+
+function createTree(stage, sc) {
+  var layout = treeLayout(sc.nodes, sc.kind === "binary-tree");
+  stage.classList.add("kit-tree-stage");
+  var wrap = el("div", "kit-tree");
+  var field = el("div", "kit-tree-field");
+  field.style.aspectRatio = layout.ratio;
+  wrap.appendChild(field);
+  stage.appendChild(wrap);
+
+  var canvas = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "class": "kit-tree-edges", "aria-hidden": "true" });
+  field.appendChild(canvas);
+  var edges = layout.edges.map(function (edge) {
+    var line = svg("line", { x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: edge.y2, "class": "kit-tree-edge" });
+    canvas.appendChild(line);
+    return { node: line, from: edge.from, to: edge.to };
+  });
+
+  var labels = {};
+  var nodes = {};
+  var badges = {};
+  sc.nodes.forEach(function (n) {
+    var spot = layout.spots[n.id];
+    var node = el("div", "kit-tree-node");
+    node.style.left = spot.x - layout.nodeW / 2 + "%";
+    node.style.top = spot.y - layout.nodeH / 2 + "%";
+    node.style.width = layout.nodeW + "%";
+    node.style.height = layout.nodeH + "%";
+    node.appendChild(el("span", layout.round ? "kit-tree-label kit-tree-round" : "kit-tree-label", n.label));
+    field.appendChild(node);
+    nodes[n.id] = node;
+    labels[n.id] = n.label;
+
+    var note = el("span", "kit-tree-badge");
+    note.style.left = spot.x - layout.nodeW + "%";
+    note.style.top = spot.y + layout.nodeH / 2 + "%";
+    note.style.width = layout.nodeW * 2 + "%";
+    note.appendChild(el("i"));
+    field.appendChild(note);
+    badges[n.id] = note;
+  });
+
+  var strip = null;
+  var chips = null;
+  if (sc.strip) {
+    strip = el("div", "kit-tree-strip");
+    strip.appendChild(el("span", "kit-tree-strip-title", sc.strip));
+    chips = el("span", "kit-tree-chips");
+    strip.appendChild(chips);
+    wrap.appendChild(strip);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var gone = {};
+    (step.hidden || []).forEach(function (id) {
+      gone[id] = true;
+    });
+    field.style.setProperty("--kit-ms", ms + "ms");
+    sc.nodes.forEach(function (n) {
+      nodes[n.id].style.opacity = gone[n.id] ? "0" : "1";
+      setMark(nodes[n.id], marks[n.id] || null, "mark-");
+      var text = (step.badges || {})[n.id];
+      badges[n.id].style.visibility = text === undefined ? "hidden" : "visible";
+      badges[n.id].style.opacity = gone[n.id] ? "0" : "1";
+      badges[n.id].firstChild.textContent = text === undefined ? "" : text;
+    });
+    edges.forEach(function (edge) {
+      edge.node.style.opacity = gone[edge.from] || gone[edge.to] ? "0" : "1";
+      edge.node.setAttribute("class", "kit-tree-edge");
+      var mark = treeEdgeMark(marks[edge.from], marks[edge.to]);
+      if (mark) edge.node.classList.add("mark-" + mark);
+    });
+    if (chips) {
+      chips.textContent = "";
+      var visited = step.visited || [];
+      if (!visited.length) chips.appendChild(el("span", "kit-tree-none", "nothing yet"));
+      visited.forEach(function (id) {
+        var chip = el("span", "kit-tree-chip", labels[id]);
+        if (marks[id]) chip.classList.add("mark-" + marks[id]);
+        chips.appendChild(chip);
+      });
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var gone = {};
+      (step.hidden || []).forEach(function (id) {
+        gone[id] = true;
+      });
+      var shown = sc.nodes.filter(function (n) {
+        return !gone[n.id];
+      });
+      var sentences = [];
+      shown.forEach(function (n) {
+        var names = n.children
+          .filter(function (child) {
+            return child !== null && !gone[child];
+          })
+          .map(function (child) {
+            return labels[child];
+          });
+        if (names.length) sentences.push(n.label + " has " + (names.length === 1 ? "child " : "children ") + names.join(", ") + ".");
+      });
+      var visited = (step.visited || []).map(function (id) {
+        return labels[id];
+      });
+      return (
+        (sc.kind === "binary-tree" ? "A binary tree" : "A tree") + " with " + shown.length + " " + (shown.length === 1 ? "node" : "nodes") + ". " +
+        sentences.join(" ") + (sc.strip ? " " + sc.strip + ": " + (visited.length ? visited.join(", ") : "nothing yet") + "." : "") + " " + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -641,6 +760,7 @@ function initVisualizer(root) {
     sc.kind === "array" ? createArray(stage, sc)
     : sc.kind === "buckets" ? createBuckets(stage, sc)
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
+    : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
