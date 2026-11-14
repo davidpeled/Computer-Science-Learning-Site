@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { KIT_DIR, buildKit, tokensToPlainCss } from "./build-visualizer-kit.mjs";
+import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const { validateScenario } = createRequire(import.meta.url)("../tools/visualizer-kit/validate.cjs");
@@ -42,7 +42,8 @@ describe("kit build", () => {
   it("keeps the kit folder entirely generated (no hand-written strays)", () => {
     const list = (dir, prefix = "") =>
       readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? list(join(dir, name), `${prefix}${name}/`) : [`${prefix}${name}`]));
-    expect(list(KIT_DIR).sort()).toEqual(Object.keys(buildKit()).sort());
+    // .DS_Store is macOS noise (browsing the folder creates it) and is gitignored, so it is not a hand-written file.
+    expect(list(KIT_DIR).filter((file) => !file.endsWith(".DS_Store")).sort()).toEqual(Object.keys(buildKit()).sort());
   });
 
   it("has one source for the diagram geometry: the site's geometry.ts", () => {
@@ -51,9 +52,25 @@ describe("kit build", () => {
     expect(template.match(/function endpoints\(/g)).toHaveLength(1);
     expect(template.match(/function restPoint\(/g)).toHaveLength(1);
     expect(template.match(/function bucketLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function stackLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function queueLayout\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
+  });
+
+  it("inlines geometry files that cannot collide: no imports, and no top-level name defined twice", () => {
+    const owner = new Map();
+    for (const file of GEOMETRY_FILES) {
+      const source = readFileSync(join(ROOT, "src/fields", file), "utf8");
+      expect(source, `${file} must be dependency-free`).not.toMatch(/^\s*import\b/m);
+      geometryToPlainJs(source); // throws if anything but plain exported declarations is left
+      for (const [, name] of source.matchAll(/^(?:export\s+)?(?:function|const)\s+([A-Za-z_$][\w$]*)/gm)) {
+        expect(owner.get(name), `"${name}" is defined in both ${owner.get(name)} and ${file}: the kit inlines them into one scope`).toBeUndefined();
+        owner.set(name, file);
+      }
+    }
+    expect(owner.size).toBeGreaterThan(10);
   });
 
   it("never puts a closing script tag inside inlined sources", () => {
@@ -71,6 +88,8 @@ describe("examples", () => {
       const scenario = html.match(/<script type="application\/json" id="scenario">([\s\S]*?)<\/script>/)?.[1];
       expect(scenario, `${name} has no scenario`).toBeTruthy();
       expect(validateScenario(JSON.parse(scenario)), name).toEqual([]);
+      // A page without the kit script shows an empty "Watch it work" section, which is exactly what went unnoticed once.
+      expect(html, `${name} must inline the kit script`).toContain("function initVisualizer(");
     }
   });
 });
@@ -134,6 +153,27 @@ describe("validateScenario", () => {
     expect(validateScenario(lost).join("\n")).toMatch(/exactly one place/);
     const twice = { kind: "buckets", steps: [step(items, [], []), step(items, [items[0]], [])] };
     expect(validateScenario(twice).join("\n")).toMatch(/appears twice|exactly one place/);
+  });
+
+  it("checks stack and queue scenarios keep every item in exactly one place", () => {
+    const [a, b] = [{ id: "a", label: "A" }, { id: "b", label: "B" }];
+    const step = (waiting, items, done, extra = {}) => ({ caption: "Move.", waiting, items, done, ...extra });
+    for (const kind of ["stack", "queue"]) {
+      const ok = { kind, steps: [step([a, b], [], []), step([b], [a], [], { marks: { a: "change" } }), step([], [a, b], [])] };
+      expect(validateScenario(ok), kind).toEqual([]);
+      const lost = { kind, steps: [step([a, b], [], []), step([b], [], [])] };
+      expect(validateScenario(lost).join("\n"), kind).toMatch(/exactly one place/);
+      const twice = { kind, steps: [step([a, b], [], []), step([a, b], [a], [])] };
+      expect(validateScenario(twice).join("\n"), kind).toMatch(/appears twice|exactly one place/);
+      const stranger = { kind, steps: [step([a], [], []), step([], [{ id: "z", label: "Z" }], [])] };
+      expect(validateScenario(stranger).join("\n"), kind).toMatch(/does not exist in steps\[0\]/);
+      const noLabel = { kind, steps: [step([{ id: "a", value: 1 }], [], [])] };
+      expect(validateScenario(noLabel).join("\n"), kind).toMatch(/"label"/);
+      const badMark = { kind, steps: [step([a], [], [], { marks: { ghost: "focus", a: "red" } })] };
+      expect(validateScenario(badMark).join("\n"), kind).toMatch(/unknown item "ghost"[\s\S]*must be one of focus/);
+      const missing = { kind, steps: [{ caption: "Oops.", items: [a] }] };
+      expect(validateScenario(missing).join("\n"), kind).toMatch(/"waiting", "items" and "done" must all be arrays/);
+    }
   });
 
   it("rejects non-objects and empty step lists", () => {

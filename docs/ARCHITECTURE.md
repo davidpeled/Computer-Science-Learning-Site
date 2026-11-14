@@ -61,6 +61,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 - Each field owns its **frame types** and **renderers**:
   - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers
   - Design patterns: `DiagramFrame` → `ParticipantDiagram` / `PatternVisualizer`
+  - Data structures: `LinearFrame` → `StackView` (pancakes) / `QueueView` (people in a line) / `LinearVisualizer`, for structures that hand items out in a fixed order
 - A renderer used by two or more fields gets promoted into `visualization/`.
 
 ## Design system

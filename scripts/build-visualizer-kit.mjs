@@ -6,7 +6,7 @@
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
  * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
- * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/).
+ * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), and the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -37,16 +37,20 @@ export function geometryToPlainJs(source) {
   return js;
 }
 
+/** The site's pure geometry files (relative to src/fields) that the kit inlines. They share one scope in the page, so their top-level names must be unique. */
+export const GEOMETRY_FILES = [
+  join("design-patterns", "visuals", "geometry.ts"),
+  join("algorithms", "visuals", "bucket-layout.ts"),
+  join("algorithms", "visuals", "bubble-geometry.ts"),
+  join("data-structures", "visuals", "linear-layout.ts"),
+];
+
 /** Returns { "relative/path": "contents" } for every generated file. */
 export function buildKit() {
   const read = (path) => readFileSync(join(SRC, path), "utf8");
   const tokens = tokensToPlainCss(readFileSync(join(ROOT, "src", "design-system", "tokens", "tokens.css"), "utf8"));
   const validate = read("validate.cjs");
-  const geometry = [
-    join("design-patterns", "visuals", "geometry.ts"),
-    join("algorithms", "visuals", "bucket-layout.ts"),
-    join("algorithms", "visuals", "bubble-geometry.ts"),
-  ]
+  const geometry = GEOMETRY_FILES
     .map((file) => geometryToPlainJs(readFileSync(join(ROOT, "src", "fields", file), "utf8")))
     .join("\n");
 
