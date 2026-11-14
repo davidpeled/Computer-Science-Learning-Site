@@ -1,12 +1,17 @@
-import { Link, NavLink } from "react-router";
-import { Container, cn } from "@/design-system";
-import type { Field } from "@/kernel";
+import { Link, useLocation } from "react-router";
+import { Container, NavMenu, NavMenuDropdown, NavMenuItem, NavMenuLink, cn } from "@/design-system";
 import { site } from "../config";
 import { SearchButton } from "../search/command-palette";
+import { FieldMenu } from "./field-menu";
+import { MobileNav } from "./mobile-nav";
+import type { NavField } from "./nav-model";
 import { ThemeToggle } from "./theme";
 import { Wordmark } from "./wordmark";
 
-export function SiteHeader({ fields }: { fields: readonly Field[] }) {
+export function SiteHeader({ nav }: { nav: NavField[] }) {
+  const { pathname } = useLocation();
+  const inField = (field: NavField) => pathname === field.href || pathname.startsWith(`${field.href}/`);
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
       <Container className="flex h-(--header-height) items-center gap-6">
@@ -14,30 +19,34 @@ export function SiteHeader({ fields }: { fields: readonly Field[] }) {
           <Wordmark />
         </Link>
 
-        <nav aria-label="Fields" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {fields.map((field) => (
-              <li key={field.slug}>
-                <NavLink
-                  to={`/${field.slug}`}
-                  className={({ isActive }) =>
-                    cn(
-                      "rounded-control px-3 py-1.5 text-sm font-medium text-ink-muted transition-colors duration-150 ease-out",
-                      "hover-capable:hover:text-ink",
-                      isActive && "text-ink",
-                    )
-                  }
+        <NavMenu aria-label="Fields" className="hidden md:block">
+          {nav.map((field) =>
+            field.hasMenu ? (
+              <NavMenuDropdown key={field.slug} label={field.title} active={inField(field)}>
+                <FieldMenu field={field} />
+              </NavMenuDropdown>
+            ) : (
+              <NavMenuItem key={field.slug}>
+                <NavMenuLink
+                  render={<Link to={field.href} />}
+                  active={inField(field)}
+                  className={cn(
+                    "block rounded-control px-3 py-1.5 text-sm font-medium text-ink-muted outline-none transition-colors duration-150 ease-out",
+                    "focus-visible:outline-2 focus-visible:outline-focus hover-capable:hover:text-ink",
+                    inField(field) && "text-ink",
+                  )}
                 >
                   {field.title}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+                </NavMenuLink>
+              </NavMenuItem>
+            ),
+          )}
+        </NavMenu>
 
         <div className="ml-auto flex items-center gap-1.5">
           <SearchButton />
           <ThemeToggle />
+          <MobileNav nav={nav} />
         </div>
       </Container>
     </header>

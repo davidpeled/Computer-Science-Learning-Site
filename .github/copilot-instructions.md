@@ -13,7 +13,7 @@ Every lesson (every topic under `src/fields/*/topics/`) must have a matching ski
 - Create lessons with `pnpm new:topic <field> <category> <slug> "<Title>"`. It creates the skill from the field's `topics/_template/skill.md`. Do not delete or skip it.
 - Fill the skill's TODOs while you write the lesson: when to use it, the roles to look for in code, the scenario outline, the trade-offs. A lesson moved from `drafts` to `published` with TODOs left in its skill fails the check.
 - Adding or changing a visualization section in an existing lesson? Update that lesson's skill in the same change.
-- Changed `tools/visualizer-kit/` or `src/design-system/tokens/`? Run `pnpm build:kit` and commit the generated `plugins/cs-visualizers/kit/` files. Never edit those by hand.
+- Changed `tools/visualizer-kit/` or `src/design-system/tokens/`? Run `pnpm build:kit` and commit the generated `plugins/cs-visualizers/kit/` files. Never edit those by hand (the guide's source is `tools/visualizer-kit/GUIDE.md`).
 - Run `pnpm check` before finishing. It fails when a lesson has no skill, a skill has no lesson, a published skill has TODOs, or the kit is stale.
 
 Details: `docs/VISUALIZER-SKILLS.md`.

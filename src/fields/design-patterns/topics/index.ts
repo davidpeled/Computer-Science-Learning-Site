@@ -1,9 +1,10 @@
 import type { Topic } from "@/kernel";
 import type { PatternCategory } from "../categories";
+import { strategy } from "./strategy";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<PatternCategory>[] = [];
+const published: Topic<PatternCategory>[] = [strategy];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the

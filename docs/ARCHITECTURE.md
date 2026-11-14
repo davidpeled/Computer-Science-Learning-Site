@@ -35,6 +35,8 @@ Other modules import `@/design-system` and `@/visualization` only through their 
 
 **UI libraries** (Base UI, cmdk, motion) are imported only inside `design-system/`, which wraps or re-exports them (`ModalDialog`, `Command`, `motion`). Outside it, ESLint rejects direct imports. Icons (`lucide-react`) and state (`zustand`) are allowed everywhere on purpose.
 
+The header menus come from the registry too (`site/shell/nav-model.ts`): a field with at least one lesson gets a dropdown listing its categories ("types") and their lessons, with "Coming soon" for empty categories, and the same list appears in the mobile menu. The dropdown is a design-system `NavMenu` (Base UI NavigationMenu); no menu code changes when a field, category or lesson is added.
+
 The home page is self-contained (`site/home/hero-*.ts*`) and does not depend on any field. Its hero buttons link to the first fields that have lessons.
 
 ## The content model (kernel)

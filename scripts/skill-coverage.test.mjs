@@ -28,7 +28,7 @@ function parseSkill(name) {
 }
 
 const lessons = fields.flatMap((field) =>
-  field.topics.map((topic) => ({ field: field.slug, topic, skill: `visualize-${topic.slug}` })),
+  field.topics.map((topic) => ({ field: field.slug, fieldTitle: field.title, hue: field.hue, topic, skill: `visualize-${topic.slug}` })),
 );
 const skillDirs = readdirSync(SKILLS_DIR, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -64,6 +64,14 @@ describe("visualizer skills", () => {
     const wanted = new Set([...GENERIC_SKILLS, ...lessons.map(({ skill }) => skill)]);
     const orphans = skillDirs.filter((name) => !wanted.has(name));
     expect(orphans, `Skills without a lesson: ${orphans.join(", ")}`).toEqual([]);
+  });
+
+  it("each lesson's skill carries its field's accent hue and name (they are copied text)", () => {
+    for (const { field, fieldTitle, hue, skill } of lessons) {
+      const text = parseSkill(skill)?.text ?? "";
+      expect(text, `${skill}: {{FIELD_HUE}} must be ${hue} (the "${field}" field's hue)`).toContain("`{{FIELD_HUE}}` = `" + hue + "`");
+      expect(text, `${skill}: {{FIELD_NAME}} must be "${fieldTitle}"`).toContain("`{{FIELD_NAME}}` = `" + fieldTitle + "`");
+    }
   });
 
   it("published lessons have a finished skill (no TODO left)", () => {

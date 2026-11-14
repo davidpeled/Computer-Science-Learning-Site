@@ -4,14 +4,17 @@
  *
  *   pnpm build:kit
  *
- * Sources live in tools/visualizer-kit/. The design tokens come straight from the
- * site (src/design-system/tokens/tokens.css), so the generated pages cannot drift
- * from the site's look. Outputs go to plugins/cs-visualizers/kit/ and are committed,
- * because plugin users install the plugin folder only. A test fails if they are stale.
+ * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
+ * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
+ * and the diagram geometry (src/fields/design-patterns/visuals/geometry.ts).
+ * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
+ * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
+ * if it is stale or has a stray file.
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(ROOT, "tools", "visualizer-kit");
@@ -22,18 +25,32 @@ export function tokensToPlainCss(css) {
   return css.replace("@theme static {", ":root {").replace(/^[ \t]*--color-\*: initial;\n/m, "");
 }
 
+/**
+ * The site's diagram geometry (src/fields/design-patterns/visuals/geometry.ts) is the single source
+ * for both renderers: strip the types and the `export` keywords and inline it into the kit.
+ */
+export function geometryToPlainJs(source) {
+  const js = ts
+    .transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.ESNext } })
+    .outputText.replace(/^export /gm, "");
+  if (/^\s*(export|import)\b/m.test(js)) throw new Error("geometry.ts must be dependency-free and use only `export function` declarations.");
+  return js;
+}
+
 /** Returns { "relative/path": "contents" } for every generated file. */
 export function buildKit() {
   const read = (path) => readFileSync(join(SRC, path), "utf8");
   const tokens = tokensToPlainCss(readFileSync(join(ROOT, "src", "design-system", "tokens", "tokens.css"), "utf8"));
   const validate = read("validate.cjs");
+  const geometry = geometryToPlainJs(readFileSync(join(ROOT, "src", "fields", "design-patterns", "visuals", "geometry.ts"), "utf8"));
 
   const css = ["/* Tokens: generated from src/design-system/tokens/tokens.css */", tokens, read("components.css")].join("\n");
-  const js = `(function () {\n"use strict";\n${validate}\n${read("kit.js")}\n})();`;
+  const js = `(function () {\n"use strict";\n${validate}\n${geometry}\n${read("kit.js")}\n})();`;
   const inline = (html) => html.replace("/*KIT_CSS*/", () => css).replace("/*KIT_JS*/", () => js);
 
   const files = {
     "template.html": inline(read("template.src.html")),
+    "GUIDE.md": read("GUIDE.md"),
     "validate-scenario.cjs": read("validate-cli.cjs").replace("/*VALIDATE*/", () => validate),
   };
   for (const name of readdirSync(join(SRC, "examples")).filter((n) => n.endsWith(".src.html"))) {

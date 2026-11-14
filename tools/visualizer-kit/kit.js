@@ -2,7 +2,7 @@
  * Player and renderers for standalone concept visualizations.
  * Vanilla JS, no dependencies. Mirrors the site's visualization engine:
  *   scenario (timeline of steps) -> player (play / pause / step / scrub / speed) -> renderer
- * `validateScenario` is provided by validate.cjs, which the build inlines above this file.
+ * `validateScenario` (validate.cjs) and `endpoints` / `restPoint` (the site's geometry.ts) are inlined above this file by the build.
  */
 
 var EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
@@ -137,23 +137,7 @@ function initCodeBlocks() {
 
 /* ───────────────────────── Diagram renderer ─────────────────────── */
 
-/** Where a line between two boxes leaves the first and enters the second. */
-function endpoints(edge, boxes, reverse) {
-  var a = boxes[reverse ? edge.to : edge.from];
-  var b = boxes[reverse ? edge.from : edge.to];
-  if (!a || !b) return null;
-  var dx = b.cx - a.cx;
-  var dy = b.cy - a.cy;
-  var len = Math.sqrt(dx * dx + dy * dy) || 1;
-  var gap = 6;
-  function exit(box, sign) {
-    var t = Math.min(dx === 0 ? Infinity : box.hw / Math.abs(dx), dy === 0 ? Infinity : box.hh / Math.abs(dy));
-    return { x: box.cx + sign * (dx * t + (dx / len) * gap), y: box.cy + sign * (dy * t + (dy / len) * gap) };
-  }
-  var start = exit(a, 1);
-  var end = exit(b, -1);
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
-}
+/* endpoints() and restPoint() come from src/fields/design-patterns/visuals/geometry.ts: the build inlines it above this file. */
 
 function createDiagram(stage, sc) {
   stage.classList.add("kit-diagram");
@@ -268,8 +252,8 @@ function createDiagram(stage, sc) {
     function at(x, y) {
       return "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
     }
-    // Rest at 78% of the way: close to the target, but not on top of its label.
-    var rest = { x: path.x1 + (path.x2 - path.x1) * 0.78, y: path.y1 + (path.y2 - path.y1) * 0.78 };
+    // Rest just short of the target box so the pill never covers its label (same rule as the site).
+    var rest = restPoint(path, message.label);
     pill.textContent = message.label;
     pill.style.transform = at(rest.x, rest.y);
     pill.style.opacity = "1";
