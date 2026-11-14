@@ -339,7 +339,7 @@ function validateScenario(sc) {
       var key = e.from + "-" + e.to;
       if (graphEdgeIds[key] || graphEdgeIds[e.to + "-" + e.from]) add(where + ': the edge "' + key + '" is listed twice.');
       graphEdgeIds[key] = true;
-      if (!isNum(e.weight) || e.weight < 0 || e.weight > 999) add(where + ': "weight" must be a number from 0 to 999.');
+      if (e.weight !== undefined && (!isNum(e.weight) || e.weight < 0 || e.weight > 999)) add(where + ': "weight" must be a number from 0 to 999, or left out for an unweighted graph.');
     });
     sc.steps.forEach(function (step, i) {
       var where = "steps[" + i + "]";
