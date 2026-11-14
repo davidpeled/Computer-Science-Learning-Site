@@ -450,6 +450,133 @@ function createBuckets(stage, sc) {
   };
 }
 
+/* ─────────────────────── Stack and queue renderer ───────────────────── */
+
+function createLinear(stage, sc) {
+  var isStack = sc.kind === "stack";
+  stage.classList.add("kit-linear");
+  var field = el("div", "kit-linear-field " + (isStack ? "kit-stack" : "kit-queue"));
+  field.style.aspectRatio = isStack ? STACK_STAGE_RATIO : QUEUE_STAGE_RATIO;
+  stage.appendChild(field);
+
+  var itemW = isStack ? PANCAKE_W : PERSON_W;
+  var itemH = isStack ? PANCAKE_H : PERSON_H;
+  function everyone(step) {
+    return step.waiting.concat(step.items, step.done);
+  }
+  function idsOf(list) {
+    return list.map(function (it) { return it.id; });
+  }
+  function box(node, b) {
+    node.style.left = b.x + "%";
+    node.style.top = b.y + "%";
+    node.style.width = b.w + "%";
+    node.style.height = b.h + "%";
+  }
+  function tag(text, w, h) {
+    var node = el("div", "kit-tag", text);
+    node.style.width = w + "%";
+    node.style.height = h + "%";
+    field.appendChild(node);
+    return node;
+  }
+  function moveTag(node, at, w, h, ms) {
+    node.style.visibility = at ? "visible" : "hidden";
+    if (!at) return;
+    node.style.transform = "translate(" + (at.x / w) * 100 + "%, " + (at.y / h) * 100 + "%)";
+    node.style.transitionDuration = ms + "ms";
+  }
+
+  // Scenery that never moves comes from an empty layout.
+  var scenery = isStack ? stackLayout([], [], []) : queueLayout([], [], []);
+  if (isStack) {
+    ["Waiting", "Stack", "Popped"].forEach(function (text, i) {
+      var plate = el("div", "kit-plate");
+      box(plate, scenery.plates[i]);
+      var caption = el("span", "kit-plate-caption", text);
+      box(caption, { x: scenery.captions[i].x, y: scenery.captions[i].y, w: scenery.captions[i].w, h: scenery.captions[i].h });
+      field.appendChild(plate);
+      field.appendChild(caption);
+    });
+  } else {
+    var floor = el("div", "kit-floor");
+    floor.style.top = scenery.floorY + "%";
+    var counter = el("div", "kit-counter", "Counter");
+    box(counter, scenery.counter);
+    field.appendChild(floor);
+    field.appendChild(counter);
+  }
+
+  var items = {};
+  everyone(sc.steps[0])
+    .slice()
+    .sort(function (a, b) {
+      return a.id.localeCompare(b.id, "en", { numeric: true });
+    })
+    .forEach(function (it) {
+      var wrapper = el("div", "kit-lin-item");
+      wrapper.style.width = itemW + "%";
+      wrapper.style.height = itemH + "%";
+      var label = el(isStack ? "span" : "b", isStack ? "kit-lin-label" : "kit-lin-label kit-person-body");
+      if (isStack) {
+        var pancake = el("div", "kit-pancake");
+        pancake.appendChild(el("span", "kit-pancake-hl"));
+        pancake.appendChild(el("span", "kit-pancake-rim"));
+        pancake.appendChild(label);
+        wrapper.appendChild(pancake);
+      } else {
+        var person = el("div", "kit-person");
+        person.appendChild(el("i", "kit-person-head"));
+        person.appendChild(label);
+        wrapper.appendChild(person);
+      }
+      field.appendChild(wrapper);
+      items[it.id] = { wrapper: wrapper, label: label };
+    });
+
+  var topTag = isStack ? tag("← top", STACK_TAG_W, PANCAKE_H) : null;
+  var frontTag = isStack ? null : tag("front", PERSON_W, QUEUE_TAG_H);
+  var backTag = isStack ? null : tag("back", PERSON_W, QUEUE_TAG_H);
+
+  function update(step, ms) {
+    var layout = (isStack ? stackLayout : queueLayout)(idsOf(step.waiting), idsOf(step.items), idsOf(step.done));
+    var marks = step.marks || {};
+    everyone(step).forEach(function (it) {
+      var item = items[it.id];
+      var place = layout.places[it.id];
+      item.label.textContent = it.label;
+      item.wrapper.style.zIndex = String(place.z);
+      item.wrapper.style.transform = "translate(" + (place.x / itemW) * 100 + "%, " + (place.y / itemH) * 100 + "%)";
+      item.wrapper.style.transitionDuration = ms + "ms";
+      item.wrapper.style.setProperty("--kit-ms", ms + "ms");
+      setMark(item.wrapper, marks[it.id] || null, "mark-");
+    });
+    if (isStack) {
+      moveTag(topTag, layout.top, STACK_TAG_W, PANCAKE_H, ms);
+    } else {
+      var alone = layout.front && layout.back && layout.front.x === layout.back.x;
+      frontTag.textContent = alone ? "front · back" : "front";
+      moveTag(frontTag, layout.front, PERSON_W, QUEUE_TAG_H, ms);
+      moveTag(backTag, alone ? null : layout.back, PERSON_W, QUEUE_TAG_H, ms);
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var list = function (people) {
+        return people.length ? people.map(function (it) { return it.label; }).join(", ") : "none";
+      };
+      return (
+        (isStack
+          ? "Waiting to push: " + list(step.waiting) + ". Stack, bottom to top: " + list(step.items) + ". Popped so far: " + list(step.done) + ". "
+          : "Arriving: " + list(step.waiting) + ". Line, front to back: " + list(step.items) + ". Served so far: " + list(step.done) + ". ") + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -510,7 +637,11 @@ function initVisualizer(root) {
   var stage = el("div", "kit-stage");
   var caption = el("p", "kit-caption");
   caption.setAttribute("aria-live", "polite");
-  var renderer = sc.kind === "array" ? createArray(stage, sc) : sc.kind === "buckets" ? createBuckets(stage, sc) : createDiagram(stage, sc);
+  var renderer =
+    sc.kind === "array" ? createArray(stage, sc)
+    : sc.kind === "buckets" ? createBuckets(stage, sc)
+    : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
+    : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
   var prev = button("Previous step (←)", "prev");

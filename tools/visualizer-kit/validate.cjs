@@ -24,7 +24,8 @@ function validateScenario(sc) {
   }
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets") add('"kind" must be "diagram", "array" or "buckets".');
+  var LINEAR = sc.kind === "stack" || sc.kind === "queue";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR) add('"kind" must be "diagram", "array", "buckets", "stack" or "queue".');
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -169,6 +170,40 @@ function validateScenario(sc) {
       });
       Object.keys(step.marks || {}).forEach(function (id) {
         if (!bucketIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+    });
+  }
+
+  if (LINEAR) {
+    var linearIds = {};
+    var linearItems = function (step) {
+      var all = [];
+      ["waiting", "items", "done"].forEach(function (place) {
+        (Array.isArray(step[place]) ? step[place] : []).forEach(function (it) { all.push(it); });
+      });
+      return all;
+    };
+    var linearFirst = sc.steps[0] ? linearItems(sc.steps[0]) : [];
+    if (!linearFirst.length) add('steps[0] must list its items in "waiting", "items" and "done".');
+    linearFirst.forEach(function (it) { if (it) linearIds[it.id] = true; });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.waiting) || !Array.isArray(step.items) || !Array.isArray(step.done)) {
+        return add(where + ': "waiting", "items" and "done" must all be arrays.');
+      }
+      var here = linearItems(step);
+      if (here.length !== linearFirst.length) add(where + ": every item must be in exactly one place (waiting, items, or done), and no item may appear or vanish.");
+      var seen = {};
+      here.forEach(function (it) {
+        if (!it || typeof it.id !== "string" || typeof it.label !== "string" || !it.label) add(where + ': each item needs a string "id" and a short string "label".');
+        else if (!linearIds[it.id]) add(where + ': item "' + it.id + '" does not exist in steps[0]. Ids must stay the same across steps.');
+        else if (seen[it.id]) add(where + ': item "' + it.id + '" appears twice.');
+        else seen[it.id] = true;
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!linearIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
         if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
       });
     });

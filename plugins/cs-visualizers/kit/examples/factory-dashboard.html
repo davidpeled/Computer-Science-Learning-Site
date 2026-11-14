@@ -1033,6 +1033,163 @@ pre {
   }
 }
 
+/* Stack (pancakes) and queue (people in a line) renderer */
+.kit-linear {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
+}
+.kit-linear-field {
+  position: relative;
+  width: 100%;
+}
+.kit-queue {
+  overflow: hidden;
+}
+.kit-plate {
+  position: absolute;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.kit-plate-caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--color-line-strong);
+}
+.kit-counter {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.25rem;
+  border: 2px solid var(--color-line-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+.kit-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition-property: transform;
+  transition-timing-function: var(--ease-in-out);
+}
+.kit-queue .kit-tag {
+  align-items: flex-start;
+  justify-content: center;
+}
+.kit-lin-item {
+  --fill: var(--color-viz-idle);
+  --fg: var(--color-ink);
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition-property: transform;
+  transition-timing-function: var(--ease-in-out);
+}
+.kit-lin-item.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
+.kit-lin-item.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
+.kit-lin-item.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
+.kit-lin-item.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-on-viz); }
+.kit-lin-item.mark-dim { --fill: var(--color-viz-dim); }
+.kit-lin-label {
+  position: relative;
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-pancake {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--fill);
+  box-shadow: var(--shadow-sm);
+  transition: background-color ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-pancake-hl {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 10%;
+  height: 28%;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--color-on-viz) 25%, transparent);
+}
+.kit-pancake-rim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background: color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+.kit-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4%;
+  width: 100%;
+  height: 100%;
+}
+.kit-person-head {
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fill);
+  transition: background-color ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-person-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 45% 45% var(--radius-control) var(--radius-control);
+  background: var(--fill);
+  transition-property: background-color, color;
+  transition-timing-function: ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+@media (min-width: 640px) {
+  .kit-lin-label {
+    font-size: 0.875rem;
+  }
+  .kit-counter {
+    font-size: 0.75rem;
+  }
+}
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 348">
@@ -1250,7 +1407,8 @@ function validateScenario(sc) {
   }
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets") add('"kind" must be "diagram", "array" or "buckets".');
+  var LINEAR = sc.kind === "stack" || sc.kind === "queue";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR) add('"kind" must be "diagram", "array", "buckets", "stack" or "queue".');
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -1400,6 +1558,40 @@ function validateScenario(sc) {
     });
   }
 
+  if (LINEAR) {
+    var linearIds = {};
+    var linearItems = function (step) {
+      var all = [];
+      ["waiting", "items", "done"].forEach(function (place) {
+        (Array.isArray(step[place]) ? step[place] : []).forEach(function (it) { all.push(it); });
+      });
+      return all;
+    };
+    var linearFirst = sc.steps[0] ? linearItems(sc.steps[0]) : [];
+    if (!linearFirst.length) add('steps[0] must list its items in "waiting", "items" and "done".');
+    linearFirst.forEach(function (it) { if (it) linearIds[it.id] = true; });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.waiting) || !Array.isArray(step.items) || !Array.isArray(step.done)) {
+        return add(where + ': "waiting", "items" and "done" must all be arrays.');
+      }
+      var here = linearItems(step);
+      if (here.length !== linearFirst.length) add(where + ": every item must be in exactly one place (waiting, items, or done), and no item may appear or vanish.");
+      var seen = {};
+      here.forEach(function (it) {
+        if (!it || typeof it.id !== "string" || typeof it.label !== "string" || !it.label) add(where + ': each item needs a string "id" and a short string "label".');
+        else if (!linearIds[it.id]) add(where + ': item "' + it.id + '" does not exist in steps[0]. Ids must stay the same across steps.');
+        else if (seen[it.id]) add(where + ': item "' + it.id + '" appears twice.');
+        else seen[it.id] = true;
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!linearIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+    });
+  }
+
   return errors;
 }
 
@@ -1521,6 +1713,102 @@ function bubbleWidthPercent(value, max) {
 /** Whether a mark lifts the bubble off the floor. */
 function bubbleIsLifted(mark) {
     return mark === "focus" || mark === "change";
+}
+
+/**
+ * Pure layout for the stack (pancakes) and queue (people in a line) renderers.
+ * Single source of truth, like diagram geometry and the bucket layout:
+ *
+ *  - the site's StackView and QueueView import it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both place items identically.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every private name
+ * is prefixed (STACK_, QUEUE_) because the kit inlines all geometry files into one scope.
+ *
+ * Positions are the top-left corner of an item, in percent of the stage's width (x) and
+ * height (y). Item sizes are in the same units, so a renderer can size an element with
+ * `width: W%; height: H%` and move it with `translate(x / W * 100%, y / H * 100%)`.
+ */
+/* ─────────────────────────────── Stack ─────────────────────────────── */
+const STACK_STAGE_RATIO = "100 / 56";
+const PANCAKE_W = 26;
+const PANCAKE_H = 15;
+/** The "top" tag sits just right of the stack. It is a box of this size, moved like a pancake. */
+const STACK_TAG_W = 8;
+const STACK_CENTERS = [15, 50, 85];
+const STACK_BASE_Y = 84; // bottom edge of the lowest pancake
+const STACK_PITCH = 11.5; // distance between pancakes: less than PANCAKE_H, so they overlap like a real stack
+const STACK_SIDE_PITCH = 7;
+const STACK_PLATE_Y = 79;
+const STACK_PLATE_H = 9;
+const STACK_CAPTION_Y = 89;
+function stackPile(ids, column, pitch, places) {
+    const room = STACK_BASE_Y - PANCAKE_H - 4;
+    const step = Math.min(pitch, room / Math.max(ids.length - 1, 1));
+    ids.forEach(function (id, slot) {
+        places[id] = {
+            x: STACK_CENTERS[column] - PANCAKE_W / 2,
+            y: STACK_BASE_Y - PANCAKE_H - slot * step,
+            z: slot,
+        };
+    });
+}
+/**
+ * Item ids per place. `items` is bottom first, so the last one is the top.
+ * The waiting pile is shown with its next-to-push pancake on top, and the popped pile with the latest on top.
+ */
+function stackLayout(waiting, items, done) {
+    const places = {};
+    stackPile(waiting.slice().reverse(), 0, STACK_SIDE_PITCH, places);
+    stackPile(items, 1, STACK_PITCH, places);
+    stackPile(done, 2, STACK_SIDE_PITCH, places);
+    const plates = [];
+    const captions = [];
+    STACK_CENTERS.forEach(function (center) {
+        plates.push({ x: center - PANCAKE_W / 2 - 3, y: STACK_PLATE_Y, w: PANCAKE_W + 6, h: STACK_PLATE_H });
+        captions.push({ x: center - PANCAKE_W / 2 - 3, y: STACK_CAPTION_Y, w: PANCAKE_W + 6, h: 10 });
+    });
+    const topId = items[items.length - 1];
+    const top = topId === undefined ? null : { x: STACK_CENTERS[1] + PANCAKE_W / 2 + 1, y: places[topId].y, z: 0 };
+    return { places: places, plates: plates, captions: captions, top: top };
+}
+/* ─────────────────────────────── Queue ─────────────────────────────── */
+const QUEUE_STAGE_RATIO = "100 / 46";
+const PERSON_W = 11;
+const PERSON_H = 48;
+const QUEUE_FRONT_X = 20;
+const QUEUE_PITCH = 12.5;
+const QUEUE_FLOOR_Y = 74;
+const QUEUE_TAG_Y = 78;
+const QUEUE_TAG_H = 16;
+/**
+ * Item ids per place. `items` is front first. People still waiting stand outside the stage on the right,
+ * and people already served have walked out through the counter on the left, so both are clipped by the stage.
+ */
+function queueLayout(waiting, items, done) {
+    const places = {};
+    const y = QUEUE_FLOOR_Y - PERSON_H;
+    const step = Math.min(QUEUE_PITCH, (100 - 2 - QUEUE_FRONT_X - PERSON_W) / Math.max(items.length - 1, 1));
+    items.forEach(function (id, slot) {
+        places[id] = { x: QUEUE_FRONT_X + slot * step, y: y, z: 0 };
+    });
+    waiting.forEach(function (id, slot) {
+        places[id] = { x: 102 + slot * QUEUE_PITCH, y: y, z: 0 };
+    });
+    done.forEach(function (id) {
+        places[id] = { x: -PERSON_W - 4, y: y, z: 0 };
+    });
+    const first = items[0];
+    const last = items[items.length - 1];
+    return {
+        places: places,
+        counter: { x: 1, y: QUEUE_FLOOR_Y - 28, w: 16, h: 28 },
+        floorY: QUEUE_FLOOR_Y,
+        front: first === undefined ? null : { x: places[first].x, y: QUEUE_TAG_Y, z: 0 },
+        back: last === undefined ? null : { x: places[last].x, y: QUEUE_TAG_Y, z: 0 },
+    };
 }
 
 /*
@@ -1975,6 +2263,133 @@ function createBuckets(stage, sc) {
   };
 }
 
+/* ─────────────────────── Stack and queue renderer ───────────────────── */
+
+function createLinear(stage, sc) {
+  var isStack = sc.kind === "stack";
+  stage.classList.add("kit-linear");
+  var field = el("div", "kit-linear-field " + (isStack ? "kit-stack" : "kit-queue"));
+  field.style.aspectRatio = isStack ? STACK_STAGE_RATIO : QUEUE_STAGE_RATIO;
+  stage.appendChild(field);
+
+  var itemW = isStack ? PANCAKE_W : PERSON_W;
+  var itemH = isStack ? PANCAKE_H : PERSON_H;
+  function everyone(step) {
+    return step.waiting.concat(step.items, step.done);
+  }
+  function idsOf(list) {
+    return list.map(function (it) { return it.id; });
+  }
+  function box(node, b) {
+    node.style.left = b.x + "%";
+    node.style.top = b.y + "%";
+    node.style.width = b.w + "%";
+    node.style.height = b.h + "%";
+  }
+  function tag(text, w, h) {
+    var node = el("div", "kit-tag", text);
+    node.style.width = w + "%";
+    node.style.height = h + "%";
+    field.appendChild(node);
+    return node;
+  }
+  function moveTag(node, at, w, h, ms) {
+    node.style.visibility = at ? "visible" : "hidden";
+    if (!at) return;
+    node.style.transform = "translate(" + (at.x / w) * 100 + "%, " + (at.y / h) * 100 + "%)";
+    node.style.transitionDuration = ms + "ms";
+  }
+
+  // Scenery that never moves comes from an empty layout.
+  var scenery = isStack ? stackLayout([], [], []) : queueLayout([], [], []);
+  if (isStack) {
+    ["Waiting", "Stack", "Popped"].forEach(function (text, i) {
+      var plate = el("div", "kit-plate");
+      box(plate, scenery.plates[i]);
+      var caption = el("span", "kit-plate-caption", text);
+      box(caption, { x: scenery.captions[i].x, y: scenery.captions[i].y, w: scenery.captions[i].w, h: scenery.captions[i].h });
+      field.appendChild(plate);
+      field.appendChild(caption);
+    });
+  } else {
+    var floor = el("div", "kit-floor");
+    floor.style.top = scenery.floorY + "%";
+    var counter = el("div", "kit-counter", "Counter");
+    box(counter, scenery.counter);
+    field.appendChild(floor);
+    field.appendChild(counter);
+  }
+
+  var items = {};
+  everyone(sc.steps[0])
+    .slice()
+    .sort(function (a, b) {
+      return a.id.localeCompare(b.id, "en", { numeric: true });
+    })
+    .forEach(function (it) {
+      var wrapper = el("div", "kit-lin-item");
+      wrapper.style.width = itemW + "%";
+      wrapper.style.height = itemH + "%";
+      var label = el(isStack ? "span" : "b", isStack ? "kit-lin-label" : "kit-lin-label kit-person-body");
+      if (isStack) {
+        var pancake = el("div", "kit-pancake");
+        pancake.appendChild(el("span", "kit-pancake-hl"));
+        pancake.appendChild(el("span", "kit-pancake-rim"));
+        pancake.appendChild(label);
+        wrapper.appendChild(pancake);
+      } else {
+        var person = el("div", "kit-person");
+        person.appendChild(el("i", "kit-person-head"));
+        person.appendChild(label);
+        wrapper.appendChild(person);
+      }
+      field.appendChild(wrapper);
+      items[it.id] = { wrapper: wrapper, label: label };
+    });
+
+  var topTag = isStack ? tag("← top", STACK_TAG_W, PANCAKE_H) : null;
+  var frontTag = isStack ? null : tag("front", PERSON_W, QUEUE_TAG_H);
+  var backTag = isStack ? null : tag("back", PERSON_W, QUEUE_TAG_H);
+
+  function update(step, ms) {
+    var layout = (isStack ? stackLayout : queueLayout)(idsOf(step.waiting), idsOf(step.items), idsOf(step.done));
+    var marks = step.marks || {};
+    everyone(step).forEach(function (it) {
+      var item = items[it.id];
+      var place = layout.places[it.id];
+      item.label.textContent = it.label;
+      item.wrapper.style.zIndex = String(place.z);
+      item.wrapper.style.transform = "translate(" + (place.x / itemW) * 100 + "%, " + (place.y / itemH) * 100 + "%)";
+      item.wrapper.style.transitionDuration = ms + "ms";
+      item.wrapper.style.setProperty("--kit-ms", ms + "ms");
+      setMark(item.wrapper, marks[it.id] || null, "mark-");
+    });
+    if (isStack) {
+      moveTag(topTag, layout.top, STACK_TAG_W, PANCAKE_H, ms);
+    } else {
+      var alone = layout.front && layout.back && layout.front.x === layout.back.x;
+      frontTag.textContent = alone ? "front · back" : "front";
+      moveTag(frontTag, layout.front, PERSON_W, QUEUE_TAG_H, ms);
+      moveTag(backTag, alone ? null : layout.back, PERSON_W, QUEUE_TAG_H, ms);
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var list = function (people) {
+        return people.length ? people.map(function (it) { return it.label; }).join(", ") : "none";
+      };
+      return (
+        (isStack
+          ? "Waiting to push: " + list(step.waiting) + ". Stack, bottom to top: " + list(step.items) + ". Popped so far: " + list(step.done) + ". "
+          : "Arriving: " + list(step.waiting) + ". Line, front to back: " + list(step.items) + ". Served so far: " + list(step.done) + ". ") + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -2035,7 +2450,11 @@ function initVisualizer(root) {
   var stage = el("div", "kit-stage");
   var caption = el("p", "kit-caption");
   caption.setAttribute("aria-live", "polite");
-  var renderer = sc.kind === "array" ? createArray(stage, sc) : sc.kind === "buckets" ? createBuckets(stage, sc) : createDiagram(stage, sc);
+  var renderer =
+    sc.kind === "array" ? createArray(stage, sc)
+    : sc.kind === "buckets" ? createBuckets(stage, sc)
+    : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
+    : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
   var prev = button("Previous step (←)", "prev");

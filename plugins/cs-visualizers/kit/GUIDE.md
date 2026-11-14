@@ -9,6 +9,7 @@ Files in this kit (the folder this guide is in):
 | `template.html` | The page. Copy it, never edit it in place. |
 | `examples/factory-dashboard.html` | A finished page (a diagram). Open it and match its tone, length and level of detail. |
 | `examples/bubble-sort.html`, `examples/bucket-sort.html` | Finished pages for the `array` (bubbles) and `buckets` kinds. |
+| `examples/stack.html`, `examples/queue.html` | Finished pages for the `stack` (pancakes) and `queue` (people in a line) kinds. |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
 
 ## Before you write anything
@@ -116,6 +117,34 @@ Use for algorithms that sort by sending items into containers (bucket sort, coun
 - Every step lists the **same items and the same buckets** (same count, same labels). To move an item, take it out of one list and put it in another. Item `id`s never change.
 - Items in a bucket are listed **bottom of the pile first**. Reorder them to show a bucket being sorted.
 - Use 4 to 8 buckets, and at most about 12 items in total. Label each bucket with the range or key it owns.
+
+## Scenario: `"kind": "stack"` and `"kind": "queue"`
+
+Use for a stack (last in, first out, drawn as a pile of pancakes) and a queue (first in, first out, drawn as people in a line at a counter). Both kinds take the same data, only the picture differs. Every item is in exactly one of three places: `waiting` (not added yet), `items` (inside the structure) or `done` (taken out again).
+
+```json
+{
+  "kind": "stack",
+  "steps": [
+    {
+      "caption": "push(\"B\") puts B on top of A.",
+      "line": [19, 5],
+      "waiting": [{ "id": "c", "label": "C" }],
+      "items": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }],
+      "done": [],
+      "marks": { "b": "change" }
+    }
+  ]
+}
+```
+
+- Every step lists the **same items** (same `id`s, in any place). To move an item, take it out of one list and put it in another. Item `id`s never change.
+- `label` is one to three characters drawn on the pancake or person (a letter, a number, an initial). Say in the caption what it stands for.
+- `items` is listed **in order of arrival**. For a stack the last item is the top (shown with a "top" tag). For a queue the first item is the front and the last is the back (shown with "front" and "back" tags).
+- `waiting` is listed in the order the items will be added, next first. `done` is listed in the order they were taken out.
+- A pancake in `waiting` sits on a plate on the left and flies onto the stack on `push`. A popped one flies to the plate on the right. A person in `waiting` walks in from the right, and a served person leaves through the counter on the left.
+- Use `focus` for a `peek`, `change` for the item being added or removed, and `accent` for the item the lesson is about.
+- Use at most 8 items in total, and about 8 to 10 steps.
 
 ## The colour language (same on every page and on the site)
 
