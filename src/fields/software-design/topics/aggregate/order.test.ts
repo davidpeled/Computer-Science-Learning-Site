@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money, Order, OrderRepository } from "./order";
+import { Money, Order, InMemoryOrderRepository } from "./order";
 import source from "./order.ts?raw";
 import { record } from "./scenario";
 
@@ -61,7 +61,7 @@ describe("order aggregate code", () => {
   });
 
   it("saves the accepted change after the client handles a rejected addition", () => {
-    const repo = new OrderRepository();
+    const repo = new InMemoryOrderRepository();
     const order = repo.find("42");
     order.addLine("book", Money.of(20), 2);
     expect(() => order.addLine("lamp", Money.of(480), 1)).toThrow(/\$500/);
@@ -79,7 +79,7 @@ describe("order aggregate code", () => {
   });
 
   it("the repository saves and returns the whole aggregate", () => {
-    const repo = new OrderRepository();
+    const repo = new InMemoryOrderRepository();
     const order = repo.find("7");
     order.addLine("book", Money.of(20), 1);
     repo.save(order);

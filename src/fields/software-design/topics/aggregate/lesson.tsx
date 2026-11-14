@@ -3,7 +3,7 @@ import { DiagramVisualizer } from "@/visualization";
 import source from "./order.ts?raw";
 import { record } from "./scenario";
 
-const USAGE = `const orders = new OrderRepository();
+const USAGE = `const orders = new InMemoryOrderRepository();
 
 const order = orders.find("42");
 order.addLine("book", Money.of(20), 2);     // ok: total is $40
@@ -62,7 +62,7 @@ export default function Lesson() {
               are the same thing.
             </li>
             <li>
-              <strong>Repository</strong> (<code>OrderRepository</code>): loads and saves the whole aggregate, one per
+              <strong>Repository</strong> (<code>InMemoryOrderRepository</code>): loads and saves the whole aggregate, one per
               aggregate, never a single line.
             </li>
           </ul>

@@ -1,4 +1,4 @@
-import { createRecorder, type Timeline, diagramFrame, type DiagramFrame } from "@/visualization";
+import { lineRange, createRecorder, type Timeline, diagramFrame, type DiagramFrame } from "@/visualization";
 import type { PatternProfile } from "../../domain/pattern";
 
 export const profile: PatternProfile = {
@@ -26,18 +26,17 @@ export const profile: PatternProfile = {
 
 /**
  * Line numbers below refer to rps.ts, the file the lesson displays and runs. An array lists every
- * line to highlight (it is not a from-to range), hence `span`.
+ * line to highlight (it is not a from-to range), hence `lineRange`.
  * Layout: client on the left, then the context, the interface, and the strategies.
  */
-const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const LINES = {
-  player: span(30, 34),
+  player: lineRange(30, 34),
   play: 40,
   delegate: 41,
   random: 13,
-  swap: span(36, 38),
-  counter: span(25, 26),
-  interface: span(7, 9),
+  swap: lineRange(36, 38),
+  counter: lineRange(25, 26),
+  interface: lineRange(7, 9),
 };
 
 export function record(): Timeline<DiagramFrame> {

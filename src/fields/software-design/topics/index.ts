@@ -1,13 +1,21 @@
 import type { Topic } from "@/kernel";
 import type { SoftwareDesignCategory } from "../categories";
 import { aggregate } from "./aggregate";
+import { boundedContext } from "./bounded-context";
+import { entity } from "./entity";
+import { repository } from "./repository";
 import { structure } from "./structure";
+import { valueObject } from "./value-object";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
 const published: Topic<SoftwareDesignCategory>[] = [
   structure,
+  entity,
+  valueObject,
   aggregate,
+  repository,
+  boundedContext,
 ];
 
 /**

@@ -1,26 +1,35 @@
-import { Callout, KeyIdea, LessonSection, Prose } from "@/design-system";
+import { Callout, CodeBlock, KeyIdea, LessonSection, Prose } from "@/design-system";
+import { DiagramVisualizer } from "@/visualization";
+import source from "./code.ts?raw";
+import { record } from "./scenario";
+
+const USAGE = `// TODO: how a caller uses it.`;
+
+/** Recorded once when the lesson module loads, not on every render. */
+const TIMELINE = record();
 
 /**
- * Lesson body for "__TITLE__". Once this field has its own frame type and
- * renderer (see fields/algorithms/visuals for an example), add a
- * "Watch it work" section with a VisualizerRoot here and in this template.
+ * Lesson body for "__TITLE__". The page header (title, summary, meta) and
+ * prev/next navigation are rendered by the site around this component.
  */
 export default function Lesson() {
   return (
     <>
       <LessonSection id="idea" step={1} title="The idea">
         <Prose>
-          <p>TODO: explain the intuition with an everyday analogy.</p>
+          <p>TODO: a real-world analogy first, then the software situation.</p>
         </Prose>
         <KeyIdea className="mt-6">TODO: the one sentence the reader should remember.</KeyIdea>
       </LessonSection>
 
-      <LessonSection id="details" step={2} title="How it works">
-        <Prose>
-          <p>TODO</p>
-        </Prose>
-        <Callout kind="tip" className="mt-6">
-          TODO
+      <LessonSection id="watch" step={2} title="Watch it work">
+        <DiagramVisualizer label="__TITLE__ scenario, step by step" timeline={TIMELINE} code={{ source, lang: "typescript", label: "code.ts" }} />
+      </LessonSection>
+
+      <LessonSection id="use" step={3} title="Using it">
+        <CodeBlock code={USAGE} lang="typescript" label="Usage" />
+        <Callout kind="warn" className="mt-6">
+          TODO: the most common way this idea gets misused.
         </Callout>
       </LessonSection>
     </>

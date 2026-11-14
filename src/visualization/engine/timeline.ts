@@ -58,3 +58,8 @@ export function linesOf(step: Step<unknown> | undefined): readonly number[] {
   if (!step || step.line === undefined) return [];
   return typeof step.line === "number" ? [step.line] : step.line;
 }
+
+/** Every line from `from` to `to`, inclusive. Steps list lines one by one, so a block is a range, not a pair. */
+export function lineRange(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}

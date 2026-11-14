@@ -2,8 +2,8 @@
 
 A field (bounded context) of the site. See `docs/ARCHITECTURE.md` for the rules.
 
-- `categories.ts` — groups of lessons, in reading order
-- `field.ts` — the manifest registered in `src/fields/index.ts`
-- `topics/` — one folder per lesson, plus `_template/` used by `pnpm new:topic`
-- `domain/` — this field's frame types and pure helpers (add as needed)
-- `visuals/` — renderers for those frames (add as needed)
+- `categories.ts`: groups of lessons, in reading order (so far Domain-Driven Design)
+- `field.ts`: the manifest registered in `src/fields/index.ts` (hue 40, amber)
+- `topics/`: one folder per lesson, plus `_template/` used by `pnpm new:topic`
+- Each lesson is self-contained: a small real code file it displays and tests, a `scenario.ts` that records the steps, and `lesson.tsx`. Lessons must not import each other.
+- Lessons use the shared diagram from `@/visualization` (`DiagramFrame`, `DiagramVisualizer`, `lineRange`), so this field has no frame types or renderers of its own.
