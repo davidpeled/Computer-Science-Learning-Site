@@ -39,7 +39,7 @@ function Hero({ featured }: { featured: Field[] }) {
         };
 
   return (
-    <section className="relative overflow-hidden">
+    <section id="hero" className="relative scroll-mt-24 overflow-hidden">
       <Container className="grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:pt-24 lg:pb-28">
         <div>
           <motion.div {...enter(0, 14)}>
@@ -99,7 +99,7 @@ const installCommands = [
 /** Points developers at the skills: the lessons, applied to their own code. */
 function SkillsSection() {
   return (
-    <section className="border-t border-line bg-surface-sunken py-16 sm:py-20">
+    <section id="skills" className="scroll-mt-24 border-t border-line bg-surface-sunken py-16 sm:py-20">
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <Heading as="h2" level={2}>
@@ -143,7 +143,7 @@ const recapParts = [
 /** Points developers at the pr-recap skill: a whole PR, explained with the site's patterns. */
 function PrRecapSection() {
   return (
-    <section className="border-t border-line py-16 sm:py-20">
+    <section id="pr-recap" className="scroll-mt-24 border-t border-line py-16 sm:py-20">
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <Heading as="h2" level={2}>
