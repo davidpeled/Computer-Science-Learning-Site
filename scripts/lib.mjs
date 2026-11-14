@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const FIELDS_DIR = join(ROOT, "src", "fields");
+export const PLUGIN_DIR = join(ROOT, "plugins", "cs-visualizers");
+/** One skill per lesson lives here: visualize-<topic-slug>/SKILL.md. */
+export const SKILLS_DIR = join(PLUGIN_DIR, "skills");
+/** Used when a field's topics/_template has no skill.md of its own. */
+export const DEFAULT_SKILL_TEMPLATE = join(ROOT, "scripts", "templates", "concept-skill.md");
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

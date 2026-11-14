@@ -1,0 +1,6 @@
+{
+  "name": "cs-visualizers",
+  "description": "Visualize a computer science concept as it was applied in the code your AI assistant just wrote, as a self-contained, step-by-step HTML page in the CS learning site's style.",
+  "version": "0.1.0",
+  "keywords": ["visualization", "design-patterns", "algorithms", "data-structures", "learning"]
+}

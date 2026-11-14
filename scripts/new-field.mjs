@@ -9,9 +9,9 @@
  * to src/fields/index.ts. Routing, navigation, search and lint boundaries pick
  * it up automatically.
  */
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
-import { FIELDS_DIR, ROOT, assertSlug, camel, fail, insertAbove, pascal, writeFiles } from "./lib.mjs";
+import { DEFAULT_SKILL_TEMPLATE, FIELDS_DIR, ROOT, assertSlug, camel, fail, insertAbove, pascal, writeFiles } from "./lib.mjs";
 
 const [slug, title, hueArg] = process.argv.slice(2);
 if (!title || hueArg === undefined) fail('Usage: pnpm new:field <slug> "<Title>" <hue 0-360>');
@@ -148,6 +148,9 @@ A field (bounded context) of the site. See \`docs/ARCHITECTURE.md\` for the rule
 - \`visuals/\` — renderers for those frames (add as needed)
 `,
 });
+
+// Each field owns the skill template for its lessons; start from the generic one and adapt it to the field.
+copyFileSync(DEFAULT_SKILL_TEMPLATE, join(dir, "topics", "_template", "skill.md"));
 
 const registry = join(FIELDS_DIR, "index.ts");
 insertAbove(registry, "// @new-field-import", `import { ${name} } from "./${slug}/field";`);

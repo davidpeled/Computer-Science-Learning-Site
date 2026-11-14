@@ -1,0 +1,16 @@
+{
+  "name": "cs-learning-site",
+  "owner": { "name": "CS learning site" },
+  "metadata": {
+    "description": "Skills that turn the code an AI assistant wrote into step-by-step visual explanations, in the style of the CS learning site."
+  },
+  "plugins": [
+    {
+      "name": "cs-visualizers",
+      "source": "./plugins/cs-visualizers",
+      "description": "Ask your AI assistant to visualize a computer science concept (a design pattern, a data structure, an algorithm) as it was applied in the code it just wrote. It produces one self-contained HTML page with a step-by-step player, using the same design as the CS learning site.",
+      "version": "0.1.0",
+      "keywords": ["visualization", "design-patterns", "algorithms", "data-structures", "learning"]
+    }
+  ]
+}

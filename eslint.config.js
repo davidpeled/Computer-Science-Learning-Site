@@ -65,7 +65,7 @@ function fieldRules(name) {
 }
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "src/**/_template/**", ".claude"] },
+  { ignores: ["dist", "coverage", "src/**/_template/**", ".claude", "plugins", "tools"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

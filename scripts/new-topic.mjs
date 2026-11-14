@@ -8,10 +8,25 @@
  * Copies src/fields/<field>/topics/_template → topics/<slug>, fills in the
  * placeholders, and registers the topic in topics/index.ts. The topic starts as
  * a draft: visible in `pnpm dev`, hidden in production until you publish it.
+ *
+ * It also creates the lesson's visualizer skill in plugins/cs-visualizers/skills/ from the
+ * template's skill.md. Every lesson ships one (see docs/VISUALIZER-SKILLS.md); a test enforces it.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { FIELDS_DIR, ROOT, assertSlug, camel, copyTemplate, fail, insertAbove, pascal } from "./lib.mjs";
+import {
+  DEFAULT_SKILL_TEMPLATE,
+  FIELDS_DIR,
+  ROOT,
+  SKILLS_DIR,
+  assertSlug,
+  camel,
+  copyTemplate,
+  fail,
+  fill,
+  insertAbove,
+  pascal,
+} from "./lib.mjs";
 
 const [field, category, slug, title] = process.argv.slice(2);
 if (!title) fail('Usage: pnpm new:topic <field> <category> <slug> "<Title>"');
@@ -36,8 +51,31 @@ const target = join(topicsDir, slug);
 if (!existsSync(template)) fail(`Field "${field}" has no topics/_template to copy from.`);
 if (existsSync(target)) fail(`Topic "${slug}" already exists in ${field}.`);
 
+// Skills are named after the topic slug, so the slug must be unique across all fields.
+const skillDir = join(SKILLS_DIR, `visualize-${slug}`);
+if (existsSync(skillDir)) fail(`A visualizer skill named "visualize-${slug}" already exists. Topic slugs must be unique across fields; pick another.`);
+
 const name = camel(slug);
-copyTemplate(template, target, { SLUG: slug, TITLE: title, CATEGORY: category, CAMEL: name, PASCAL: pascal(slug) });
+const fieldSource = readFileSync(join(fieldDir, "field.ts"), "utf8");
+const vars = {
+  SLUG: slug,
+  TITLE: title,
+  TITLE_LOWER: title.toLowerCase(),
+  FIELD: field,
+  FIELD_TITLE: fieldSource.match(/title: "([^"]+)"/)?.[1] ?? field,
+  HUE: fieldSource.match(/hue: (\d+)/)?.[1] ?? "262",
+  CATEGORY: category,
+  CAMEL: name,
+  PASCAL: pascal(slug),
+};
+copyTemplate(template, target, vars);
+
+// skill.md in the template is the lesson's skill, not part of the lesson: move it to the plugin.
+mkdirSync(skillDir, { recursive: true });
+const skillFile = join(skillDir, "SKILL.md");
+const fromTemplate = join(target, "skill.md");
+if (existsSync(fromTemplate)) renameSync(fromTemplate, skillFile);
+else writeFileSync(skillFile, fill(readFileSync(DEFAULT_SKILL_TEMPLATE, "utf8"), vars));
 
 const index = join(topicsDir, "index.ts");
 insertAbove(index, "// @new-topic-import", `import { ${name} } from "./${slug}";`);
@@ -46,7 +84,9 @@ insertAbove(index, "  // @new-topic", `  ${name},`);
 console.log(`
   ✔ Created ${relative(ROOT, target)}
   ✔ Registered in ${relative(ROOT, index)} (in the drafts list)
+  ✔ Created the visualizer skill ${relative(ROOT, skillFile)}
 
-  Next: fill in the TODOs, then move the topic from "drafts" to "published" in that file.
+  Next: fill in the TODOs in the lesson and in the skill, then move the topic from "drafts" to
+  "published" in that file. A published lesson with TODOs left in its skill fails "pnpm check".
   Preview: pnpm dev → http://localhost:5173/${field}/${slug}
 `);
