@@ -1,0 +1,49 @@
+{
+  "name": "site",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/site/src",
+  "projectType": "application",
+  "tags": [
+    "type:app"
+  ],
+  "targets": {
+    "typecheck": {
+      "options": {
+        "command": "tsc --noEmit -p apps/site/tsconfig.json && tsc --noEmit -p apps/site/tsconfig.node.json"
+      }
+    },
+    "lint": {},
+    "test": {},
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default"
+      ],
+      "outputs": [
+        "{workspaceRoot}/dist"
+      ],
+      "options": {
+        "command": "vite build",
+        "cwd": "apps/site"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "command": "vite",
+        "cwd": "apps/site"
+      }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "command": "vite preview",
+        "cwd": "apps/site"
+      }
+    }
+  }
+}

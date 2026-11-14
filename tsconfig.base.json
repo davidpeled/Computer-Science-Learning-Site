@@ -1,0 +1,151 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client"
+    ],
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "baseUrl": ".",
+    "paths": {
+      "@cs/kernel": [
+        "libs/kernel/src/index.ts"
+      ],
+      "@cs/design-system": [
+        "libs/design-system/src/index.ts"
+      ],
+      "@cs/visualization": [
+        "libs/visualization/src/index.ts"
+      ],
+      "@cs/fields": [
+        "libs/fields/registry/src/index.ts"
+      ],
+      "@cs/algorithms": [
+        "libs/fields/algorithms/field/src/index.ts"
+      ],
+      "@cs/algorithms-shared": [
+        "libs/fields/algorithms/shared/src/index.ts"
+      ],
+      "@cs/lesson-binary-search": [
+        "libs/fields/algorithms/lessons/binary-search/src/index.ts"
+      ],
+      "@cs/lesson-breadth-first-search": [
+        "libs/fields/algorithms/lessons/breadth-first-search/src/index.ts"
+      ],
+      "@cs/lesson-bubble-sort": [
+        "libs/fields/algorithms/lessons/bubble-sort/src/index.ts"
+      ],
+      "@cs/lesson-bucket-sort": [
+        "libs/fields/algorithms/lessons/bucket-sort/src/index.ts"
+      ],
+      "@cs/lesson-depth-first-search": [
+        "libs/fields/algorithms/lessons/depth-first-search/src/index.ts"
+      ],
+      "@cs/lesson-greedy-algorithm": [
+        "libs/fields/algorithms/lessons/greedy-algorithm/src/index.ts"
+      ],
+      "@cs/lesson-merge-sort": [
+        "libs/fields/algorithms/lessons/merge-sort/src/index.ts"
+      ],
+      "@cs/data-structures": [
+        "libs/fields/data-structures/field/src/index.ts"
+      ],
+      "@cs/data-structures-shared": [
+        "libs/fields/data-structures/shared/src/index.ts"
+      ],
+      "@cs/lesson-binary-tree": [
+        "libs/fields/data-structures/lessons/binary-tree/src/index.ts"
+      ],
+      "@cs/lesson-queue": [
+        "libs/fields/data-structures/lessons/queue/src/index.ts"
+      ],
+      "@cs/lesson-stack": [
+        "libs/fields/data-structures/lessons/stack/src/index.ts"
+      ],
+      "@cs/lesson-tree": [
+        "libs/fields/data-structures/lessons/tree/src/index.ts"
+      ],
+      "@cs/design-patterns": [
+        "libs/fields/design-patterns/field/src/index.ts"
+      ],
+      "@cs/design-patterns-shared": [
+        "libs/fields/design-patterns/shared/src/index.ts"
+      ],
+      "@cs/lesson-builder": [
+        "libs/fields/design-patterns/lessons/builder/src/index.ts"
+      ],
+      "@cs/lesson-chain-of-responsibility": [
+        "libs/fields/design-patterns/lessons/chain-of-responsibility/src/index.ts"
+      ],
+      "@cs/lesson-decorator": [
+        "libs/fields/design-patterns/lessons/decorator/src/index.ts"
+      ],
+      "@cs/lesson-factory-method": [
+        "libs/fields/design-patterns/lessons/factory-method/src/index.ts"
+      ],
+      "@cs/lesson-observer": [
+        "libs/fields/design-patterns/lessons/observer/src/index.ts"
+      ],
+      "@cs/lesson-pub-sub": [
+        "libs/fields/design-patterns/lessons/pub-sub/src/index.ts"
+      ],
+      "@cs/lesson-strategy": [
+        "libs/fields/design-patterns/lessons/strategy/src/index.ts"
+      ],
+      "@cs/software-design": [
+        "libs/fields/software-design/field/src/index.ts"
+      ],
+      "@cs/software-design-shared": [
+        "libs/fields/software-design/shared/src/index.ts"
+      ],
+      "@cs/lesson-aggregate": [
+        "libs/fields/software-design/lessons/aggregate/src/index.ts"
+      ],
+      "@cs/lesson-bounded-context": [
+        "libs/fields/software-design/lessons/bounded-context/src/index.ts"
+      ],
+      "@cs/lesson-componentization": [
+        "libs/fields/software-design/lessons/componentization/src/index.ts"
+      ],
+      "@cs/lesson-dependency-injection": [
+        "libs/fields/software-design/lessons/dependency-injection/src/index.ts"
+      ],
+      "@cs/lesson-design-system": [
+        "libs/fields/software-design/lessons/design-system/src/index.ts"
+      ],
+      "@cs/lesson-entity": [
+        "libs/fields/software-design/lessons/entity/src/index.ts"
+      ],
+      "@cs/lesson-localization": [
+        "libs/fields/software-design/lessons/localization/src/index.ts"
+      ],
+      "@cs/lesson-repository": [
+        "libs/fields/software-design/lessons/repository/src/index.ts"
+      ],
+      "@cs/lesson-structure": [
+        "libs/fields/software-design/lessons/structure/src/index.ts"
+      ],
+      "@cs/lesson-value-object": [
+        "libs/fields/software-design/lessons/value-object/src/index.ts"
+      ]
+    }
+  }
+}

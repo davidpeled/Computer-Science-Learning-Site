@@ -1,0 +1,14 @@
+{
+  "name": "fields",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/registry/src",
+  "projectType": "library",
+  "tags": [
+    "type:registry"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

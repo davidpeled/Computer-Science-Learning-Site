@@ -1,7 +1,7 @@
 /**
  * Enforces the rule: every lesson that visualizes a concept ships a visualizer skill.
  *
- *   src/fields/<field>/topics/<slug>  ⇄  plugins/cs-visualizers/skills/visualize-<slug>/SKILL.md
+ *   libs/fields/<field>/lessons/<slug>  ⇄  plugins/cs-visualizers/skills/visualize-<slug>/SKILL.md
  *
  * See docs/VISUALIZER-SKILLS.md. These tests are why a lesson cannot be added, or published
  * with unfinished skill text, without its skill.
@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { fields } from "../src/fields/index.ts";
+import { fields } from "../libs/fields/registry/src/index.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKILLS_DIR = join(ROOT, "plugins", "cs-visualizers", "skills");

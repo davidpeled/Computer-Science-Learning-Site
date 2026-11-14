@@ -1,8 +1,9 @@
 /**
  * Guards the scaffolding. The `_template` folders are excluded from typecheck and
  * lint (they contain __PLACEHOLDERS__), so this test proves their output is sound:
- * it copies the project to a temp dir, scaffolds a new field and one lesson in
- * every field, then runs the real TypeScript compiler and ESLint over the result.
+ * it copies the workspace to a temp dir, scaffolds a new field and one lesson in
+ * every field, then runs the real TypeScript compiler and ESLint (including the Nx
+ * module-boundary rule) over the new projects.
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
@@ -24,7 +25,7 @@ function run(args) {
 
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "scaffold-"));
-  const files = ["src", "scripts", "plugins", "tools", "public", "package.json", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json", "eslint.config.js", "vite.config.ts", "index.html"];
+  const files = ["apps", "libs", "scripts", "plugins", "tools", "package.json", "tsconfig.base.json", "nx.json", "eslint.config.js", "vitest.config.ts"];
   for (const name of files) cpSync(join(ROOT, name), join(dir, name), { recursive: true });
   // Reuse installed dependencies, but not .tmp: tsc writes its build info there.
   mkdirSync(join(dir, "node_modules"));
@@ -42,21 +43,36 @@ describe("scaffold scripts", () => {
     run(["scripts/new-topic.mjs", "design-patterns", "behavioral", "scratch-pattern", "Scratch pattern"]);
     run(["scripts/new-topic.mjs", "scratch-field", "basics", "scratch-thing", "Scratch thing"]);
 
-    const algorithms = readFileSync(join(dir, "src/fields/algorithms/topics/index.ts"), "utf8");
+    const algorithms = readFileSync(join(dir, "libs/fields/algorithms/field/src/topics.ts"), "utf8");
     expect(algorithms.indexOf("scratchSort,")).toBeGreaterThan(algorithms.indexOf("const drafts"));
-    expect(readFileSync(join(dir, "src/fields/index.ts"), "utf8")).toContain("scratchField,");
+    expect(readFileSync(join(dir, "libs/fields/registry/src/index.ts"), "utf8")).toContain("scratchField,");
 
-    // Every scaffolded lesson gets its visualizer skill, filled from the field's own template.
-    for (const slug of ["scratch-sort", "scratch-pattern", "scratch-thing"]) {
+    const fieldOf = { "scratch-sort": "algorithms", "scratch-pattern": "design-patterns", "scratch-thing": "scratch-field" };
+    // Every scaffolded lesson is its own Nx project with an alias, and gets its visualizer skill filled from the field's own template.
+    const paths = JSON.parse(readFileSync(join(dir, "tsconfig.base.json"), "utf8")).compilerOptions.paths;
+    for (const slug of Object.keys(fieldOf)) {
+      const lesson = `libs/fields/${fieldOf[slug]}/lessons/${slug}`;
+      expect(paths[`@cs/lesson-${slug}`]).toEqual([`${lesson}/src/index.ts`]);
+      const project = JSON.parse(readFileSync(join(dir, lesson, "project.json"), "utf8"));
+      expect(project.name).toBe(`lesson-${slug}`);
+      expect(project.tags).toEqual(["type:lesson", `field:${fieldOf[slug]}`]);
       const skill = readFileSync(join(dir, `plugins/cs-visualizers/skills/visualize-${slug}/SKILL.md`), "utf8");
       expect(skill).toContain(`name: visualize-${slug}`);
       expect(skill, "placeholders must be filled").not.toMatch(/__[A-Z_]+__/);
-      expect(existsSync(join(dir, `src/fields/${slug === "scratch-sort" ? "algorithms" : slug === "scratch-pattern" ? "design-patterns" : "scratch-field"}/topics/${slug}/skill.md`)), "skill.md must not stay in the lesson folder").toBe(false);
+      expect(existsSync(join(dir, lesson, "src/skill.md")), "skill.md must not stay in the lesson folder").toBe(false);
     }
+    expect(paths["@cs/scratch-field"]).toEqual(["libs/fields/scratch-field/field/src/index.ts"]);
+    expect(paths["@cs/scratch-field-shared"]).toEqual(["libs/fields/scratch-field/shared/src/index.ts"]);
     expect(readFileSync(join(dir, "plugins/cs-visualizers/skills/visualize-scratch-pattern/SKILL.md"), "utf8")).toContain('`{{FIELD_HUE}}` = `348`');
 
-    run(["node_modules/typescript/bin/tsc", "-b"]);
-    run(["node_modules/eslint/bin/eslint.js", "src"]);
+    const projects = [
+      ...Object.entries(fieldOf).map(([slug, field]) => `libs/fields/${field}/lessons/${slug}`),
+      "libs/fields/scratch-field/shared",
+      "libs/fields/scratch-field/field",
+      "libs/fields/registry",
+    ];
+    for (const project of projects) run(["node_modules/typescript/bin/tsc", "--noEmit", "-p", `${project}/tsconfig.json`]);
+    run(["node_modules/eslint/bin/eslint.js", ...projects]);
   }, 240_000);
 
   it("refuses a topic slug that already has a skill", () => {

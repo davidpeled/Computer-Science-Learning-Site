@@ -8,7 +8,7 @@ Every concept this site visualizes must be **portable**: a developer can ask the
 
 So a visualization is never finished as a page on the site alone. It has two outputs, produced together:
 
-1. the **lesson** on the site (`src/fields/<field>/topics/<slug>`), and
+1. the **lesson** on the site (`libs/fields/<field>/lessons/<slug>`, its own Nx project), and
 2. the **skill** that teaches an assistant to produce the same explanation for someone else's code (`plugins/cs-visualizers/skills/visualize-<slug>/SKILL.md`), built on the shared kit in `plugins/cs-visualizers/kit/`. Claude Code and Copilot CLI both load it from `.claude-plugin/marketplace.json`.
 
 How to apply it:
@@ -16,7 +16,7 @@ How to apply it:
 - `pnpm new:topic` creates both. Never skip or delete the skill.
 - Fill the skill while you write the lesson, not after: when to trigger it, the roles to look for in code, the scenario outline, the trade-offs. Finish it before moving a topic from `drafts` to `published`.
 - Adding or changing a visualization section in an existing lesson? Update that lesson's skill in the same change.
-- Adding a new kind of visualization (a mark, a node kind, a renderer) to the site? Add it to `tools/visualizer-kit/` too, then run `pnpm build:kit` and commit the output. Never hand-edit anything in `plugins/cs-visualizers/kit/`: it is entirely generated (the guide's source is `tools/visualizer-kit/GUIDE.md`, and the shared geometry is the site's own: `visualization/diagram/geometry.ts`, `algorithms/visuals/bucket-layout.ts`, `algorithms/visuals/bubble-geometry.ts`).
+- Adding a new kind of visualization (a mark, a node kind, a renderer) to the site? Add it to `tools/visualizer-kit/` too, then run `pnpm build:kit` and commit the output. Never hand-edit anything in `plugins/cs-visualizers/kit/`: it is entirely generated (the guide's source is `tools/visualizer-kit/GUIDE.md`, and the shared geometry is the site's own: `libs/visualization/src/diagram/geometry.ts`, `libs/fields/algorithms/shared/src/visuals/bucket-layout.ts`, `.../bubble-geometry.ts`).
 - Deleting a lesson? Delete its skill.
 - `pnpm check` enforces the pairing: it fails when a lesson has no skill, a skill has no lesson, a published skill has TODOs, or the kit is stale.
 
@@ -25,9 +25,10 @@ Details: `docs/VISUALIZER-SKILLS.md`.
 ## Working rules
 
 - Read `docs/ARCHITECTURE.md` before structural changes. Layer boundaries are enforced by ESLint; don't disable the rules, move code to the right layer instead.
-- Add content with `pnpm new:topic` / `pnpm new:field`. Don't hand-edit routes: routing is generic over the registry in `src/fields/index.ts`.
-- Styling uses design tokens only (`src/design-system/tokens/tokens.css`). Tailwind's default palette is removed on purpose. Never use raw colors in components.
+- Add content with `pnpm new:topic` / `pnpm new:field`. Don't hand-edit routes: routing is generic over the registry in `libs/fields/registry/src/index.ts`.
+- Styling uses design tokens only (`libs/design-system/src/tokens/tokens.css`). Tailwind's default palette is removed on purpose. Never use raw colors in components.
 - Visualizations use the shared marks: `focus` / `change` / `settled` / `accent` / `dim`. Don't invent new colors for meaning.
 - UI and motion follow the skills in `.claude/skills/` (Emil Kowalski, MIT). Use `animate` when building motion, `review-animations` before finishing UI work, and `pick-ui-library` before adding a dependency.
-- Import Base UI, cmdk and motion only through `@/design-system` (lint enforces it). Add a wrapper or re-export there when a new need comes up.
-- Run `pnpm check` before finishing.
+- Import Base UI, cmdk and motion only through `@cs/design-system` (lint enforces it). Add a wrapper or re-export there when a new need comes up.
+- This is an Nx workspace: `apps/site`, `libs/kernel`, `libs/design-system`, `libs/visualization`, and per field `shared` / `field` / one lib per lesson (`libs/fields/<field>/lessons/<slug>`). Import other projects only through their `@cs/*` alias. A lesson may import its own field's `@cs/<field>-shared` plus kernel, design-system and visualization, never another lesson. Shared code a lesson needs goes in `<field>-shared`.
+- Run `pnpm check` before finishing (it runs only what your change affects; `pnpm check:all` runs everything).

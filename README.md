@@ -6,7 +6,9 @@ Fields so far: **Algorithms**, **Design Patterns** and **Data Structures**. All 
 
 ## Stack
 
-Vite, React 19, TypeScript, React Router, Tailwind CSS v4, Motion, Base UI, cmdk, Shiki and Zustand.
+Nx (source libs), Vite, React 19, TypeScript, React Router, Tailwind CSS v4, Motion, Base UI, cmdk, Shiki and Zustand.
+
+The repo is an Nx workspace: `apps/site`, shared libs (`kernel`, `design-system`, `visualization`) and, per field, a shared lib, a field lib and one lib per lesson. See `docs/ARCHITECTURE.md`.
 
 ## Commands
 
@@ -15,7 +17,9 @@ pnpm install
 pnpm dev                 # http://localhost:5173
 pnpm build               # static site in dist/
 pnpm preview             # serve the build locally
-pnpm check               # typecheck + lint (with architecture boundaries) + tests
+pnpm check               # typecheck + lint (with architecture boundaries) + tests + build, only for projects your change affects
+pnpm check:all           # the same for every project
+pnpm graph               # the project graph
 
 pnpm build:kit            # regenerate the visualizer kit after changing tokens or tools/visualizer-kit
 
@@ -24,7 +28,7 @@ pnpm new:topic design-patterns behavioral observer "Observer"
 pnpm new:field data-structures "Data Structures" 160
 ```
 
-New topics start in the `drafts` list of the field's `topics/index.ts`. They're visible in `pnpm dev` and left out of production builds until you move them to `published`.
+New topics start in the `drafts` list of the field lib's `src/topics.ts`. They're visible in `pnpm dev` and left out of production builds until you move them to `published`.
 
 ## Deploying
 

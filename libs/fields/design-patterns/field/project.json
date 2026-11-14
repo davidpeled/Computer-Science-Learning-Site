@@ -1,0 +1,15 @@
+{
+  "name": "design-patterns",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/design-patterns/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:design-patterns"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

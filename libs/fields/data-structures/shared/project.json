@@ -1,0 +1,15 @@
+{
+  "name": "data-structures-shared",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/data-structures/shared/src",
+  "projectType": "library",
+  "tags": [
+    "type:field-shared",
+    "field:data-structures"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

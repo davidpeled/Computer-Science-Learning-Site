@@ -1,0 +1,15 @@
+{
+  "name": "kernel",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/kernel/src",
+  "projectType": "library",
+  "tags": [
+    "type:kernel",
+    "scope:shared"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

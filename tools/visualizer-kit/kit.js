@@ -137,7 +137,7 @@ function initCodeBlocks() {
 
 /* ───────────────────────── Diagram renderer ─────────────────────── */
 
-/* endpoints() and restPoint() come from src/visualization/diagram/geometry.ts: the build inlines it above this file. */
+/* endpoints() and restPoint() come from libs/visualization/src/diagram/geometry.ts: the build inlines it above this file. */
 
 function createDiagram(stage, sc) {
   stage.classList.add("kit-diagram");

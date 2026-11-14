@@ -26,13 +26,13 @@ plugins/cs-visualizers/
 tools/visualizer-kit/                      sources of the kit (kit.js, components.css, GUIDE.md, template, examples)
 ```
 
-The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer (bars or bubbles), a bucket renderer, a stack (pancakes) and queue (people in a line) renderer, a tree and binary tree renderer (nodes and edges, with a strip of visited nodes), a weighted graph renderer (nodes you place, costs on the edges) and code tracing. `pnpm build:kit` generates it, and the colors come straight from `src/design-system/tokens/tokens.css`, and the shared geometry is the site's own: diagram edges and message pills (`src/visualization/diagram/geometry.ts`), the bucket layout (`src/fields/algorithms/visuals/bucket-layout.ts`), the bubble sizes (`src/fields/algorithms/visuals/bubble-geometry.ts`) the stack and queue layout (`src/fields/data-structures/visuals/linear-layout.ts`) the tree layout (`tree-layout.ts` next to it) and the graph layout (`src/fields/algorithms/visuals/graph-layout.ts`). The site imports each and the build transpiles them into the kit. One source each, so the pages cannot drift from the site.
+The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer (bars or bubbles), a bucket renderer, a stack (pancakes) and queue (people in a line) renderer, a tree and binary tree renderer (nodes and edges, with a strip of visited nodes), a weighted graph renderer (nodes you place, costs on the edges) and code tracing. `pnpm build:kit` generates it, and the colors come straight from `libs/design-system/src/tokens/tokens.css`, and the shared geometry is the site's own: diagram edges and message pills (`libs/visualization/src/diagram/geometry.ts`), the bucket layout (`libs/fields/algorithms/shared/src/visuals/bucket-layout.ts`), the bubble sizes (`libs/fields/algorithms/shared/src/visuals/bubble-geometry.ts`) the stack and queue layout (`libs/fields/data-structures/shared/src/visuals/linear-layout.ts`) the tree layout (`tree-layout.ts` next to it) and the graph layout (`libs/fields/algorithms/shared/src/visuals/graph-layout.ts`). The site imports each and the build transpiles them into the kit. One source each, so the pages cannot drift from the site.
 
 ## The rule
 
 **Every lesson that visualizes a concept has a skill named `visualize-<topic-slug>`.** This is enforced, not just documented:
 
-- `pnpm new:topic` creates the skill from the field's `topics/_template/skill.md`.
+- `pnpm new:topic` creates the skill from the field's `field/template/skill.md`.
 - `pnpm check` fails when:
   - a lesson has no skill,
   - a skill has no lesson,
@@ -51,7 +51,7 @@ The kit is a single HTML file with no build step and no dependencies: the site's
    - **roles**: what to look for in a developer's code (for a pattern, its participants; for an algorithm, the loop shape and invariants).
    - **scenario outline**: the steps a good page contains, ending on the payoff.
    - **trade-offs**: the real gains and costs.
-3. Move the topic from `drafts` to `published` in the field's `topics/index.ts`. Remove every `TODO` first or the check fails.
+3. Move the topic from `drafts` to `published` in the field lib's `src/topics.ts`. Remove every `TODO` first or the check fails.
 
 Adding or changing a visualization **section** in an existing lesson? Update that lesson's skill in the same change, so the page an assistant produces still matches what the lesson teaches.
 
@@ -63,7 +63,7 @@ It reuses the concept skills instead of repeating them, so a concept skill you i
 
 ## Adding a field
 
-`pnpm new:field` writes a generic `topics/_template/skill.md`. Adapt it to the field (which scenario `kind` fits, what the roles are). Every lesson in the field then starts from it.
+`pnpm new:field` writes a generic `field/template/skill.md`. Adapt it to the field (which scenario `kind` fits, what the roles are). Every lesson in the field then starts from it.
 
 ## Changing the kit
 

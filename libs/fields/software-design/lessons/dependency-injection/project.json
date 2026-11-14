@@ -1,0 +1,15 @@
+{
+  "name": "lesson-dependency-injection",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/software-design/lessons/dependency-injection/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:software-design"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

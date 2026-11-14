@@ -5,8 +5,8 @@
  *   pnpm build:kit
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
- * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
- * the diagram geometry (src/visualization/diagram/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts) the tree layout (tree-layout.ts next to it) and the graph layout (src/fields/algorithms/visuals/graph-layout.ts).
+ * generated pages cannot drift from it: the design tokens (libs/design-system/src/tokens/tokens.css)
+ * the diagram geometry (libs/visualization/src/diagram/geometry.ts) the bucket layout and the bubble geometry (libs/fields/algorithms/shared/src/visuals/), the stack and queue layout (libs/fields/data-structures/shared/src/visuals/linear-layout.ts) the tree layout (tree-layout.ts next to it) and the graph layout (libs/fields/algorithms/shared/src/visuals/graph-layout.ts).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -26,7 +26,7 @@ export function tokensToPlainCss(css) {
 }
 
 /**
- * The site's diagram geometry (src/visualization/diagram/geometry.ts) is the single source
+ * The site's diagram geometry (libs/visualization/src/diagram/geometry.ts) is the single source
  * for both renderers: strip the types and the `export` keywords and inline it into the kit.
  */
 export function geometryToPlainJs(source) {
@@ -37,26 +37,26 @@ export function geometryToPlainJs(source) {
   return js;
 }
 
-/** The site's pure geometry files (relative to src) that the kit inlines. They share one scope in the page, so their top-level names must be unique. */
+/** The site's pure geometry files (relative to the repo root) that the kit inlines. They share one scope in the page, so their top-level names must be unique. */
 export const GEOMETRY_FILES = [
-  join("visualization", "diagram", "geometry.ts"),
-  join("fields", "algorithms", "visuals", "bucket-layout.ts"),
-  join("fields", "algorithms", "visuals", "bubble-geometry.ts"),
-  join("fields", "data-structures", "visuals", "linear-layout.ts"),
-  join("fields", "data-structures", "visuals", "tree-layout.ts"),
-  join("fields", "algorithms", "visuals", "graph-layout.ts"),
+  join("libs", "visualization", "src", "diagram", "geometry.ts"),
+  join("libs", "fields", "algorithms", "shared", "src", "visuals", "bucket-layout.ts"),
+  join("libs", "fields", "algorithms", "shared", "src", "visuals", "bubble-geometry.ts"),
+  join("libs", "fields", "data-structures", "shared", "src", "visuals", "linear-layout.ts"),
+  join("libs", "fields", "data-structures", "shared", "src", "visuals", "tree-layout.ts"),
+  join("libs", "fields", "algorithms", "shared", "src", "visuals", "graph-layout.ts"),
 ];
 
 /** Returns { "relative/path": "contents" } for every generated file. */
 export function buildKit() {
   const read = (path) => readFileSync(join(SRC, path), "utf8");
-  const tokens = tokensToPlainCss(readFileSync(join(ROOT, "src", "design-system", "tokens", "tokens.css"), "utf8"));
+  const tokens = tokensToPlainCss(readFileSync(join(ROOT, "libs", "design-system", "src", "tokens", "tokens.css"), "utf8"));
   const validate = read("validate.cjs");
   const geometry = GEOMETRY_FILES
-    .map((file) => geometryToPlainJs(readFileSync(join(ROOT, "src", file), "utf8")))
+    .map((file) => geometryToPlainJs(readFileSync(join(ROOT, file), "utf8")))
     .join("\n");
 
-  const css = ["/* Tokens: generated from src/design-system/tokens/tokens.css */", tokens, read("components.css")].join("\n");
+  const css = ["/* Tokens: generated from libs/design-system/src/tokens/tokens.css */", tokens, read("components.css")].join("\n");
   const js = `(function () {\n"use strict";\n${validate}\n${geometry}\n${read("kit.js")}\n})();`;
   const inline = (html) => html.replace("/*KIT_CSS*/", () => css).replace("/*KIT_JS*/", () => js);
 

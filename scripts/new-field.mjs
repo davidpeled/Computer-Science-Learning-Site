@@ -5,13 +5,14 @@
  *   pnpm new:field <slug> "<Title>" <hue 0-360>
  *   pnpm new:field data-structures "Data Structures" 160
  *
- * Creates src/fields/<slug>/ with the same shape as existing fields and adds it
- * to src/fields/index.ts. Routing, navigation, search and lint boundaries pick
- * it up automatically.
+ * Creates two Nx projects, libs/fields/<slug>/shared (<slug>-shared: categories, frames, renderers
+ * the lessons use) and libs/fields/<slug>/field (<slug>: the manifest and the topic list), plus the
+ * lesson template, and registers the field in libs/fields/registry. Routing, navigation, search
+ * and lint boundaries (project tags) pick it up automatically. Lessons are added with `pnpm new:topic`.
  */
 import { copyFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
-import { DEFAULT_SKILL_TEMPLATE, FIELDS_DIR, ROOT, assertSlug, camel, fail, insertAbove, pascal, writeFiles } from "./lib.mjs";
+import { DEFAULT_SKILL_TEMPLATE, FIELDS_DIR, ROOT, addPathAlias, assertSlug, camel, fail, insertAbove, pascal, writeFiles, writeProject } from "./lib.mjs";
 
 const [slug, title, hueArg] = process.argv.slice(2);
 if (!title || hueArg === undefined) fail('Usage: pnpm new:field <slug> "<Title>" <hue 0-360>');
@@ -26,8 +27,8 @@ const name = camel(slug);
 const Type = pascal(slug);
 
 writeFiles(dir, {
-  "categories.ts": `
-import { defineCategories, type CategorySlugOf } from "@/kernel";
+  "shared/src/categories.ts": `
+import { defineCategories, type CategorySlugOf } from "@cs/kernel";
 
 /** Order here is reading order on the field page and in prev/next navigation. */
 export const ${name}Categories = defineCategories([
@@ -40,9 +41,9 @@ export const ${name}Categories = defineCategories([
 
 export type ${Type}Category = CategorySlugOf<typeof ${name}Categories>;
 `,
-  "field.ts": `
-import { defineField } from "@/kernel";
-import { ${name}Categories } from "./categories";
+  "field/src/field.ts": `
+import { defineField } from "@cs/kernel";
+import { ${name}Categories } from "@cs/${slug}-shared";
 import { ${name}Topics } from "./topics";
 
 export const ${name} = defineField({
@@ -55,24 +56,27 @@ export const ${name} = defineField({
   topics: ${name}Topics,
 });
 `,
-  "index.ts": `
+  "shared/src/index.ts": `
 /**
- * ${title} field — public API.
+ * ${title} — shared code of the field: what its lessons import (@cs/${slug}-shared).
  * Export this field's frames, renderers and components from here.
  */
-export { ${name} } from "./field";
 export { ${name}Categories, type ${Type}Category } from "./categories";
+export { defineTopic } from "./define";
 `,
-  "topics/define.ts": `
-import { createTopicFactory } from "@/kernel";
-import type { ${Type}Category } from "../categories";
+  "field/src/index.ts": `
+export { ${name} } from "./field";
+`,
+  "shared/src/define.ts": `
+import { createTopicFactory } from "@cs/kernel";
+import type { ${Type}Category } from "./categories";
 
 /** Kept apart from ./index.ts so topic modules never import the list that imports them. */
 export const defineTopic = createTopicFactory<${Type}Category>();
 `,
-  "topics/index.ts": `
-import type { Topic } from "@/kernel";
-import type { ${Type}Category } from "../categories";
+  "field/src/topics.ts": `
+import type { Topic } from "@cs/kernel";
+import type { ${Type}Category } from "@cs/${slug}-shared";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from \`drafts\` when it is ready. */
@@ -91,8 +95,8 @@ export const ${name}Topics: Topic<${Type}Category>[] = import.meta.env.DEV
   ? [...published, ...drafts.map((topic) => ({ ...topic, status: "draft" as const }))]
   : published;
 `,
-  "topics/_template/index.ts": `
-import { defineTopic } from "../define";
+  "field/template/index.ts": `
+import { defineTopic } from "@cs/${slug}-shared";
 
 // Pure annotation: lets production builds drop a topic that is still in drafts.
 export const __CAMEL__ = /* @__PURE__ */ defineTopic({
@@ -106,12 +110,12 @@ export const __CAMEL__ = /* @__PURE__ */ defineTopic({
   load: () => import("./lesson"),
 });
 `,
-  "topics/_template/lesson.tsx": `
-import { Callout, KeyIdea, LessonSection, Prose } from "@/design-system";
+  "field/template/lesson.tsx": `
+import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
 
 /**
  * Lesson body for "__TITLE__". Once this field has its own frame type and
- * renderer (see fields/algorithms/visuals for an example), add a
+ * renderer (see libs/fields/algorithms/shared/src/visuals for an example), add a
  * "Watch it work" section with a VisualizerRoot here and in this template.
  */
 export default function Lesson() {
@@ -141,25 +145,28 @@ export default function Lesson() {
 
 A field (bounded context) of the site. See \`docs/ARCHITECTURE.md\` for the rules.
 
-- \`categories.ts\` — groups of lessons, in reading order
-- \`field.ts\` — the manifest registered in \`src/fields/index.ts\`
-- \`topics/\` — one folder per lesson, plus \`_template/\` used by \`pnpm new:topic\`
-- \`domain/\` — this field's frame types and pure helpers (add as needed)
-- \`visuals/\` — renderers for those frames (add as needed)
+- \`shared/\` (\`@cs/${slug}-shared\`): categories, frame types and renderers its lessons use (add \`domain/\`, \`visuals/\`, \`components/\` as needed)
+- \`field/\` (\`@cs/${slug}\`): the manifest and the topic list, registered in \`libs/fields/registry\`. \`field/template/\` is what \`pnpm new:topic\` copies
+- \`lessons/<slug>/\` (\`@cs/lesson-<slug>\`): one Nx project per lesson, created by \`pnpm new:topic\`
 `,
 });
 
 // Each field owns the skill template for its lessons; start from the generic one and adapt it to the field.
-copyFileSync(DEFAULT_SKILL_TEMPLATE, join(dir, "topics", "_template", "skill.md"));
+copyFileSync(DEFAULT_SKILL_TEMPLATE, join(dir, "field", "template", "skill.md"));
 
-const registry = join(FIELDS_DIR, "index.ts");
-insertAbove(registry, "// @new-field-import", `import { ${name} } from "./${slug}/field";`);
+writeProject(relative(ROOT, join(dir, "shared")), `${slug}-shared`, ["type:field-shared", `field:${slug}`]);
+writeProject(relative(ROOT, join(dir, "field")), slug, ["type:field", `field:${slug}`]);
+addPathAlias(`@cs/${slug}-shared`, relative(ROOT, join(dir, "shared")));
+addPathAlias(`@cs/${slug}`, relative(ROOT, join(dir, "field")));
+
+const registry = join(FIELDS_DIR, "registry", "src", "index.ts");
+insertAbove(registry, "// @new-field-import", `import { ${name} } from "@cs/${slug}";`);
 insertAbove(registry, "  // @new-field", `  ${name},`);
 
 console.log(`
   ✔ Created ${relative(ROOT, dir)}
   ✔ Registered in ${relative(ROOT, registry)}
 
-  Next: edit categories.ts and field.ts, then add lessons with
+  Next: edit shared/src/categories.ts and field/src/field.ts, then add lessons with
   pnpm new:topic ${slug} basics <slug> "<Title>"
 `);
