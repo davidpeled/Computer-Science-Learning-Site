@@ -89,8 +89,9 @@ export default function Lesson() {
       </LessonSection>
       <LessonSection id="interfaces" step={4} title="Where interfaces live with DI">
         <Prose>
-          <p>Dependency injection (DI) supplies an implementation to the code that needs it. The interface
-            belongs to the inner layer that owns the contract, even when its implementation lives in infrastructure.</p>
+          <p>Where a contract lives decides who may import it. The interface belongs to the inner layer that owns it,
+            even when its implementation lives in infrastructure. The implementation is supplied by dependency
+            injection, covered in the Dependency Injection lesson.</p>
           <ul>
             <li><strong>domain/interfaces/:</strong> contracts expressed in domain language, such as
               <code> OrderRepository</code> for loading and saving Order aggregates. Application and infrastructure
