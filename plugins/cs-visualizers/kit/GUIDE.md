@@ -7,7 +7,8 @@ Files in this kit (the folder this guide is in):
 | File | What it is |
 | --- | --- |
 | `template.html` | The page. Copy it, never edit it in place. |
-| `examples/factory-dashboard.html` | A finished page. Open it and match its tone, length and level of detail. |
+| `examples/factory-dashboard.html` | A finished page (a diagram). Open it and match its tone, length and level of detail. |
+| `examples/bubble-sort.html`, `examples/bucket-sort.html` | Finished pages for the `array` (bubbles) and `buckets` kinds. |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
 
 ## Before you write anything
@@ -86,6 +87,35 @@ Use for algorithms and anything about a list.
 ```
 
 Item `id`s must be the same in every step; to move an item, change its position in `items`. `range` dims everything outside `[start, end]`.
+
+Add `"view": "bubbles"` at the top level (next to `"kind"`) to draw the items as bubbles instead of bars: bubble size is the value, and a bubble marked `focus` or `change` floats up while it is being carried. Use it when items travel past each other, as in bubble sort. The default is `"bars"`.
+
+## Scenario: `"kind": "buckets"`
+
+Use for algorithms that sort by sending items into containers (bucket sort, counting sort, one radix pass). Every item is in exactly one of three places: waiting in `input`, inside a bucket, or placed in `output`.
+
+```json
+{
+  "kind": "buckets",
+  "steps": [
+    {
+      "caption": "37 divided by 10 lands in bucket 30–39, so it drops in.",
+      "line": 5,
+      "input": [{ "id": "b", "value": 12 }],
+      "buckets": [
+        { "label": "0–9", "items": [] },
+        { "label": "30–39", "items": [{ "id": "a", "value": 37 }] }
+      ],
+      "output": [],
+      "marks": { "a": "change" }
+    }
+  ]
+}
+```
+
+- Every step lists the **same items and the same buckets** (same count, same labels). To move an item, take it out of one list and put it in another. Item `id`s never change.
+- Items in a bucket are listed **bottom of the pile first**. Reorder them to show a bucket being sorted.
+- Use 4 to 8 buckets, and at most about 12 items in total. Label each bucket with the range or key it owns.
 
 ## The colour language (same on every page and on the site)
 

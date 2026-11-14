@@ -6,7 +6,7 @@
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
  * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
- * and the diagram geometry (src/fields/design-patterns/visuals/geometry.ts).
+ * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -42,7 +42,13 @@ export function buildKit() {
   const read = (path) => readFileSync(join(SRC, path), "utf8");
   const tokens = tokensToPlainCss(readFileSync(join(ROOT, "src", "design-system", "tokens", "tokens.css"), "utf8"));
   const validate = read("validate.cjs");
-  const geometry = geometryToPlainJs(readFileSync(join(ROOT, "src", "fields", "design-patterns", "visuals", "geometry.ts"), "utf8"));
+  const geometry = [
+    join("design-patterns", "visuals", "geometry.ts"),
+    join("algorithms", "visuals", "bucket-layout.ts"),
+    join("algorithms", "visuals", "bubble-geometry.ts"),
+  ]
+    .map((file) => geometryToPlainJs(readFileSync(join(ROOT, "src", "fields", file), "utf8")))
+    .join("\n");
 
   const css = ["/* Tokens: generated from src/design-system/tokens/tokens.css */", tokens, read("components.css")].join("\n");
   const js = `(function () {\n"use strict";\n${validate}\n${geometry}\n${read("kit.js")}\n})();`;

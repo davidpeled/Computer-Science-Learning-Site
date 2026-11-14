@@ -966,6 +966,73 @@ pre {
   }
 }
 
+/* Bubble view of the array renderer */
+.kit-bubbles .kit-bar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  transition-property: transform, background-color, width;
+  transition-timing-function: var(--ease-in-out);
+}
+.kit-bubbles .kit-bars {
+  height: 13rem;
+}
+.kit-bubbles .kit-col {
+  justify-content: flex-end;
+}
+
+/* Buckets renderer */
+.kit-buckets {
+  padding: 1.25rem;
+}
+.kit-bucket-field {
+  position: relative;
+  width: 100%;
+}
+.kit-bucket {
+  position: absolute;
+  border: 2px solid var(--color-line-strong);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  background: color-mix(in oklch, var(--color-surface) 60%, transparent);
+}
+.kit-bucket-label {
+  position: absolute;
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.kit-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  background: var(--color-viz-idle);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: transform, background-color;
+  transition-timing-function: var(--ease-in-out);
+}
+.kit-chip.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
+.kit-chip.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
+.kit-chip.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
+.kit-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+.kit-chip.mark-dim { background: var(--color-viz-dim); }
+@media (min-width: 640px) {
+  .kit-chip {
+    font-size: 0.875rem;
+  }
+}
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 348">
@@ -1183,7 +1250,7 @@ function validateScenario(sc) {
   }
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
-  if (sc.kind !== "diagram" && sc.kind !== "array") add('"kind" must be "diagram" or "array".');
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets") add('"kind" must be "diagram", "array" or "buckets".');
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -1262,6 +1329,7 @@ function validateScenario(sc) {
   }
 
   if (sc.kind === "array") {
+    if (sc.view !== undefined && sc.view !== "bars" && sc.view !== "bubbles") add('"view" must be "bars" or "bubbles".');
     var first = sc.steps[0] && sc.steps[0].items;
     var ids = {};
     if (!Array.isArray(first) || first.length === 0) add("steps[0].items must be a non-empty array.");
@@ -1287,6 +1355,48 @@ function validateScenario(sc) {
       if (step.range !== undefined && (!Array.isArray(step.range) || step.range.length !== 2 || !step.range.every(isInt))) {
         add(where + ': "range" must be [start, end] indexes.');
       }
+    });
+  }
+
+  if (sc.kind === "buckets") {
+    var bucketIds = {};
+    var bucketCount = -1;
+    var itemsOf = function (step) {
+      var all = [];
+      (Array.isArray(step.input) ? step.input : []).forEach(function (it) { all.push(it); });
+      (Array.isArray(step.output) ? step.output : []).forEach(function (it) { all.push(it); });
+      (Array.isArray(step.buckets) ? step.buckets : []).forEach(function (b) {
+        ((b && Array.isArray(b.items)) ? b.items : []).forEach(function (it) { all.push(it); });
+      });
+      return all;
+    };
+    var firstItems = sc.steps[0] ? itemsOf(sc.steps[0]) : [];
+    if (!firstItems.length) add("steps[0] must list its items in input, buckets and output.");
+    firstItems.forEach(function (it) { if (it) bucketIds[it.id] = true; });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.input) || !Array.isArray(step.output) || !Array.isArray(step.buckets)) {
+        return add(where + ': "input", "buckets" and "output" must all be arrays.');
+      }
+      if (bucketCount < 0) bucketCount = step.buckets.length;
+      if (step.buckets.length !== bucketCount || !step.buckets.length) add(where + ": every step needs the same, non-zero number of buckets.");
+      step.buckets.forEach(function (b, n) {
+        if (!b || typeof b.label !== "string" || !b.label || !Array.isArray(b.items)) add(where + ": buckets[" + n + '] needs a "label" and an "items" array.');
+      });
+      var here = itemsOf(step);
+      if (here.length !== firstItems.length) add(where + ": every item must be in exactly one place (input, a bucket, or output), and no item may appear or vanish.");
+      var seen = {};
+      here.forEach(function (it) {
+        if (!it || typeof it.id !== "string" || !isNum(it.value)) add(where + ': each item needs a string "id" and a number "value".');
+        else if (!bucketIds[it.id]) add(where + ': item "' + it.id + '" does not exist in steps[0]. Ids must stay the same across steps.');
+        else if (seen[it.id]) add(where + ': item "' + it.id + '" appears twice.');
+        else seen[it.id] = true;
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!bucketIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
     });
   }
 
@@ -1341,6 +1451,76 @@ function restPoint(path, label) {
     const height = 22;
     const back = Math.min((Math.abs(ux) * width) / 2 + (Math.abs(uy) * height) / 2 + 8, len / 2);
     return { x: path.x2 - ux * back, y: path.y2 - uy * back };
+}
+
+/**
+ * Pure layout for the bucket renderer. Single source of truth, like diagram geometry:
+ *
+ *  - the site's BucketView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both place items identically.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords).
+ *
+ * The stage is BUCKET_STAGE_WIDTH by BUCKET_STAGE_HEIGHT units. Positions are the top-left
+ * corner of a chip, in percent of the stage's width (x) and height (y).
+ */
+const BUCKET_STAGE_RATIO = "100 / 72";
+const BUCKET_CHIP_W = 8;
+const BUCKET_CHIP_H = 11.5;
+const INPUT_Y = 1;
+const BOX_Y = 24;
+const BOX_H = 55;
+const OUTPUT_Y = 86;
+const SLOT_PITCH = 13;
+/** Item ids per place: still waiting, inside each bucket (bottom to top), already placed. */
+function bucketLayout(input, buckets, output, total) {
+    const places = {};
+    const boxes = [];
+    const rowPitch = 100 / Math.max(total, 1);
+    input.forEach(function (id, index) {
+        places[id] = { x: index * rowPitch + (rowPitch - BUCKET_CHIP_W) / 2, y: INPUT_Y };
+    });
+    // The output row fills left to right, the way the sorted list will read.
+    output.forEach(function (id, index) {
+        places[id] = { x: index * rowPitch + (rowPitch - BUCKET_CHIP_W) / 2, y: OUTPUT_Y };
+    });
+    const count = Math.max(buckets.length, 1);
+    const boxPitch = 100 / count;
+    buckets.forEach(function (ids, bucket) {
+        const box = { x: bucket * boxPitch + 1, y: BOX_Y, w: boxPitch - 2, h: BOX_H };
+        boxes.push(box);
+        // A pile: the first arrival rests on the bottom, later ones stack on it.
+        const pitch = Math.min(SLOT_PITCH, (BOX_H - 4) / Math.max(ids.length, 1));
+        ids.forEach(function (id, slot) {
+            places[id] = {
+                x: box.x + (box.w - BUCKET_CHIP_W) / 2,
+                y: BOX_Y + BOX_H - 2 - BUCKET_CHIP_H - slot * pitch,
+            };
+        });
+    });
+    return { places: places, boxes: boxes };
+}
+
+/**
+ * Pure geometry for the bubble view of an array. Single source of truth, like bucket-layout.ts:
+ * the site's ArrayBarsView imports it and the visualizer kit build inlines it
+ * (scripts/build-visualizer-kit.mjs), so both draw the same bubbles.
+ *
+ * Keep it dependency-free: no imports, only `export` declarations.
+ */
+const BUBBLE_MIN = 40;
+const BUBBLE_MAX = 100;
+/** How far a carried (focus or change) bubble floats above the others. */
+const BUBBLE_LIFT_REM = 3.5;
+/** Diameter as a percent of the item's column: the smallest value gets 40%, the largest 100%. */
+function bubbleWidthPercent(value, max) {
+    return BUBBLE_MIN + (BUBBLE_MAX - BUBBLE_MIN) * (value / Math.max(max, 1));
+}
+/** Whether a mark lifts the bubble off the floor. */
+function bubbleIsLifted(mark) {
+    return mark === "focus" || mark === "change";
 }
 
 /*
@@ -1629,6 +1809,8 @@ function createDiagram(stage, sc) {
 
 function createArray(stage, sc) {
   stage.classList.add("kit-array");
+  var bubbles = sc.view === "bubbles";
+  if (bubbles) stage.classList.add("kit-bubbles");
   var bars = el("div", "kit-bars");
   var pointerRow = el("div", "kit-pointers");
   stage.appendChild(bars);
@@ -1672,7 +1854,13 @@ function createArray(stage, sc) {
       var mark = marks[it.id] || (index < range[0] || index > range[1] ? "dim" : null);
       c.col.style.transform = "translateX(" + index * 100 + "%)";
       c.col.style.transitionDuration = duration;
-      c.bar.style.height = "calc((100% - 2rem) * " + Math.max(it.value / max, 0.04) + ")";
+      if (bubbles) {
+        // Diameter as a share of the column, and a carried bubble floats up (shared with the site: bubble-geometry.ts).
+        c.bar.style.width = bubbleWidthPercent(it.value, max) + "%";
+        c.bar.style.transform = bubbleIsLifted(mark) ? "translateY(-" + BUBBLE_LIFT_REM + "rem)" : "none";
+      } else {
+        c.bar.style.height = "calc((100% - 2rem) * " + Math.max(it.value / max, 0.04) + ")";
+      }
       c.bar.style.transitionDuration = duration;
       setMark(c.bar, mark, "mark-");
       c.value.textContent = String(it.value);
@@ -1701,6 +1889,88 @@ function createArray(stage, sc) {
     relayout: function () {},
     describe: function (step) {
       return "List: " + step.items.map(function (it) { return it.value; }).join(", ") + ". " + step.caption;
+    },
+  };
+}
+
+/* ────────────────────────── Buckets renderer ────────────────────── */
+
+function createBuckets(stage, sc) {
+  stage.classList.add("kit-buckets");
+  var field = el("div", "kit-bucket-field");
+  field.style.aspectRatio = BUCKET_STAGE_RATIO;
+  stage.appendChild(field);
+
+  function ids(step) {
+    var all = step.input.concat(step.output);
+    step.buckets.forEach(function (b) {
+      all = all.concat(b.items);
+    });
+    return all;
+  }
+  var first = sc.steps[0];
+  var total = ids(first).length;
+  var boxes = first.buckets.map(function (b) {
+    var box = el("div", "kit-bucket");
+    var label = el("span", "kit-bucket-label", b.label);
+    field.appendChild(box);
+    field.appendChild(label);
+    return { box: box, label: label };
+  });
+  var chips = {};
+  ids(first)
+    .slice()
+    .sort(function (a, b) {
+      return a.id.localeCompare(b.id, "en", { numeric: true });
+    })
+    .forEach(function (it) {
+      var chip = el("div", "kit-chip");
+      chip.style.width = BUCKET_CHIP_W + "%";
+      chip.style.height = BUCKET_CHIP_H + "%";
+      field.appendChild(chip);
+      chips[it.id] = chip;
+    });
+
+  function update(step, ms) {
+    var layout = bucketLayout(
+      step.input.map(function (it) { return it.id; }),
+      step.buckets.map(function (b) { return b.items.map(function (it) { return it.id; }); }),
+      step.output.map(function (it) { return it.id; }),
+      total
+    );
+    layout.boxes.forEach(function (b, i) {
+      var node = boxes[i];
+      node.box.style.left = b.x + "%";
+      node.box.style.top = b.y + "%";
+      node.box.style.width = b.w + "%";
+      node.box.style.height = b.h + "%";
+      node.label.style.left = b.x + "%";
+      node.label.style.top = b.y - 7 + "%";
+      node.label.style.width = b.w + "%";
+    });
+    var marks = step.marks || {};
+    ids(step).forEach(function (it) {
+      var chip = chips[it.id];
+      var place = layout.places[it.id];
+      chip.textContent = String(it.value);
+      chip.style.transform = "translate(" + (place.x / BUCKET_CHIP_W) * 100 + "%, " + (place.y / BUCKET_CHIP_H) * 100 + "%)";
+      chip.style.transitionDuration = ms + "ms";
+      setMark(chip, marks[it.id] || null, "mark-");
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var list = function (items) {
+        return items.length ? items.map(function (it) { return it.value; }).join(", ") : "none";
+      };
+      return (
+        "Waiting: " + list(step.input) + ". " +
+        step.buckets.map(function (b) { return "bucket " + b.label + ": " + list(b.items); }).join("; ") +
+        ". Sorted so far: " + list(step.output) + ". " + step.caption
+      );
     },
   };
 }
@@ -1765,7 +2035,7 @@ function initVisualizer(root) {
   var stage = el("div", "kit-stage");
   var caption = el("p", "kit-caption");
   caption.setAttribute("aria-live", "polite");
-  var renderer = sc.kind === "array" ? createArray(stage, sc) : createDiagram(stage, sc);
+  var renderer = sc.kind === "array" ? createArray(stage, sc) : sc.kind === "buckets" ? createBuckets(stage, sc) : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
   var prev = button("Previous step (←)", "prev");

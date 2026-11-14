@@ -25,14 +25,17 @@ export interface ArrayFrame {
   pointers: ArrayPointer[];
   /** Inclusive [start, end] range still "in play"; items outside are dimmed. */
   range?: [number, number];
+  /** How items are drawn: bars (default), or bubbles that lift while they are being carried. */
+  view?: "bars" | "bubbles";
 }
 
 /** Build the initial frame from plain values. */
-export function arrayFrame(values: readonly number[]): ArrayFrame {
+export function arrayFrame(values: readonly number[], view?: ArrayFrame["view"]): ArrayFrame {
   return {
     items: values.map((value, index) => ({ id: `i${index}`, value })),
     marks: {},
     pointers: [],
+    ...(view && { view }),
   };
 }
 

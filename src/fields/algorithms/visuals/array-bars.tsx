@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 import { cn } from "@/design-system";
 import { useCurrentStep, useStepTransitionMs, vizMarkFill } from "@/visualization";
 import type { ArrayFrame } from "../domain/array-frame";
+import { BUBBLE_LIFT_REM, bubbleIsLifted, bubbleWidthPercent } from "./bubble-geometry";
 
 /**
- * Renders an ArrayFrame as bars. Bars are positioned with transform only, keyed
+ * Renders an ArrayFrame as bars (or bubbles, when `frame.view` says so). Bars are positioned with transform only, keyed
  * by item id, so a swap is one smooth move (ease-in-out: it travels on screen)
  * rather than two bars changing height. Colors fade with plain `ease`.
  */
@@ -32,6 +33,7 @@ export function ArrayBarsView({ frame, showValues = true, className, transitionM
   const stable = [...frame.items].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
   const [rangeStart, rangeEnd] = frame.range ?? [0, count - 1];
 
+  const bubbles = frame.view === "bubbles";
   const motion = (extra = ""): CSSProperties => ({
     transition: `transform ${ms}ms var(--ease-in-out), background-color ${ms}ms ease, opacity ${ms}ms ease${extra}`,
   });
@@ -49,10 +51,24 @@ export function ArrayBarsView({ frame, showValues = true, className, transitionM
               className="absolute inset-y-0 left-0 flex flex-col justify-end px-[3px] sm:px-1"
               style={{ width: `${100 / count}%`, transform: `translateX(${index * 100}%)`, ...motion() }}
             >
-              <div
-                className={cn("w-full rounded-t-[6px] rounded-b-[3px]", vizMarkFill[mark])}
-                style={{ height: `${Math.max((item.value / max) * 100, 4)}%`, ...motion() }}
-              />
+              {bubbles ? (
+                <div className="flex flex-1 flex-col justify-end">
+                  <div
+                    className={cn("mx-auto aspect-square rounded-full", vizMarkFill[mark])}
+                    style={{
+                      width: `${bubbleWidthPercent(item.value, max)}%`,
+                      // A bubble being looked at or carried floats up; the rest rest on the floor.
+                      transform: bubbleIsLifted(mark) ? `translateY(-${BUBBLE_LIFT_REM}rem)` : "none",
+                      ...motion(),
+                    }}
+                  />
+                </div>
+              ) : (
+                <div
+                  className={cn("w-full rounded-t-[6px] rounded-b-[3px]", vizMarkFill[mark])}
+                  style={{ height: `${Math.max((item.value / max) * 100, 4)}%`, ...motion() }}
+                />
+              )}
               {showValues && (
                 <span
                   className={cn(

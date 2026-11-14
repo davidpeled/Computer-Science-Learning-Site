@@ -20,11 +20,11 @@ plugins/cs-visualizers/
     GUIDE.md                               rules every skill points to (source: tools/visualizer-kit/GUIDE.md)
     template.html                          the page an assistant copies and fills in
     validate-scenario.cjs                  checks a finished page
-    examples/factory-dashboard.html        a worked example (a fictional change)
+    examples/*.html                        worked examples (fictional changes): diagram, bubbles, buckets
 tools/visualizer-kit/                      sources of the kit (kit.js, components.css, GUIDE.md, template, examples)
 ```
 
-The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer and code tracing. `pnpm build:kit` generates it, and the colors come straight from `src/design-system/tokens/tokens.css`, and the diagram geometry (edge endpoints, where a message pill rests) is `src/fields/design-patterns/visuals/geometry.ts`, which the site imports and the build transpiles into the kit. One source each, so the pages cannot drift from the site.
+The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer (bars or bubbles), a bucket renderer and code tracing. `pnpm build:kit` generates it, and the colors come straight from `src/design-system/tokens/tokens.css`, and the shared geometry is the site's own: diagram edges and message pills (`src/fields/design-patterns/visuals/geometry.ts`), the bucket layout (`src/fields/algorithms/visuals/bucket-layout.ts`) and the bubble sizes (`src/fields/algorithms/visuals/bubble-geometry.ts`). The site imports each and the build transpiles them into the kit. One source each, so the pages cannot drift from the site.
 
 ## The rule
 
@@ -59,7 +59,7 @@ Adding or changing a visualization **section** in an existing lesson? Update tha
 
 ## Changing the kit
 
-Edit `tools/visualizer-kit/` (including `GUIDE.md`), the design tokens or `geometry.ts`, then run `pnpm build:kit` and commit the output. `kit/` contains only generated files; a test fails if it is stale or has a stray file. The renderers must stay in step with the site's: if you add a mark, a node kind or a frame feature to the site's renderers, add it to `validate.cjs`, `kit.js`, `components.css` and `GUIDE.md` too.
+Edit `tools/visualizer-kit/` (including `GUIDE.md`), the design tokens or one of the shared geometry files (`geometry.ts`, `bucket-layout.ts`, `bubble-geometry.ts`), then run `pnpm build:kit` and commit the output. `kit/` contains only generated files; a test fails if it is stale or has a stray file. The renderers must stay in step with the site's: if you add a mark, a node kind or a frame feature to the site's renderers, add it to `validate.cjs`, `kit.js`, `components.css` and `GUIDE.md` too.
 
 Two things to remember when editing `kit.js`: it is pasted into an inline `<script>`, so it must never contain a closing script tag (a test checks), and it shares one scope with `validate.cjs`.
 
