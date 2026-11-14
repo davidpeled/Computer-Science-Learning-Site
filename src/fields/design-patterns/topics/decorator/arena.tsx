@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Panel, Segmented, cn } from "@/design-system";
+import { Button, Panel, Segmented, ToggleChip } from "@/design-system";
 import { LAYERS, URL_PATH, callThroughStack, toggleLayer, type Call, type Layer } from "./stack";
 
 const LAYER_NAME: Record<Layer, string> = { auth: "Auth", logging: "Logging", retry: "Retry" };
@@ -39,18 +39,9 @@ export function HttpWorkshop() {
             {LAYERS.map((layer) => {
               const on = layers.includes(layer);
               return (
-                <button
-                  key={layer}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(layer)}
-                  className={cn(
-                    "rounded-control px-3 py-1.5 text-sm font-medium outline-none ring-2 ring-inset focus-visible:outline-2 focus-visible:outline-focus",
-                    on ? "bg-surface text-ink ring-viz-change" : "bg-surface-sunken text-ink-muted ring-transparent",
-                  )}
-                >
+                <ToggleChip key={layer} pressed={on} onClick={() => toggle(layer)}>
                   {LAYER_NAME[layer]}Client
-                </button>
+                </ToggleChip>
               );
             })}
           </div>

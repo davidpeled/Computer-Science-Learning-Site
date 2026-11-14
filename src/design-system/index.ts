@@ -17,6 +17,7 @@ export { ModalDialog, type ModalDialogProps } from "./primitives/dialog";
 export { Command } from "./primitives/command";
 export { NavMenu, NavMenuDropdown, NavMenuItem, NavMenuLink, type NavMenuDropdownProps, type NavMenuProps } from "./primitives/nav-menu";
 export { Tooltip, TooltipGroup, type TooltipProps } from "./primitives/tooltip";
+export { ToggleChip, type ToggleChipProps } from "./primitives/toggle-chip";
 export { Segmented, type SegmentedOption, type SegmentedProps } from "./primitives/segmented";
 export { Scrubber, type ScrubberProps } from "./primitives/scrubber";
 
