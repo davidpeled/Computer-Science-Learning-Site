@@ -1,0 +1,42 @@
+/*
+ * Code blocks rendered by Shiki with dual themes (`defaultColor: false`).
+ * Each token carries --shiki-light / --shiki-dark; we pick per theme.
+ */
+
+.ds-code .shiki,
+.ds-code .shiki span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+
+:root[data-theme="dark"] .ds-code .shiki,
+:root[data-theme="dark"] .ds-code .shiki span {
+  color: var(--shiki-dark);
+}
+
+.ds-code pre {
+  margin: 0;
+  padding: 1rem 0;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.ds-code code {
+  display: grid;
+  min-width: max-content;
+}
+
+.ds-code .line {
+  display: block;
+  padding-inline: 1.25rem;
+  min-height: 1.7em;
+  transition: background-color 200ms ease;
+}
+
+/* Lines that a visualization step points at. */
+.ds-code .line[data-active="true"] {
+  background-color: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}

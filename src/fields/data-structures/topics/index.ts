@@ -1,0 +1,11 @@
+import type { Topic } from "@/kernel";
+import type { DataStructuresCategory } from "../categories";
+// @new-topic-import
+
+/**
+ * Every data structures lesson, in reading order within its category.
+ * Add one with:  pnpm new:topic data-structures <category> <slug> "<Title>"
+ */
+export const dataStructuresTopics: Topic<DataStructuresCategory>[] = [
+  // @new-topic
+];

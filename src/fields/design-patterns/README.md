@@ -1,0 +1,11 @@
+# Design Patterns
+
+- `categories.ts`: Creational, Structural and Behavioral
+- `field.ts`: the manifest (hue 348, raspberry)
+- `domain/diagram-frame.ts`: `DiagramFrame` (participants, relationships, marks, a message in flight, hidden nodes)
+- `domain/pattern.ts`: `PatternProfile` (intent, problem, solution, participants, when to use it and when to skip it)
+- `visuals/`: `ParticipantDiagram` (renderer) and `PatternVisualizer` (diagram + caption + controls + code trace)
+- `components/pattern-profile.tsx`: the problem → move card, the participants list, and the use / skip lists
+- `topics/_template/`: what `pnpm new:topic design-patterns …` copies (`index.ts`, `scenario.ts`, `lesson.tsx`)
+
+Node positions are percentages of the stage. Lay participants out left to right in the order they call each other.

@@ -1,0 +1,167 @@
+/*
+ * Design tokens — the single source of truth for color, type, space, shape and motion.
+ *
+ * Rules:
+ *  - Components never use raw hex/oklch values. Add a token here instead.
+ *  - Every color token is redefined for dark mode below.
+ *  - Field accents are derived from `--field-hue`, which each field sets from its
+ *    manifest (see src/kernel/content/field.ts). A new field never touches this file.
+ */
+
+@theme static {
+  /* Remove Tailwind's default palette: only tokens below exist. */
+  --color-*: initial;
+
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* ── Hue anchors ─────────────────────────────────────────────── */
+  --hue-ink: 268; /* indigo ink: the site's neutral family is cool, never grey */
+  --field-hue: 262; /* default accent (cobalt); overridden per field */
+
+  /* ── Surfaces & ink ──────────────────────────────────────────── */
+  --color-canvas: oklch(0.972 0.008 var(--hue-ink));
+  --color-surface: oklch(0.995 0.003 var(--hue-ink));
+  --color-surface-sunken: oklch(0.948 0.012 var(--hue-ink));
+  --color-surface-raised: oklch(1 0 0);
+  --color-ink: oklch(0.255 0.05 var(--hue-ink));
+  --color-ink-soft: oklch(0.42 0.035 var(--hue-ink));
+  --color-ink-muted: oklch(0.56 0.025 var(--hue-ink));
+  --color-line: oklch(0.255 0.05 var(--hue-ink) / 0.1);
+  --color-line-strong: oklch(0.255 0.05 var(--hue-ink) / 0.18);
+  --color-focus: oklch(0.6 0.2 var(--field-hue));
+
+  /* ── Field accent (derived) ──────────────────────────────────── */
+  --color-accent: oklch(0.56 0.2 var(--field-hue));
+  --color-accent-strong: oklch(0.47 0.2 var(--field-hue));
+  --color-accent-soft: oklch(0.93 0.045 var(--field-hue));
+  --color-accent-ink: oklch(0.99 0.01 var(--field-hue));
+
+  /* ── Visualization language ──────────────────────────────────── *
+   * The same four meanings in every lesson, in every field:
+   *   focus   → what the idea is looking at right now
+   *   change  → what is being modified
+   *   settled → what is final / proven
+   *   idle    → everything else
+   */
+  --color-viz-idle: oklch(0.82 0.03 var(--hue-ink));
+  --color-viz-focus: oklch(0.8 0.15 78);
+  --color-viz-change: oklch(0.66 0.2 28);
+  --color-viz-settled: oklch(0.7 0.12 168);
+  --color-viz-accent: var(--color-accent);
+  --color-viz-dim: oklch(0.82 0.03 var(--hue-ink) / 0.35);
+  --color-on-viz: oklch(0.99 0.005 var(--hue-ink)); /* text on a viz-change/focus fill */
+
+  /* ── Semantic callouts ───────────────────────────────────────── */
+  --color-note: oklch(0.56 0.14 240);
+  --color-tip: oklch(0.58 0.13 160);
+  --color-warn: oklch(0.66 0.16 62);
+
+  /* ── Elevation: layered, translucent shadows instead of borders ─ */
+  --shadow-hairline: 0 0 0 1px var(--color-line);
+  --shadow-sm: 0 0 0 1px var(--color-line), 0 1px 2px -1px oklch(0.255 0.05 var(--hue-ink) / 0.08);
+  --shadow-md:
+    0 0 0 1px var(--color-line), 0 2px 4px -2px oklch(0.255 0.05 var(--hue-ink) / 0.06),
+    0 8px 20px -8px oklch(0.255 0.05 var(--hue-ink) / 0.12);
+  --shadow-lg:
+    0 0 0 1px var(--color-line), 0 4px 8px -4px oklch(0.255 0.05 var(--hue-ink) / 0.08),
+    0 24px 48px -16px oklch(0.255 0.05 var(--hue-ink) / 0.22);
+
+  /* ── Shape: radius encodes hierarchy (control < panel < stage) ── */
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-stage: 22px;
+  --radius-pill: 999px;
+
+  /* ── Type scale: 1.25 ratio on a 17px body ───────────────────── */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.0625rem;
+  --text-3xl: 2.5625rem;
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+  --measure: 66ch;
+
+  /* ── Layout ──────────────────────────────────────────────────── */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --content-max: 76rem;
+  --header-height: 3.75rem;
+
+  /* ── Motion (mirrored in src/design-system/motion/tokens.ts) ──── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 160ms;
+  --duration-tooltip: 125ms;
+  --duration-popover: 200ms;
+  --duration-modal: 280ms;
+  --duration-viz: 420ms; /* explanatory motion may be longer; scaled by playback speed */
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* ── Dark: indigo night, never neutral black ───────────────────── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: oklch(0.19 0.035 var(--hue-ink));
+  --color-surface: oklch(0.225 0.038 var(--hue-ink));
+  --color-surface-sunken: oklch(0.165 0.03 var(--hue-ink));
+  --color-surface-raised: oklch(0.26 0.04 var(--hue-ink));
+  --color-ink: oklch(0.95 0.012 var(--hue-ink));
+  --color-ink-soft: oklch(0.8 0.022 var(--hue-ink));
+  --color-ink-muted: oklch(0.66 0.025 var(--hue-ink));
+  --color-line: oklch(0.95 0.012 var(--hue-ink) / 0.09);
+  --color-line-strong: oklch(0.95 0.012 var(--hue-ink) / 0.16);
+  --color-focus: oklch(0.72 0.17 var(--field-hue));
+
+  --color-accent: oklch(0.7 0.16 var(--field-hue));
+  --color-accent-strong: oklch(0.78 0.14 var(--field-hue));
+  --color-accent-soft: oklch(0.32 0.08 var(--field-hue));
+  --color-accent-ink: oklch(0.16 0.04 var(--field-hue));
+
+  --color-viz-idle: oklch(0.42 0.04 var(--hue-ink));
+  --color-viz-focus: oklch(0.82 0.14 80);
+  --color-viz-change: oklch(0.7 0.18 30);
+  --color-viz-settled: oklch(0.74 0.12 168);
+  --color-viz-dim: oklch(0.42 0.04 var(--hue-ink) / 0.4);
+  --color-on-viz: oklch(0.17 0.03 var(--hue-ink));
+  --color-viz-accent: var(--color-accent);
+
+  --color-note: oklch(0.74 0.12 240);
+  --color-tip: oklch(0.76 0.12 160);
+  --color-warn: oklch(0.8 0.13 70);
+
+  --shadow-sm: 0 0 0 1px var(--color-line), 0 1px 2px -1px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 0 0 1px var(--color-line), 0 8px 20px -8px oklch(0 0 0 / 0.45);
+  --shadow-lg: 0 0 0 1px var(--color-line-strong), 0 24px 48px -16px oklch(0 0 0 / 0.6);
+}
+
+/*
+ * Field scope.
+ * Custom properties resolve `var()` where they are declared, so accents derived on
+ * :root never see a child's --field-hue. Any element that sets --field-hue must also
+ * carry [data-field-scope] (see <FieldScope>), which re-derives the accent family.
+ */
+[data-field-scope] {
+  --color-focus: oklch(0.6 0.2 var(--field-hue));
+  --color-accent: oklch(0.56 0.2 var(--field-hue));
+  --color-accent-strong: oklch(0.47 0.2 var(--field-hue));
+  --color-accent-soft: oklch(0.93 0.045 var(--field-hue));
+  --color-accent-ink: oklch(0.99 0.01 var(--field-hue));
+  --color-viz-accent: var(--color-accent);
+}
+
+:root[data-theme="dark"] [data-field-scope] {
+  --color-focus: oklch(0.72 0.17 var(--field-hue));
+  --color-accent: oklch(0.7 0.16 var(--field-hue));
+  --color-accent-strong: oklch(0.78 0.14 var(--field-hue));
+  --color-accent-soft: oklch(0.32 0.08 var(--field-hue));
+  --color-accent-ink: oklch(0.16 0.04 var(--field-hue));
+}

@@ -1,0 +1,28 @@
+/**
+ * Design system — public API.
+ *
+ * Import from here, never from internal paths: the folder layout may change,
+ * this surface should not.
+ */
+
+export { cn } from "./utils/cn";
+export * as motionTokens from "./motion/tokens";
+export { motion, useReducedMotion } from "./motion/motion";
+export { ease, cssEase, duration, spring } from "./motion/tokens";
+
+export { Button, buttonStyles, type ButtonProps, type ButtonStyleProps } from "./primitives/button";
+export { Badge, badgeStyles, type BadgeProps } from "./primitives/badge";
+export { Kbd } from "./primitives/kbd";
+export { ModalDialog, type ModalDialogProps } from "./primitives/dialog";
+export { Command } from "./primitives/command";
+export { Tooltip, TooltipGroup, type TooltipProps } from "./primitives/tooltip";
+export { Segmented, type SegmentedOption, type SegmentedProps } from "./primitives/segmented";
+export { Scrubber, type ScrubberProps } from "./primitives/scrubber";
+
+export { Container, FieldScope, Panel, type FieldScopeProps } from "./layout/layout";
+export { Heading, Text, Prose, headingStyles, textStyles } from "./typography/typography";
+export { LessonSection, Callout, KeyIdea, Figure } from "./lesson/lesson";
+export { CodeFrame } from "./code/code-frame";
+export { CodeBlock, type CodeBlockProps } from "./code/code-block";
+export { highlightCode, useHighlightedCode, type CodeLanguage } from "./code/highlight";
+export { CopyButton } from "./code/copy-button";
