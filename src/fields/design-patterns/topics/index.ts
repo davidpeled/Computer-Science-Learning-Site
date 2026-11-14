@@ -5,13 +5,15 @@ import { decorator } from "./decorator";
 import { factoryMethod } from "./factory-method";
 import { builder } from "./builder";
 import { chainOfResponsibility } from "./chain-of-responsibility";
+import { observer } from "./observer";
+import { pubSub } from "./pub-sub";
 // @new-topic-import
 
 /**
  * Lessons readers can see. Move a topic here from `drafts` when it is ready.
- * The order is reading order within each category (strategy before decorator, factory method before builder).
+ * The order is reading order within each category (strategy before decorator, observer before pub-sub, factory method before builder).
  */
-const published: Topic<PatternCategory>[] = [strategy, chainOfResponsibility, decorator, factoryMethod, builder];
+const published: Topic<PatternCategory>[] = [strategy, chainOfResponsibility, observer, pubSub, decorator, factoryMethod, builder];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the
