@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { Container, FieldScope, Heading, Text, buttonStyles, ease, motion, useReducedMotion } from "@/design-system";
+import { CodeFrame, Container, FieldScope, Heading, Text, buttonStyles, ease, motion, useReducedMotion } from "@/design-system";
 import type { Catalog, Field } from "@/kernel";
 import { PauseToggle, Stage, StepCaption, VisualizerRoot, VizLegend } from "@/visualization";
-import { pageTitle } from "../config";
+import { pageTitle, site } from "../config";
 import { HeroBars } from "./hero-bars";
 import { heroTimeline } from "./hero-timeline";
 
@@ -15,6 +15,7 @@ export function HomePage({ catalog }: { catalog: Catalog }) {
     <>
       <title>{pageTitle()}</title>
       <Hero featured={featured} />
+      <SkillsSection />
     </>
   );
 }
@@ -78,6 +79,52 @@ function Hero({ featured }: { featured: Field[] }) {
             <VizLegend />
           </div>
         </VisualizerRoot>
+      </Container>
+    </section>
+  );
+}
+
+const installCommands = [
+  {
+    label: "Claude Code",
+    code: `/plugin marketplace add ${site.repo}\n/plugin install cs-visualizers@cs-learning-site`,
+  },
+  {
+    label: "GitHub Copilot CLI",
+    code: `copilot plugin marketplace add ${site.repo}\ncopilot plugin install cs-visualizers@cs-learning-site`,
+  },
+];
+
+/** Points developers at the skills: the lessons, applied to their own code. */
+function SkillsSection() {
+  return (
+    <section className="border-t border-line bg-surface-sunken py-16 sm:py-20">
+      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div>
+          <Heading as="h2" level={2}>
+            Also a skill for your AI assistant.
+          </Heading>
+          <Text size="lg" className="mt-4 max-w-[48ch]">
+            Every design pattern lesson here ships as a skill. Install it, then ask your assistant to “show me how the
+            factory you added works”. You get one standalone page with the same step-by-step player, explaining your
+            real classes and lines.
+          </Text>
+        </div>
+        <div className="grid gap-4">
+          {installCommands.map(({ label, code }) => (
+            <CodeFrame key={label} label={label} code={code}>
+              <pre className="font-mono text-ink">
+                <code>
+                  {code.split("\n").map((line) => (
+                    <span key={line} className="line">
+                      {line}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+            </CodeFrame>
+          ))}
+        </div>
       </Container>
     </section>
   );
