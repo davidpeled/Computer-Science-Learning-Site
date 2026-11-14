@@ -2,11 +2,13 @@ import { Outlet, ScrollRestoration } from "react-router";
 import { catalog } from "@/fields";
 import { CommandPalette } from "@/site/search/command-palette";
 import { buildSearchIndex } from "@/site/search/search-index";
+import { buildNavModel } from "@/site/shell/nav-model";
 import { SiteFooter } from "@/site/shell/site-footer";
 import { SiteHeader } from "@/site/shell/site-header";
 import { ThemeSync } from "@/site/shell/theme";
 
 const searchEntries = buildSearchIndex(catalog);
+const nav = buildNavModel(catalog);
 
 export function RootLayout() {
   return (
@@ -19,7 +21,7 @@ export function RootLayout() {
         Skip to content
       </a>
       <div className="flex min-h-svh flex-col">
-        <SiteHeader fields={catalog.fields} />
+        <SiteHeader nav={nav} />
         <main id="main" className="flex-1">
           <Outlet />
         </main>

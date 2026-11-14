@@ -4,7 +4,7 @@
  *  - the worked example is a valid scenario,
  *  - the validator catches the mistakes an assistant is most likely to make.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,20 @@ describe("kit build", () => {
     expect(css).not.toContain("@theme");
     expect(css).not.toContain("--color-*: initial");
     expect(css).toContain("--color-viz-focus");
+  });
+
+  it("keeps the kit folder entirely generated (no hand-written strays)", () => {
+    const list = (dir, prefix = "") =>
+      readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? list(join(dir, name), `${prefix}${name}/`) : [`${prefix}${name}`]));
+    expect(list(KIT_DIR).sort()).toEqual(Object.keys(buildKit()).sort());
+  });
+
+  it("has one source for the diagram geometry: the site's geometry.ts", () => {
+    expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own copy").not.toMatch(/function (endpoints|restPoint)\b/);
+    const template = buildKit()["template.html"];
+    expect(template.match(/function endpoints\(/g)).toHaveLength(1);
+    expect(template.match(/function restPoint\(/g)).toHaveLength(1);
+    expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
   });
 
   it("never puts a closing script tag inside inlined sources", () => {

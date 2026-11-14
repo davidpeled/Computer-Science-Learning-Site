@@ -1,14 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn, ease, motion } from "@/design-system";
 import { useCurrentStep, usePlayback, useStepTransitionMs, vizMarkRing, type VizMark } from "@/visualization";
-import type { DiagramEdge, DiagramFrame, DiagramNode, EdgeKind } from "../domain/diagram-frame";
-
-interface Box {
-  cx: number;
-  cy: number;
-  hw: number;
-  hh: number;
-}
+import type { DiagramFrame, DiagramNode, EdgeKind } from "../domain/diagram-frame";
+import { endpoints, restPoint, type Box } from "./geometry";
 
 const edgeStroke: Record<VizMark | "idle", string> = {
   idle: "stroke-ink-muted/50",
@@ -66,6 +60,7 @@ export function ParticipantDiagram({ className }: { className?: string }) {
   const hidden = new Set(frame.hidden ?? []);
   const message = frame.message && frame.edges.find((e) => e.id === frame.message!.edge);
   const messagePath = message && endpoints(message, boxes, frame.message!.reverse);
+  const rest = messagePath && frame.message ? restPoint(messagePath, frame.message.label) : undefined;
 
   return (
     <div ref={stageRef} className={cn("relative h-80 w-full sm:h-96", className)} role="img" aria-label={describe(frame)}>
@@ -125,12 +120,12 @@ export function ParticipantDiagram({ className }: { className?: string }) {
         />
       ))}
 
-      {frame.message && messagePath && (
+      {frame.message && messagePath && rest && (
         <motion.div
           key={`${index}-${frame.message.edge}`}
           className="pointer-events-none absolute top-0 left-0 z-10"
           initial={{ x: messagePath.x1, y: messagePath.y1, opacity: 0 }}
-          animate={{ x: messagePath.x2, y: messagePath.y2, opacity: 1 }}
+          animate={{ x: rest.x, y: rest.y, opacity: 1 }}
           transition={{
             x: { duration: ms / 1000, ease: ease.inOut },
             y: { duration: ms / 1000, ease: ease.inOut },
@@ -163,7 +158,7 @@ function NodeBox({ node, mark, hidden, ms, ref }: NodeBoxProps) {
     >
       <div
         className={cn(
-          "min-w-28 rounded-control bg-surface px-3 py-2 text-center shadow-sm ring-2 ring-inset sm:min-w-36",
+          "min-w-28 rounded-control bg-surface px-3 py-2 text-center shadow-sm ring-2 ring-inset sm:min-w-30",
           vizMarkRing[mark ?? "idle"],
           node.kind === "client" && "bg-surface-raised",
         )}
@@ -187,30 +182,6 @@ function NodeBox({ node, mark, hidden, ms, ref }: NodeBoxProps) {
       </div>
     </div>
   );
-}
-
-/** Where a line between two boxes leaves the first and enters the second. */
-function endpoints(edge: DiagramEdge, boxes: Record<string, Box>, reverse = false) {
-  const a = boxes[reverse ? edge.to : edge.from];
-  const b = boxes[reverse ? edge.from : edge.to];
-  if (!a || !b) return undefined;
-  const dx = b.cx - a.cx;
-  const dy = b.cy - a.cy;
-  const gap = 6;
-  const exit = (box: Box, sign: number) => {
-    const t = Math.min(
-      dx === 0 ? Infinity : box.hw / Math.abs(dx),
-      dy === 0 ? Infinity : box.hh / Math.abs(dy),
-    );
-    const len = Math.hypot(dx, dy) || 1;
-    return {
-      x: box.cx + sign * (dx * t + (dx / len) * gap),
-      y: box.cy + sign * (dy * t + (dy / len) * gap),
-    };
-  };
-  const start = exit(a, 1);
-  const end = exit(b, -1);
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
 }
 
 function describe(frame: DiagramFrame) {
