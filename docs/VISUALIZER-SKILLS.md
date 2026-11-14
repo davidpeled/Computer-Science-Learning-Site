@@ -20,11 +20,11 @@ plugins/cs-visualizers/
     GUIDE.md                               rules every skill points to (source: tools/visualizer-kit/GUIDE.md)
     template.html                          the page an assistant copies and fills in
     validate-scenario.cjs                  checks a finished page
-    examples/*.html                        worked examples (fictional changes): diagram, bubbles, buckets, stack, queue, tree, binary tree
+    examples/*.html                        worked examples (fictional changes): diagram, bubbles, buckets, stack, queue, tree, binary tree, graph
 tools/visualizer-kit/                      sources of the kit (kit.js, components.css, GUIDE.md, template, examples)
 ```
 
-The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer (bars or bubbles), a bucket renderer, a stack (pancakes) and queue (people in a line) renderer, a tree and binary tree renderer (nodes and edges, with a strip of visited nodes) and code tracing. `pnpm build:kit` generates it, and the colors come straight from `src/design-system/tokens/tokens.css`, and the shared geometry is the site's own: diagram edges and message pills (`src/fields/design-patterns/visuals/geometry.ts`), the bucket layout (`src/fields/algorithms/visuals/bucket-layout.ts`), the bubble sizes (`src/fields/algorithms/visuals/bubble-geometry.ts`) the stack and queue layout (`src/fields/data-structures/visuals/linear-layout.ts`) and the tree layout (`tree-layout.ts` next to it). The site imports each and the build transpiles them into the kit. One source each, so the pages cannot drift from the site.
+The kit is a single HTML file with no build step and no dependencies: the site's design tokens, a player (play, pause, step, scrub, speed, keyboard), a diagram renderer, a list renderer (bars or bubbles), a bucket renderer, a stack (pancakes) and queue (people in a line) renderer, a tree and binary tree renderer (nodes and edges, with a strip of visited nodes), a weighted graph renderer (nodes you place, costs on the edges) and code tracing. `pnpm build:kit` generates it, and the colors come straight from `src/design-system/tokens/tokens.css`, and the shared geometry is the site's own: diagram edges and message pills (`src/fields/design-patterns/visuals/geometry.ts`), the bucket layout (`src/fields/algorithms/visuals/bucket-layout.ts`), the bubble sizes (`src/fields/algorithms/visuals/bubble-geometry.ts`) the stack and queue layout (`src/fields/data-structures/visuals/linear-layout.ts`) the tree layout (`tree-layout.ts` next to it) and the graph layout (`src/fields/algorithms/visuals/graph-layout.ts`). The site imports each and the build transpiles them into the kit. One source each, so the pages cannot drift from the site.
 
 ## The rule
 
@@ -59,7 +59,7 @@ Adding or changing a visualization **section** in an existing lesson? Update tha
 
 ## Changing the kit
 
-Edit `tools/visualizer-kit/` (including `GUIDE.md`), the design tokens or one of the shared geometry files (`geometry.ts`, `bucket-layout.ts`, `bubble-geometry.ts`, `linear-layout.ts`, `tree-layout.ts`), then run `pnpm build:kit` and commit the output. `kit/` contains only generated files; a test fails if it is stale or has a stray file. The renderers must stay in step with the site's: if you add a mark, a node kind or a frame feature to the site's renderers, add it to `validate.cjs`, `kit.js`, `components.css` and `GUIDE.md` too.
+Edit `tools/visualizer-kit/` (including `GUIDE.md`), the design tokens or one of the shared geometry files (`geometry.ts`, `bucket-layout.ts`, `bubble-geometry.ts`, `linear-layout.ts`, `tree-layout.ts`, `graph-layout.ts`), then run `pnpm build:kit` and commit the output. `kit/` contains only generated files; a test fails if it is stale or has a stray file. The renderers must stay in step with the site's: if you add a mark, a node kind or a frame feature to the site's renderers, add it to `validate.cjs`, `kit.js`, `components.css` and `GUIDE.md` too.
 
 Two things to remember when editing `kit.js`: it is pasted into an inline `<script>`, so it must never contain a closing script tag (a test checks), and it shares one scope with `validate.cjs`.
 

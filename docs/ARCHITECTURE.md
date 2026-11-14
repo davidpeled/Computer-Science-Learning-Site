@@ -59,7 +59,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 
 - `visualization/` owns playback (play, pause, step, scrub, speed, keyboard), narration (`StepCaption`), code tracing (`CodeTrace`) and the **shared color language** (`VizMark`): `focus` (amber, looking at), `change` (coral, changing), `settled` (teal, done), `accent` (the field color), `dim`.
 - Each field owns its **frame types** and **renderers**:
-  - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers
+  - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers, and `GraphShape` + `GraphFrame` → `GraphView` / `GraphVisualizer` for weighted graphs (nodes are placed by the lesson; a step only changes marks, edge marks, badges and the finished strip)
   - Design patterns: `DiagramFrame` → `ParticipantDiagram` / `PatternVisualizer`
   - Data structures: `LinearFrame` → `StackView` (pancakes) / `QueueView` (people in a line) / `LinearVisualizer`, for structures that hand items out in a fixed order; and `TreeShape` + `TreeFrame` → `TreeView` / `TreeVisualizer`, for trees and binary trees (the shape is fixed per lesson, a step only changes marks, hidden nodes, visited nodes and badges)
 - A renderer used by two or more fields gets promoted into `visualization/`.

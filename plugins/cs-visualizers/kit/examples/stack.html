@@ -1316,6 +1316,31 @@ pre {
   }
 }
 
+/* Weighted graph renderer (reuses the tree's stage, nodes, badges and strip) */
+.kit-graph-weight {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-soft);
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: background-color, color;
+  transition-timing-function: ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-graph-weight.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
+.kit-graph-weight.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
+.kit-graph-weight.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
+.kit-graph-weight.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+@media (min-width: 640px) {
+  .kit-graph-weight {
+    font-size: 0.75rem;
+  }
+}
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 160">
@@ -1694,8 +1719,9 @@ function validateScenario(sc) {
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree" or "binary-tree".');
+  var GRAPH = sc.kind === "graph";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree" or "graph".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -1964,6 +1990,67 @@ function validateScenario(sc) {
           Object.keys(step.badges).forEach(function (id) {
             var text = step.badges[id];
             if (!treeById[id]) add(where + ': badges refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
+          });
+      }
+    });
+  }
+
+  if (GRAPH) {
+    // Limits mirror the site's graph-layout.ts (GRAPH_*); scripts/kit.test.mjs checks they agree.
+    var graphById = {};
+    var graphEdgeIds = {};
+    var graphNodes = Array.isArray(sc.nodes) ? sc.nodes : [];
+    var graphEdges = Array.isArray(sc.edges) ? sc.edges : [];
+    if (!graphNodes.length) add('"nodes" must be a non-empty array.');
+    if (graphNodes.length > 8) add("A graph page has room for 8 nodes at most; draw the part that matters.");
+    if (graphEdges.length > 14) add("A graph page has room for 14 edges at most; draw the part that matters.");
+    if (sc.strip !== undefined && (typeof sc.strip !== "string" || !sc.strip || sc.strip.length > 20)) add('"strip" must be a short title such as "Final, in order".');
+    graphNodes.forEach(function (n, i) {
+      var where = "nodes[" + i + "]";
+      if (!n || typeof n.id !== "string" || !n.id) return add(where + ': "id" is required.');
+      where += ' ("' + n.id + '")';
+      if (graphById[n.id]) add(where + ": duplicate id.");
+      graphById[n.id] = n;
+      if (typeof n.label !== "string" || !n.label || n.label.length > 3) add(where + ': "label" must be 1 to 3 characters (it is drawn inside the node).');
+      if (!isNum(n.x) || !isNum(n.y) || n.x < 8 || n.x > 92 || n.y < 12 || n.y > 88) add(where + ': "x" must be 8 to 92 and "y" 12 to 88 (percent of the stage).');
+    });
+    graphEdges.forEach(function (e, i) {
+      var where = "edges[" + i + "]";
+      if (!e || typeof e.from !== "string" || typeof e.to !== "string") return add(where + ': "from" and "to" must be node ids.');
+      if (!graphById[e.from] || !graphById[e.to]) return add(where + ": names a node that does not exist.");
+      if (e.from === e.to) add(where + ": an edge cannot join a node to itself.");
+      var key = e.from + "-" + e.to;
+      if (graphEdgeIds[key] || graphEdgeIds[e.to + "-" + e.from]) add(where + ': the edge "' + key + '" is listed twice.');
+      graphEdgeIds[key] = true;
+      if (!isNum(e.weight) || e.weight < 0 || e.weight > 999) add(where + ': "weight" must be a number from 0 to 999.');
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!graphById[id]) add(where + ': marks refers to unknown node "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.edgeMarks || {}).forEach(function (id) {
+        if (!graphEdgeIds[id]) add(where + ': edgeMarks refers to unknown edge "' + id + '" (write it as "from-to", the way the edge is listed).');
+        if (MARKS.indexOf(step.edgeMarks[id]) < 0) add(where + ': mark for edge "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.visited !== undefined) {
+        if (!Array.isArray(step.visited)) add(where + ': "visited" must be an array of node ids.');
+        else
+          step.visited.forEach(function (id, n) {
+            if (!graphById[id]) add(where + ': visited refers to unknown node "' + id + '".');
+            else if (step.visited.indexOf(id) !== n) add(where + ': visited lists "' + id + '" twice.');
+          });
+        if (step.visited.length && sc.strip === undefined) add(where + ': "visited" needs a top-level "strip" title.');
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of node id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!graphById[id]) add(where + ': badges refers to unknown node "' + id + '".');
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
       }
@@ -2303,6 +2390,63 @@ function treeEdgeMark(from, to) {
     if (from === "dim" || to === "dim")
         return "dim";
     return from !== undefined && from === to ? from : null;
+}
+
+/**
+ * Pure layout for the weighted graph renderer. Single source of truth, like the tree layout:
+ *
+ *  - the site's GraphView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same graph.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every top-level name
+ * is prefixed (GRAPH_, graph) because the kit inlines all geometry files into one scope.
+ *
+ * The author places each node (x and y in percent of the stage), because a graph has no natural
+ * layout the way a tree does. Edges run from center to center; nodes are drawn over their ends.
+ */
+/** Limits that keep a graph readable. They are enforced by the kit's validator. */
+const GRAPH_LABEL_MAX = 3;
+const GRAPH_MAX_NODES = 8;
+const GRAPH_MAX_EDGES = 14;
+/** Where a node may sit, in percent of the stage, so it never touches the edge of it. */
+const GRAPH_X_MIN = 8;
+const GRAPH_X_MAX = 92;
+const GRAPH_Y_MIN = 12;
+const GRAPH_Y_MAX = 88;
+const GRAPH_STAGE_W = 100;
+const GRAPH_STAGE_H = 56;
+const GRAPH_NODE_SIZE = 9; // in stage-width units
+/** The id of an edge, which is also the key of its mark in a step: "a-b" for an edge from a to b. */
+function graphEdgeId(from, to) {
+    return from + "-" + to;
+}
+function graphLayout(nodes, edges) {
+    const spots = {};
+    nodes.forEach(function (node) {
+        spots[node.id] = node;
+    });
+    return {
+        ratio: GRAPH_STAGE_W + " / " + GRAPH_STAGE_H,
+        nodeW: GRAPH_NODE_SIZE,
+        nodeH: (GRAPH_NODE_SIZE / GRAPH_STAGE_H) * GRAPH_STAGE_W,
+        edges: edges.map(function (edge) {
+            const a = spots[edge.from];
+            const b = spots[edge.to];
+            return {
+                id: graphEdgeId(edge.from, edge.to),
+                from: edge.from,
+                to: edge.to,
+                x1: a.x,
+                y1: a.y,
+                x2: b.x,
+                y2: b.y,
+                mx: (a.x + b.x) / 2,
+                my: (a.y + b.y) / 2,
+            };
+        }),
+    };
 }
 
 /*
@@ -3003,6 +3147,107 @@ function createTree(stage, sc) {
   };
 }
 
+/* ───────────────────────── Weighted graph renderer ───────────────────────── */
+
+function createGraph(stage, sc) {
+  var layout = graphLayout(sc.nodes, sc.edges);
+  stage.classList.add("kit-tree-stage");
+  var wrap = el("div", "kit-tree");
+  var field = el("div", "kit-tree-field");
+  field.style.aspectRatio = layout.ratio;
+  wrap.appendChild(field);
+  stage.appendChild(wrap);
+
+  var canvas = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "class": "kit-tree-edges", "aria-hidden": "true" });
+  field.appendChild(canvas);
+  var edges = layout.edges.map(function (edge, i) {
+    var line = svg("line", { x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: edge.y2, "class": "kit-tree-edge" });
+    canvas.appendChild(line);
+    var pill = el("span", "kit-graph-weight", String(sc.edges[i].weight));
+    pill.style.left = edge.mx + "%";
+    pill.style.top = edge.my + "%";
+    field.appendChild(pill);
+    return { id: edge.id, line: line, pill: pill };
+  });
+
+  var labels = {};
+  var nodes = {};
+  var badges = {};
+  sc.nodes.forEach(function (n) {
+    var node = el("div", "kit-tree-node");
+    node.style.left = n.x - layout.nodeW / 2 + "%";
+    node.style.top = n.y - layout.nodeH / 2 + "%";
+    node.style.width = layout.nodeW + "%";
+    node.style.height = layout.nodeH + "%";
+    node.appendChild(el("span", "kit-tree-label kit-tree-round", n.label));
+    field.appendChild(node);
+    nodes[n.id] = node;
+    labels[n.id] = n.label;
+
+    var note = el("span", "kit-tree-badge");
+    note.style.left = n.x - layout.nodeW + "%";
+    note.style.top = n.y + layout.nodeH / 2 + "%";
+    note.style.width = layout.nodeW * 2 + "%";
+    note.appendChild(el("i"));
+    field.appendChild(note);
+    badges[n.id] = note;
+  });
+
+  var chips = null;
+  if (sc.strip) {
+    var strip = el("div", "kit-tree-strip");
+    strip.appendChild(el("span", "kit-tree-strip-title", sc.strip));
+    chips = el("span", "kit-tree-chips");
+    strip.appendChild(chips);
+    wrap.appendChild(strip);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var edgeMarks = step.edgeMarks || {};
+    field.style.setProperty("--kit-ms", ms + "ms");
+    sc.nodes.forEach(function (n) {
+      setMark(nodes[n.id], marks[n.id] || null, "mark-");
+      var text = (step.badges || {})[n.id];
+      badges[n.id].style.visibility = text === undefined ? "hidden" : "visible";
+      badges[n.id].firstChild.textContent = text === undefined ? "" : text;
+    });
+    edges.forEach(function (edge) {
+      var mark = edgeMarks[edge.id] || null;
+      edge.line.setAttribute("class", "kit-tree-edge");
+      if (mark) edge.line.classList.add("mark-" + mark);
+      edge.pill.className = "kit-graph-weight" + (mark && mark !== "dim" ? " mark-" + mark : "");
+    });
+    if (chips) {
+      chips.textContent = "";
+      var visited = step.visited || [];
+      if (!visited.length) chips.appendChild(el("span", "kit-tree-none", "nothing yet"));
+      visited.forEach(function (id) {
+        var chip = el("span", "kit-tree-chip", labels[id]);
+        if (marks[id]) chip.classList.add("mark-" + marks[id]);
+        chips.appendChild(chip);
+      });
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var roads = sc.edges.map(function (e) {
+        return labels[e.from] + " to " + labels[e.to] + " costs " + e.weight;
+      });
+      var visited = (step.visited || []).map(function (id) {
+        return labels[id];
+      });
+      return (
+        "A graph with " + sc.nodes.length + " nodes. " + roads.join(", ") + "." +
+        (sc.strip ? " " + sc.strip + ": " + (visited.length ? visited.join(", ") : "nothing yet") + "." : "") + " " + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -3068,6 +3313,7 @@ function initVisualizer(root) {
     : sc.kind === "buckets" ? createBuckets(stage, sc)
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
+    : sc.kind === "graph" ? createGraph(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

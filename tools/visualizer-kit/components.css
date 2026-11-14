@@ -1122,3 +1122,28 @@ pre {
     font-size: 0.75rem;
   }
 }
+
+/* Weighted graph renderer (reuses the tree's stage, nodes, badges and strip) */
+.kit-graph-weight {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-soft);
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: background-color, color;
+  transition-timing-function: ease;
+  transition-duration: var(--kit-ms, 0ms);
+}
+.kit-graph-weight.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
+.kit-graph-weight.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
+.kit-graph-weight.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
+.kit-graph-weight.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+@media (min-width: 640px) {
+  .kit-graph-weight {
+    font-size: 0.75rem;
+  }
+}
