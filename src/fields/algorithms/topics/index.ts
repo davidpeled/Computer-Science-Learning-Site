@@ -5,10 +5,12 @@ import { mergeSort } from "./merge-sort";
 import { bucketSort } from "./bucket-sort";
 import { binarySearch } from "./binary-search";
 import { greedyAlgorithm } from "./greedy-algorithm";
+import { breadthFirstSearch } from "./breadth-first-search";
+import { depthFirstSearch } from "./depth-first-search";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, bucketSort, binarySearch, greedyAlgorithm];
+const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, bucketSort, binarySearch, breadthFirstSearch, depthFirstSearch, greedyAlgorithm];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the

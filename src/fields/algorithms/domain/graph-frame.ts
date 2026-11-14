@@ -17,7 +17,8 @@ export interface GraphNode {
 export interface GraphEdge {
   from: string;
   to: string;
-  weight: number;
+  /** The cost of the road. Leave it out for an unweighted graph: no number is drawn. */
+  weight?: number;
 }
 
 export interface GraphShape {
@@ -58,16 +59,24 @@ export function edgeBetween(shape: GraphShape, a: string, b: string): GraphEdge 
   return shape.edges.find((edge) => (edge.from === a && edge.to === b) || (edge.from === b && edge.to === a));
 }
 
-/** Neighbors of a node with the weight of the edge to each, in the order the edges are listed. */
+/** Neighbors of a node with the weight of the edge to each, in the order the edges are listed. Weighted graphs only. */
 export function neighborsOf(shape: GraphShape, id: string): { id: string; weight: number }[] {
-  return shape.edges.flatMap((edge) =>
-    edge.from === id ? [{ id: edge.to, weight: edge.weight }] : edge.to === id ? [{ id: edge.from, weight: edge.weight }] : [],
-  );
+  return shape.edges.flatMap((edge) => {
+    if (edge.weight === undefined) throw new Error(`Edge ${edge.from}-${edge.to} has no weight: use adjacentTo for an unweighted graph.`);
+    return edge.from === id ? [{ id: edge.to, weight: edge.weight }] : edge.to === id ? [{ id: edge.from, weight: edge.weight }] : [];
+  });
 }
 
-/** A sentence for screen readers: the nodes and every road with its cost. */
+/** Ids of the nodes next to a node, in the order the edges are listed. Works with or without weights. */
+export function adjacentTo(shape: GraphShape, id: string): string[] {
+  return shape.edges.flatMap((edge) => (edge.from === id ? [edge.to] : edge.to === id ? [edge.from] : []));
+}
+
+/** A sentence for screen readers: the nodes and every road (with its cost, if it has one). */
 export function describeGraph(shape: GraphShape): string {
   const label = (id: string) => shape.nodes.find((node) => node.id === id)!.label;
-  const roads = shape.edges.map((edge) => `${label(edge.from)} to ${label(edge.to)} costs ${edge.weight}`);
+  const roads = shape.edges.map((edge) =>
+    edge.weight === undefined ? `${label(edge.from)} to ${label(edge.to)}` : `${label(edge.from)} to ${label(edge.to)} costs ${edge.weight}`,
+  );
   return `A graph with ${shape.nodes.length} nodes. ${roads.join(", ")}.`;
 }

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { edgeKey, graphFrame } from "../domain/graph-frame";
+import { describeGraph, edgeKey, graphFrame, neighborsOf } from "../domain/graph-frame";
+import { SEARCH_SHAPE } from "../domain/search-graph";
 import { record, SHAPE } from "../topics/greedy-algorithm/timeline";
 import { GraphViewStatic } from "./graph-view";
 import { graphLayout } from "./graph-layout";
@@ -11,6 +12,15 @@ describe("GraphViewStatic", () => {
     for (const node of SHAPE.nodes) expect(html).toContain(`>${node.label}</span>`);
     expect(html.match(/<line /g)).toHaveLength(SHAPE.edges.length);
     for (const edge of SHAPE.edges) expect(html).toContain(`>${edge.weight}</span>`);
+  });
+
+  it("draws no weight on an unweighted graph, and describes it without costs", () => {
+    const html = renderToStaticMarkup(<GraphViewStatic shape={SEARCH_SHAPE} frame={graphFrame()} />);
+    expect(html.match(/<line /g)).toHaveLength(SEARCH_SHAPE.edges.length);
+    expect(html).not.toContain("rounded-full px-1.5");
+    expect(describeGraph(SEARCH_SHAPE)).toContain("A to B,");
+    expect(describeGraph(SEARCH_SHAPE)).not.toContain("costs");
+    expect(() => neighborsOf(SEARCH_SHAPE, "a")).toThrow(/adjacentTo/);
   });
 
   it("colors marked nodes and edges, and shows badges", () => {

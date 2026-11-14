@@ -712,10 +712,13 @@ function createGraph(stage, sc) {
   var edges = layout.edges.map(function (edge, i) {
     var line = svg("line", { x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: edge.y2, "class": "kit-tree-edge" });
     canvas.appendChild(line);
-    var pill = el("span", "kit-graph-weight", String(sc.edges[i].weight));
-    pill.style.left = edge.mx + "%";
-    pill.style.top = edge.my + "%";
-    field.appendChild(pill);
+    var pill = null;
+    if (sc.edges[i].weight !== undefined) {
+      pill = el("span", "kit-graph-weight", String(sc.edges[i].weight));
+      pill.style.left = edge.mx + "%";
+      pill.style.top = edge.my + "%";
+      field.appendChild(pill);
+    }
     return { id: edge.id, line: line, pill: pill };
   });
 
@@ -765,7 +768,7 @@ function createGraph(stage, sc) {
       var mark = edgeMarks[edge.id] || null;
       edge.line.setAttribute("class", "kit-tree-edge");
       if (mark) edge.line.classList.add("mark-" + mark);
-      edge.pill.className = "kit-graph-weight" + (mark && mark !== "dim" ? " mark-" + mark : "");
+      if (edge.pill) edge.pill.className = "kit-graph-weight" + (mark && mark !== "dim" ? " mark-" + mark : "");
     });
     if (chips) {
       chips.textContent = "";
@@ -784,7 +787,7 @@ function createGraph(stage, sc) {
     relayout: function () {},
     describe: function (step) {
       var roads = sc.edges.map(function (e) {
-        return labels[e.from] + " to " + labels[e.to] + " costs " + e.weight;
+        return labels[e.from] + " to " + labels[e.to] + (e.weight === undefined ? "" : " costs " + e.weight);
       });
       var visited = (step.visited || []).map(function (id) {
         return labels[id];

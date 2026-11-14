@@ -256,6 +256,7 @@ describe("validateScenario", () => {
     const steps = [{ caption: "Look.", marks: { a: "focus" }, edgeMarks: { "a-b": "change" }, badges: { a: "0" }, visited: ["a"] }];
     const ok = { kind: "graph", strip: "Final", nodes: [node("a"), node("b", 60)], edges: [{ from: "a", to: "b", weight: 4 }], steps };
     expect(validateScenario(ok)).toEqual([]);
+    expect(validateScenario({ ...ok, edges: [{ from: "a", to: "b" }] })).toEqual([]); // an unweighted graph
 
     const bad = (patch) => validateScenario({ ...ok, ...patch }).join("\n");
     expect(bad({ edges: [{ from: "a", to: "zzz", weight: 1 }] })).toMatch(/node that does not exist/);

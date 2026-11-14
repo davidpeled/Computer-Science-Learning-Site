@@ -57,6 +57,7 @@ export function GraphViewStatic({ shape, frame, strip, className }: GraphViewPro
         </svg>
 
         {shape.edges.map((edge, index) => {
+          if (edge.weight === undefined) return null;
           const line = layout.edges[index]!;
           const mark = frame.edgeMarks[edgeKey(edge.from, edge.to)];
           return (

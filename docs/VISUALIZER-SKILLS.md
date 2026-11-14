@@ -22,7 +22,7 @@ plugins/cs-visualizers/
     template.html                          the page an assistant copies and fills in
     recap-template.html                    the slide deck an assistant copies for a PR recap
     validate-scenario.cjs                  checks a finished page
-    examples/*.html                        worked examples (fictional changes): diagram, bubbles, buckets, stack, queue, tree, binary tree, graph, PR recap deck
+    examples/*.html                        worked examples (fictional changes): diagram, bubbles, buckets, stack, queue, tree, binary tree, graph (weighted and not), PR recap deck
 tools/visualizer-kit/                      sources of the kit (kit.js, components.css, GUIDE.md, template, examples)
 ```
 

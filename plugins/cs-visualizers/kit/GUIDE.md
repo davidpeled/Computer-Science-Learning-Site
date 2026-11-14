@@ -11,7 +11,8 @@ Files in this kit (the folder this guide is in):
 | `examples/bubble-sort.html`, `examples/bucket-sort.html` | Finished pages for the `array` (bubbles) and `buckets` kinds. |
 | `examples/stack.html`, `examples/queue.html` | Finished pages for the `stack` (pancakes) and `queue` (people in a line) kinds. |
 | `examples/tree.html`, `examples/binary-tree.html` | Finished pages for the `tree` and `binary-tree` kinds. |
-| `examples/dijkstra.html` | A finished page for the `graph` kind. |
+| `examples/dijkstra.html` | A finished page for the `graph` kind, with weighted roads. |
+| `examples/bfs.html`, `examples/dfs.html` | Finished pages for the `graph` kind without weights. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -215,7 +216,7 @@ Use for anything shaped like a network with a cost on each link: roads, routes, 
 ```
 
 - **`nodes`** describe the whole graph once. **You place every node** with `x` (8 to 92) and `y` (12 to 88), in percent of the stage, because a graph has no natural layout. Place them so no two roads cross if you can, and keep roads from passing through other nodes.
-- **`edges`** list each link once (`from`, `to`, `weight` 0 to 999). The weight is drawn on the line. An edge's id is `"from-to"`, written exactly as you listed it.
+- **`edges`** list each link once (`from`, `to`, `weight` 0 to 999, optional). The weight is drawn on the line; leave it out for an unweighted graph such as BFS and DFS use. An edge's id is `"from-to"`, written exactly as you listed it.
 - **Limits:** at most 8 nodes, 14 edges and labels of 3 characters. Draw the part of the real graph that matters, and say in the lead sentence what you left out.
 - **Steps only change what is shown, never the shape.** Each step is independent: list every mark again.
 - **`marks`** colour nodes and **`edgeMarks`** colour edges (a marked edge also colours its weight). **`badges`** put 1 to 8 characters under a node, usually its best known cost (`"∞"` for unknown). **`visited`** lists node ids in the order they were finished and needs a top-level **`strip`** title.
