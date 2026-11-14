@@ -15,7 +15,7 @@ import { fields } from "../src/fields/index.ts";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKILLS_DIR = join(ROOT, "plugins", "cs-visualizers", "skills");
 /** Skills that are not tied to one lesson. */
-const GENERIC_SKILLS = ["visualize-concept"];
+const GENERIC_SKILLS = ["visualize-concept", "pr-recap"];
 
 function parseSkill(name) {
   const file = join(SKILLS_DIR, name, "SKILL.md");

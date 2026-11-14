@@ -96,9 +96,12 @@ describe("examples", () => {
     const dir = join(KIT_DIR, "examples");
     for (const name of readdirSync(dir)) {
       const html = readFileSync(join(dir, name), "utf8");
-      const scenario = html.match(/<script type="application\/json" id="scenario">([\s\S]*?)<\/script>/)?.[1];
-      expect(scenario, `${name} has no scenario`).toBeTruthy();
-      expect(validateScenario(JSON.parse(scenario)), name).toEqual([]);
+      // A recap deck carries one scenario per visualizer (id="scenario-flow", "scenario-1", ...), a plain page exactly one.
+      const scenarios = [...html.matchAll(/<script type="application\/json" id="scenario[\w-]*">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      expect(scenarios.length, `${name} has no scenario`).toBeGreaterThan(0);
+      for (const scenario of scenarios) expect(validateScenario(JSON.parse(scenario)), name).toEqual([]);
+      for (const [, id] of html.matchAll(/data-scenario="([^"]+)"/g)) expect(html, `${name}: data-scenario="${id}" has no matching script`).toContain(`id="${id}"`);
+      for (const [, id] of html.matchAll(/data-code="#([^"]+)"/g)) expect(html, `${name}: data-code="#${id}" has no matching code block`).toContain(`id="${id}"`);
       // A page without the kit script shows an empty "Watch it work" section, which is exactly what went unnoticed once.
       expect(html, `${name} must inline the kit script`).toContain("function initVisualizer(");
     }

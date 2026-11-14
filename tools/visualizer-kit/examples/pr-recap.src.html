@@ -1,0 +1,749 @@
+<!doctype html>
+<!--
+  WORKED EXAMPLE (fictional PR). Shows what a finished PR recap deck looks like: a summary, a change map, the whole
+  flow through existing code, one slide per concept (a factory and a decorator), and a review slide.
+  Generated from tools/visualizer-kit; do not edit the output by hand.
+  Do not change the <style> or the final <script>: they are generated from the CS learning site's design system.
+-->
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cached data sources for the dashboard · PR recap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Optional: the page falls back to system fonts when offline. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400..900&display=swap"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kit-theme");
+          var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+/*KIT_CSS*/
+    </style>
+  </head>
+  <body data-field-scope style="--field-hue: 262">
+    <header class="kit-topbar">
+      <span class="kit-brand">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="1" y="11" width="5" height="8" rx="1.5" fill="var(--color-viz-settled)" />
+          <rect x="7.5" y="6" width="5" height="13" rx="1.5" fill="var(--color-viz-focus)" />
+          <rect x="14" y="1" width="5" height="18" rx="1.5" fill="var(--color-accent)" />
+        </svg>
+        PR recap
+      </span>
+      <button class="kit-btn kit-icon-btn" type="button" data-kit="theme" aria-label="Switch between light and dark theme">
+        <svg class="kit-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+        <svg class="kit-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      </button>
+    </header>
+
+    <main class="kit-page" data-kit="deck">
+      <section class="kit-slide" data-slide data-title="Summary" id="summary">
+        <p class="kit-crumb">Dashboard / PR recap</p>
+        <h1 class="kit-hero-title">Cached data sources for the dashboard</h1>
+        <p class="kit-lead">
+          The dashboard now asks a factory for its data source, and the REST source answers repeat requests from a
+          60-second cache instead of calling the API every time.
+        </p>
+        <p class="kit-meta">Example based on a fictional PR #214 · branch <code>feature/cached-sources</code> into <code>main</code> · 3 files, +58 −9</p>
+        <div class="kit-cols">
+          <div>
+            <h3>What it adds</h3>
+            <ul>
+              <li>A <code>DataSourceFactory</code> that decides which source a name gets.</li>
+              <li>A <code>CachedSource</code> that wraps any source and remembers its rows for a while.</li>
+            </ul>
+          </div>
+          <div class="cost">
+            <h3>What to look at in review</h3>
+            <ul>
+              <li>The cache never expires early on a failed fetch: check <code>CachedSource.fetch</code>.</li>
+              <li>Only <code>"rest"</code> is cached. Is that on purpose?</li>
+            </ul>
+          </div>
+        </div>
+        <blockquote class="kit-key">The dashboard's code barely moved. The new behavior lives in two small classes beside it.</blockquote>
+      </section>
+
+      <section class="kit-slide" data-slide data-title="What changed" id="changes">
+        <p class="kit-slide-kicker">2 · The change</p>
+        <h2>What changed, file by file</h2>
+        <div class="kit-table-wrap">
+          <table class="kit-table">
+            <thead>
+              <tr><th>File</th><th></th><th>Concept</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>src/dashboard/data-sources.ts</code></td><td><span class="kit-tag kit-tag-new">new</span></td><td>Factory</td><td>Builds the right source for a name.</td></tr>
+              <tr><td><code>src/dashboard/cached-source.ts</code></td><td><span class="kit-tag kit-tag-new">new</span></td><td>Decorator</td><td>Wraps a source and keeps its rows for a time limit.</td></tr>
+              <tr><td><code>src/dashboard/dashboard-service.ts</code></td><td><span class="kit-tag kit-tag-changed">changed</span></td><td>Factory</td><td>Asks the factory for a source instead of building one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kit-slide" data-slide data-title="Where it fits" id="flow">
+        <p class="kit-slide-kicker">3 · The flow</p>
+        <h2>From the request to the table</h2>
+        <p class="kit-lead">
+          One request for <code>/dashboard/rest</code>, through the code that was already there. The route and the
+          renderer are untouched. The middle of the flow is what this PR replaced.
+        </p>
+        <div class="kit-watch">
+          <div data-kit="visualizer" data-scenario="scenario-flow" data-code="#code-flow" data-label="From the request to the table, step by step"></div>
+          <div style="margin-top: 1.5rem">
+            <script type="text/plain" data-kit="code" id="code-flow" data-lang="typescript" data-label="src/dashboard (route, service and renderer)">
+// src/api/dashboard-route.ts (unchanged)
+app.get("/dashboard/:kind", async (req, res) => {
+  const html = await dashboard.load(req.params.kind);
+  res.send(html);
+});
+
+// src/dashboard/dashboard-service.ts (changed)
+class DashboardService {
+  constructor(private factory: DataSourceFactory) {}
+  async load(kind: string) {
+    const source = this.factory.create(kind);
+    const rows = await source.fetch();
+    return render(rows);
+  }
+}
+
+// src/dashboard/render.ts (unchanged)
+function render(rows: Row[]) {
+  return table(rows);
+}
+            </script>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-slide" data-slide data-title="Factory" id="concept-1">
+        <p class="kit-slide-kicker">4 · Design Patterns / Factory</p>
+        <h2>The service no longer builds its own source</h2>
+        <p class="kit-lead">
+          Before, <code>DashboardService</code> would have needed an <code>if</code> for every kind of data. Now one
+          class owns that decision.
+        </p>
+        <div class="kit-watch">
+          <div data-kit="visualizer" data-scenario="scenario-1" data-code="#code-1" data-label="The factory, step by step"></div>
+          <div style="margin-top: 1.5rem">
+            <script type="text/plain" data-kit="code" id="code-1" data-lang="typescript" data-label="src/dashboard/data-sources.ts">
+interface DataSource {
+  fetch(): Promise<Row[]>;
+}
+
+class DataSourceFactory {
+  create(kind: string): DataSource {
+    switch (kind) {
+      case "rest": return new CachedSource(new RestApiSource(), 60_000);
+      case "sql": return new SqlSource();
+      default: throw new Error(`Unknown data source: ${kind}`);
+    }
+  }
+}
+            </script>
+          </div>
+        </div>
+        <div class="kit-table-wrap">
+          <table class="kit-table">
+            <thead>
+              <tr><th>Role</th><th>In your code</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Client</td><td><code>DashboardService</code></td><td>Asks for a source by name and uses it.</td></tr>
+              <tr><td>Factory</td><td><code>DataSourceFactory</code></td><td>The one place that knows which class matches which name.</td></tr>
+              <tr><td>Product interface</td><td><code>DataSource</code></td><td>The promise every source keeps: <code>fetch()</code> returns rows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kit-slide" data-slide data-title="Decorator" id="concept-2">
+        <p class="kit-slide-kicker">5 · Design Patterns / Decorator</p>
+        <h2>The cache is a wrapper, not a change to the REST source</h2>
+        <p class="kit-lead">
+          <code>CachedSource</code> has the same <code>fetch()</code> as the source inside it, so the dashboard cannot
+          tell whether it is talking to the cache or to the API.
+        </p>
+        <div class="kit-watch">
+          <div data-kit="visualizer" data-scenario="scenario-2" data-code="#code-2" data-label="The cache wrapper, step by step"></div>
+          <div style="margin-top: 1.5rem">
+            <script type="text/plain" data-kit="code" id="code-2" data-lang="typescript" data-label="src/dashboard/cached-source.ts">
+class CachedSource implements DataSource {
+  private saved?: { rows: Row[]; at: number };
+  constructor(private inner: DataSource, private ttlMs: number) {}
+
+  async fetch(): Promise<Row[]> {
+    if (this.saved && Date.now() - this.saved.at < this.ttlMs) return this.saved.rows;
+    const rows = await this.inner.fetch();
+    this.saved = { rows, at: Date.now() };
+    return rows;
+  }
+}
+            </script>
+          </div>
+        </div>
+        <div class="kit-table-wrap">
+          <table class="kit-table">
+            <thead>
+              <tr><th>Role</th><th>In your code</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Component</td><td><code>DataSource</code></td><td>The shared contract.</td></tr>
+              <tr><td>Core</td><td><code>RestApiSource</code></td><td>Does the real HTTP call. Knows nothing about the cache.</td></tr>
+              <tr><td>Decorator</td><td><code>CachedSource</code></td><td>Answers from memory while the rows are fresh, otherwise asks the source inside.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kit-slide" data-slide data-title="Review" id="review">
+        <p class="kit-slide-kicker">6 · Review</p>
+        <h2>Why it is shaped this way, and what to check</h2>
+        <div class="kit-cols">
+          <div>
+            <h3>What you gain</h3>
+            <ul>
+              <li>Adding a source or a behavior is one new class. <code>DashboardService</code> stays as it is.</li>
+              <li>The REST source has no cache code, so it stays easy to test.</li>
+            </ul>
+          </div>
+          <div class="cost">
+            <h3>What it costs</h3>
+            <ul>
+              <li>Two more classes to read before you see where the rows come from.</li>
+              <li>The cache lives in one server's memory, so each instance keeps its own copy.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="kit-footer">Tests and the config change are not shown. This is a worked example of a fictional PR for the CS learning site's visualization kit.</p>
+      </section>
+    </main>
+
+    <script type="application/json" id="scenario-flow">
+{
+  "kind": "diagram",
+  "nodes": [
+    {
+      "id": "route",
+      "label": "dashboard route",
+      "kind": "client",
+      "x": 10,
+      "y": 50,
+      "members": [
+        "GET /dashboard/:kind"
+      ]
+    },
+    {
+      "id": "dash",
+      "label": "DashboardService",
+      "kind": "class",
+      "x": 33,
+      "y": 50,
+      "members": [
+        "load(kind)"
+      ]
+    },
+    {
+      "id": "factory",
+      "label": "DataSourceFactory",
+      "kind": "class",
+      "x": 58,
+      "y": 16,
+      "members": [
+        "create(kind)"
+      ]
+    },
+    {
+      "id": "cached",
+      "label": "CachedSource",
+      "kind": "class",
+      "x": 58,
+      "y": 84,
+      "members": [
+        "fetch()"
+      ]
+    },
+    {
+      "id": "rest",
+      "label": "RestApiSource",
+      "kind": "class",
+      "x": 85,
+      "y": 84,
+      "members": [
+        "fetch()"
+      ]
+    },
+    {
+      "id": "render",
+      "label": "render",
+      "kind": "class",
+      "x": 85,
+      "y": 50
+    }
+  ],
+  "edges": [
+    {
+      "id": "route-dash",
+      "from": "route",
+      "to": "dash",
+      "kind": "uses"
+    },
+    {
+      "id": "dash-factory",
+      "from": "dash",
+      "to": "factory",
+      "kind": "uses"
+    },
+    {
+      "id": "factory-cached",
+      "from": "factory",
+      "to": "cached",
+      "kind": "creates"
+    },
+    {
+      "id": "dash-cached",
+      "from": "dash",
+      "to": "cached",
+      "kind": "uses"
+    },
+    {
+      "id": "cached-rest",
+      "from": "cached",
+      "to": "rest",
+      "kind": "uses"
+    },
+    {
+      "id": "dash-render",
+      "from": "dash",
+      "to": "render",
+      "kind": "uses"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "A browser asks for /dashboard/rest. The route hands the request to DashboardService, exactly as before.",
+      "line": [
+        2,
+        3
+      ],
+      "marks": {
+        "route": "focus",
+        "dash": "focus",
+        "route-dash": "focus"
+      },
+      "message": {
+        "edge": "route-dash",
+        "label": "load(\"rest\")"
+      }
+    },
+    {
+      "caption": "This is where the PR changes the flow: the service asks a new factory for its source instead of building one.",
+      "line": 11,
+      "marks": {
+        "dash": "change",
+        "factory": "accent",
+        "dash-factory": "change"
+      },
+      "message": {
+        "edge": "dash-factory",
+        "label": "create(\"rest\")"
+      }
+    },
+    {
+      "caption": "The factory builds a CachedSource around a RestApiSource and hands it back as a plain data source.",
+      "marks": {
+        "factory": "change",
+        "factory-cached": "change",
+        "cached": "accent",
+        "rest": "accent"
+      },
+      "message": {
+        "edge": "factory-cached",
+        "label": "new"
+      }
+    },
+    {
+      "caption": "The service calls fetch() on what it got. It does not know a cache is in the way.",
+      "line": 12,
+      "marks": {
+        "dash": "focus",
+        "dash-cached": "focus",
+        "cached": "focus",
+        "factory": "dim"
+      },
+      "message": {
+        "edge": "dash-cached",
+        "label": "fetch()"
+      }
+    },
+    {
+      "caption": "The cache has nothing saved yet, so it asks the REST source for the rows.",
+      "marks": {
+        "cached": "change",
+        "cached-rest": "focus",
+        "rest": "focus",
+        "factory": "dim"
+      },
+      "message": {
+        "edge": "cached-rest",
+        "label": "fetch()"
+      }
+    },
+    {
+      "caption": "The rows come back. The cache keeps them for 60 seconds and passes them up.",
+      "marks": {
+        "cached": "change",
+        "cached-rest": "settled",
+        "rest": "settled",
+        "factory": "dim"
+      },
+      "message": {
+        "edge": "cached-rest",
+        "label": "rows",
+        "reverse": true
+      }
+    },
+    {
+      "caption": "The renderer and the route finish as before. Only the middle of this flow is new.",
+      "line": [
+        13,
+        18,
+        19
+      ],
+      "marks": {
+        "route": "settled",
+        "dash": "settled",
+        "render": "settled",
+        "dash-render": "settled",
+        "factory": "accent",
+        "cached": "accent"
+      },
+      "message": {
+        "edge": "dash-render",
+        "label": "render(rows)"
+      }
+    }
+  ]
+}
+    </script>
+    <script type="application/json" id="scenario-1">
+{
+  "kind": "diagram",
+  "nodes": [
+    {
+      "id": "dash",
+      "label": "DashboardService",
+      "kind": "client",
+      "x": 13,
+      "y": 50,
+      "members": [
+        "load(kind)"
+      ]
+    },
+    {
+      "id": "factory",
+      "label": "DataSourceFactory",
+      "kind": "class",
+      "x": 45,
+      "y": 16,
+      "members": [
+        "create(kind)"
+      ]
+    },
+    {
+      "id": "iface",
+      "label": "DataSource",
+      "kind": "interface",
+      "x": 82,
+      "y": 50,
+      "members": [
+        "fetch()"
+      ]
+    },
+    {
+      "id": "cached",
+      "label": "CachedSource",
+      "kind": "class",
+      "x": 45,
+      "y": 86
+    },
+    {
+      "id": "sql",
+      "label": "SqlSource",
+      "kind": "class",
+      "x": 76,
+      "y": 86
+    }
+  ],
+  "edges": [
+    {
+      "id": "dash-factory",
+      "from": "dash",
+      "to": "factory",
+      "kind": "uses",
+      "label": "asks"
+    },
+    {
+      "id": "dash-iface",
+      "from": "dash",
+      "to": "iface",
+      "kind": "uses"
+    },
+    {
+      "id": "factory-cached",
+      "from": "factory",
+      "to": "cached",
+      "kind": "creates"
+    },
+    {
+      "id": "factory-sql",
+      "from": "factory",
+      "to": "sql",
+      "kind": "creates"
+    },
+    {
+      "id": "cached-iface",
+      "from": "cached",
+      "to": "iface",
+      "kind": "implements"
+    },
+    {
+      "id": "sql-iface",
+      "from": "sql",
+      "to": "iface",
+      "kind": "implements"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "DashboardService needs a DataSource, but it should not decide which class to build.",
+      "line": [
+        1,
+        2,
+        3
+      ],
+      "marks": {
+        "dash": "focus"
+      },
+      "hidden": [
+        "cached",
+        "sql"
+      ]
+    },
+    {
+      "caption": "So it asks the factory by name.",
+      "line": 6,
+      "marks": {
+        "dash": "focus",
+        "dash-factory": "focus",
+        "factory": "focus"
+      },
+      "message": {
+        "edge": "dash-factory",
+        "label": "create(\"rest\")"
+      },
+      "hidden": [
+        "cached",
+        "sql"
+      ]
+    },
+    {
+      "caption": "For \"rest\" the factory builds a cached source. This line is the only place that names the concrete classes.",
+      "line": 8,
+      "marks": {
+        "factory": "change",
+        "factory-cached": "change",
+        "cached": "change",
+        "sql": "dim"
+      },
+      "message": {
+        "edge": "factory-cached",
+        "label": "new"
+      }
+    },
+    {
+      "caption": "It hands the new object back as a DataSource, with its concrete type hidden.",
+      "line": 6,
+      "marks": {
+        "dash-factory": "settled",
+        "cached": "settled",
+        "sql": "dim"
+      },
+      "message": {
+        "edge": "dash-factory",
+        "label": "DataSource",
+        "reverse": true
+      }
+    },
+    {
+      "caption": "A new kind of source is one new case. DashboardService does not change.",
+      "line": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "marks": {
+        "dash": "settled",
+        "factory": "accent"
+      }
+    }
+  ]
+}
+    </script>
+    <script type="application/json" id="scenario-2">
+{
+  "kind": "diagram",
+  "nodes": [
+    {
+      "id": "dash",
+      "label": "DashboardService",
+      "kind": "client",
+      "x": 10,
+      "y": 50,
+      "members": [
+        "fetch()"
+      ]
+    },
+    {
+      "id": "cached",
+      "label": "CachedSource",
+      "kind": "class",
+      "x": 45,
+      "y": 22,
+      "members": [
+        "fetch()",
+        "ttlMs"
+      ]
+    },
+    {
+      "id": "rest",
+      "label": "RestApiSource",
+      "kind": "class",
+      "x": 80,
+      "y": 78,
+      "members": [
+        "fetch()"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "dash-cached",
+      "from": "dash",
+      "to": "cached",
+      "kind": "uses"
+    },
+    {
+      "id": "cached-rest",
+      "from": "cached",
+      "to": "rest",
+      "kind": "uses",
+      "label": "wraps"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "CachedSource has the same fetch() as the source it wraps, so the dashboard cannot tell them apart.",
+      "line": [
+        1,
+        3
+      ],
+      "marks": {
+        "cached": "accent"
+      }
+    },
+    {
+      "caption": "First call: the dashboard calls fetch(). Nothing is saved yet, so this is a miss.",
+      "line": [
+        5,
+        6
+      ],
+      "marks": {
+        "dash": "focus",
+        "dash-cached": "focus",
+        "cached": "focus"
+      },
+      "message": {
+        "edge": "dash-cached",
+        "label": "fetch()"
+      }
+    },
+    {
+      "caption": "On a miss the wrapper asks the source inside it.",
+      "line": 7,
+      "marks": {
+        "cached": "change",
+        "cached-rest": "focus",
+        "rest": "focus"
+      },
+      "message": {
+        "edge": "cached-rest",
+        "label": "fetch()"
+      }
+    },
+    {
+      "caption": "The rows come back. The wrapper saves them with the time and returns them.",
+      "line": [
+        8,
+        9
+      ],
+      "marks": {
+        "cached": "change",
+        "cached-rest": "settled",
+        "rest": "settled"
+      },
+      "message": {
+        "edge": "cached-rest",
+        "label": "rows",
+        "reverse": true
+      }
+    },
+    {
+      "caption": "Second call within 60 seconds: the saved rows are still fresh, so the REST API is not called at all.",
+      "line": 6,
+      "marks": {
+        "dash": "focus",
+        "dash-cached": "focus",
+        "cached": "change",
+        "rest": "dim"
+      },
+      "message": {
+        "edge": "dash-cached",
+        "label": "fetch()"
+      }
+    },
+    {
+      "caption": "The cached rows go straight back. Adding this behavior took one class and left RestApiSource alone.",
+      "line": 6,
+      "marks": {
+        "dash": "settled",
+        "dash-cached": "settled",
+        "cached": "accent",
+        "rest": "dim"
+      },
+      "message": {
+        "edge": "dash-cached",
+        "label": "rows",
+        "reverse": true
+      }
+    }
+  ]
+}
+    </script>
+    <script>
+/*KIT_JS*/
+    </script>
+  </body>
+</html>

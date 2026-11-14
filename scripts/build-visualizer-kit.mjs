@@ -62,6 +62,7 @@ export function buildKit() {
 
   const files = {
     "template.html": inline(read("template.src.html")),
+    "recap-template.html": inline(read("recap.src.html")),
     "GUIDE.md": read("GUIDE.md"),
     "validate-scenario.cjs": read("validate-cli.cjs").replace("/*VALIDATE*/", () => validate),
   };

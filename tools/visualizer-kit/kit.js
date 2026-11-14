@@ -1005,6 +1005,80 @@ function initVisualizer(root) {
   show(0, false);
 }
 
+/* ─────────────────────────── Recap deck ─────────────────────────── */
+
+/**
+ * A page with data-kit="deck" holds one section per slide (data-slide, optional data-title). Only the current
+ * slide shows; the bar at the bottom steps through them (buttons, PageUp / PageDown, Home / End, and the arrow
+ * keys while no player has focus) and the address keeps #slide-N so a slide can be linked. Without this script,
+ * or when printing, every slide is shown one after another.
+ */
+function initDeck() {
+  var deck = $('[data-kit="deck"]');
+  if (!deck) return;
+  var slides = Array.prototype.slice.call(deck.querySelectorAll("[data-slide]"));
+  if (!slides.length) return;
+  deck.classList.add("kit-deck-js");
+
+  var prev = button("Previous slide (PageUp)", "prev");
+  var next = button("Next slide (PageDown)", "next");
+  var title = el("span", "kit-deckbar-title");
+  var count = el("span", "kit-deckbar-count");
+  var bar = el("nav", "kit-deckbar");
+  bar.setAttribute("aria-label", "Slides");
+  bar.appendChild(el("span", "kit-deckbar-bar"));
+  [prev, title, count, next].forEach(function (part) {
+    bar.appendChild(part);
+  });
+  document.body.appendChild(bar);
+
+  var current = -1;
+  function go(index, quiet) {
+    index = clamp(index, 0, slides.length - 1);
+    if (index === current) return;
+    current = index;
+    slides.forEach(function (slide, i) {
+      slide.hidden = i !== index;
+    });
+    title.textContent = slides[index].getAttribute("data-title") || "";
+    count.textContent = index + 1 + " / " + slides.length;
+    bar.firstChild.style.setProperty("--kit-deck-p", ((index + 1) / slides.length) * 100 + "%");
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    if (!quiet) {
+      try {
+        history.replaceState(null, "", "#slide-" + (index + 1));
+      } catch (e) {
+        /* file pages may refuse; the slide still changes */
+      }
+      window.scrollTo(0, 0);
+    }
+  }
+
+  prev.addEventListener("click", function () { go(current - 1); });
+  next.addEventListener("click", function () { go(current + 1); });
+  document.addEventListener("keydown", function (event) {
+    var target = event.target;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (target.closest && target.closest("input, textarea, select")) return;
+    var inPlayer = !!(target.closest && target.closest(".kit-viz"));
+    if (event.key === "PageDown" || (event.key === "ArrowRight" && !inPlayer)) go(current + 1);
+    else if (event.key === "PageUp" || (event.key === "ArrowLeft" && !inPlayer)) go(current - 1);
+    else if (event.key === "Home" && !inPlayer) go(0);
+    else if (event.key === "End" && !inPlayer) go(slides.length - 1);
+    else return;
+    event.preventDefault();
+  });
+
+  var wanted = /^#slide-(\d+)$/.exec(location.hash);
+  go(wanted ? Number(wanted[1]) - 1 : 0, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#slide-(\d+)$/.exec(location.hash);
+    if (m) go(Number(m[1]) - 1, true);
+  });
+}
+
 initTheme();
 initCodeBlocks();
 Array.prototype.forEach.call(document.querySelectorAll('[data-kit="visualizer"]'), initVisualizer);
+initDeck();
