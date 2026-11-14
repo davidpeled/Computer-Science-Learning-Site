@@ -6,7 +6,7 @@
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
  * generated pages cannot drift from it: the design tokens (src/design-system/tokens/tokens.css)
- * the diagram geometry (src/fields/design-patterns/visuals/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts) the tree layout (tree-layout.ts next to it) and the graph layout (src/fields/algorithms/visuals/graph-layout.ts).
+ * the diagram geometry (src/visualization/diagram/geometry.ts) the bucket layout and the bubble geometry (src/fields/algorithms/visuals/), the stack and queue layout (src/fields/data-structures/visuals/linear-layout.ts) the tree layout (tree-layout.ts next to it) and the graph layout (src/fields/algorithms/visuals/graph-layout.ts).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -26,7 +26,7 @@ export function tokensToPlainCss(css) {
 }
 
 /**
- * The site's diagram geometry (src/fields/design-patterns/visuals/geometry.ts) is the single source
+ * The site's diagram geometry (src/visualization/diagram/geometry.ts) is the single source
  * for both renderers: strip the types and the `export` keywords and inline it into the kit.
  */
 export function geometryToPlainJs(source) {
@@ -37,14 +37,14 @@ export function geometryToPlainJs(source) {
   return js;
 }
 
-/** The site's pure geometry files (relative to src/fields) that the kit inlines. They share one scope in the page, so their top-level names must be unique. */
+/** The site's pure geometry files (relative to src) that the kit inlines. They share one scope in the page, so their top-level names must be unique. */
 export const GEOMETRY_FILES = [
-  join("design-patterns", "visuals", "geometry.ts"),
-  join("algorithms", "visuals", "bucket-layout.ts"),
-  join("algorithms", "visuals", "bubble-geometry.ts"),
-  join("data-structures", "visuals", "linear-layout.ts"),
-  join("data-structures", "visuals", "tree-layout.ts"),
-  join("algorithms", "visuals", "graph-layout.ts"),
+  join("visualization", "diagram", "geometry.ts"),
+  join("fields", "algorithms", "visuals", "bucket-layout.ts"),
+  join("fields", "algorithms", "visuals", "bubble-geometry.ts"),
+  join("fields", "data-structures", "visuals", "linear-layout.ts"),
+  join("fields", "data-structures", "visuals", "tree-layout.ts"),
+  join("fields", "algorithms", "visuals", "graph-layout.ts"),
 ];
 
 /** Returns { "relative/path": "contents" } for every generated file. */
@@ -53,7 +53,7 @@ export function buildKit() {
   const tokens = tokensToPlainCss(readFileSync(join(ROOT, "src", "design-system", "tokens", "tokens.css"), "utf8"));
   const validate = read("validate.cjs");
   const geometry = GEOMETRY_FILES
-    .map((file) => geometryToPlainJs(readFileSync(join(ROOT, "src", "fields", file), "utf8")))
+    .map((file) => geometryToPlainJs(readFileSync(join(ROOT, "src", file), "utf8")))
     .join("\n");
 
   const css = ["/* Tokens: generated from src/design-system/tokens/tokens.css */", tokens, read("components.css")].join("\n");

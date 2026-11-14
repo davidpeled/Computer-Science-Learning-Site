@@ -1,6 +1,6 @@
 import { Callout, CodeBlock, KeyIdea, LessonSection, Prose } from "@/design-system";
+import { DiagramVisualizer } from "@/visualization";
 import { PatternProfileCard } from "../../components/pattern-profile";
-import { PatternVisualizer } from "../../visuals/pattern-visualizer";
 import { profile, record } from "./scenario";
 
 const SOURCE = `// TODO: a minimal, idiomatic implementation.
@@ -34,7 +34,7 @@ export default function Lesson() {
       </LessonSection>
 
       <LessonSection id="watch" step={3} title="Watch it work">
-        <PatternVisualizer
+        <DiagramVisualizer
           label="__TITLE__ scenario, step by step"
           timeline={TIMELINE}
           code={{ source: SOURCE, lang: "typescript" }}

@@ -73,7 +73,7 @@ describe("kit build", () => {
   it("inlines geometry files that cannot collide: no imports, and no top-level name defined twice", () => {
     const owner = new Map();
     for (const file of GEOMETRY_FILES) {
-      const source = readFileSync(join(ROOT, "src/fields", file), "utf8");
+      const source = readFileSync(join(ROOT, "src", file), "utf8");
       expect(source, `${file} must be dependency-free`).not.toMatch(/^\s*import\b/m);
       geometryToPlainJs(source); // throws if anything but plain exported declarations is left
       for (const [, name] of source.matchAll(/^(?:export\s+)?(?:function|const)\s+([A-Za-z_$][\w$]*)/gm)) {

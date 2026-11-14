@@ -1,6 +1,6 @@
 import { Callout, CodeBlock, KeyIdea, LessonSection, Prose } from "@/design-system";
+import { DiagramVisualizer } from "@/visualization";
 import { PatternProfileCard } from "../../components/pattern-profile";
-import { PatternVisualizer } from "../../visuals/pattern-visualizer";
 import { StrategyArena } from "./arena";
 import source from "./rps.ts?raw";
 import { profile, record } from "./scenario";
@@ -48,7 +48,7 @@ export default function Lesson() {
       </LessonSection>
 
       <LessonSection id="watch" step={3} title="Watch it work">
-        <PatternVisualizer
+        <DiagramVisualizer
           label="Strategy pattern in rock, paper, scissors, step by step"
           timeline={TIMELINE}
           code={{ source, lang: "typescript", label: "rps.ts" }}

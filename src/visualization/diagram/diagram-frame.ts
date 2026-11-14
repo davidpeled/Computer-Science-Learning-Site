@@ -1,4 +1,4 @@
-import type { VizMark } from "@/visualization";
+import type { VizMark } from "../engine/marks";
 
 /**
  * The frame type for design pattern lessons: a small diagram of participants

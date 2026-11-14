@@ -1,5 +1,5 @@
 import { arrayFrame, clearMarks, markAt, swapItems, type ArrayFrame } from "@/fields/algorithms";
-import { diagramFrame, type DiagramFrame } from "@/fields/design-patterns";
+import { diagramFrame, type DiagramFrame } from "@/visualization";
 import { createRecorder } from "@/visualization";
 
 /** Renderer demos: they exercise every mark and feature, they do not teach an algorithm. */

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DiagramVisualizer } from "@/visualization";
 import {
   Badge,
   Button,
@@ -15,7 +16,6 @@ import {
   Tooltip,
 } from "@/design-system";
 import { ArrayVisualizer } from "@/fields/algorithms";
-import { PatternVisualizer } from "@/fields/design-patterns";
 import type { Field } from "@/kernel";
 import { pageTitle } from "../config";
 import { arrayDemo, diagramDemo } from "./demo-timelines";
@@ -154,7 +154,7 @@ export function DesignSystemPage({ fields }: { fields: readonly Field[] }) {
           </Block>
 
           <Block title="Diagram renderer (design patterns)">
-            <PatternVisualizer label="Diagram renderer demo" timeline={DIAGRAM_DEMO} />
+            <DiagramVisualizer label="Diagram renderer demo" timeline={DIAGRAM_DEMO} />
           </Block>
         </div>
       </Container>

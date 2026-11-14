@@ -17,3 +17,6 @@ export {
   type VisualizerRootProps,
 } from "./react/context";
 export { Stage, StepCaption, PlaybackControls, PauseToggle, CodeTrace, VizLegend, type CodeTraceProps } from "./react/parts";
+export * from "./diagram/diagram-frame";
+export { ParticipantDiagram } from "./diagram/participant-diagram";
+export { DiagramVisualizer, type DiagramVisualizerProps } from "./diagram/diagram-visualizer";
