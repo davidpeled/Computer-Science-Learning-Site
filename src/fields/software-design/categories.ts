@@ -12,6 +12,11 @@ export const softwareDesignCategories = defineCategories([
     title: "Frontend Architecture",
     summary: "Shape a client app so the UI stays consistent and easy to change: components, a design system and localization.",
   },
+  {
+    slug: "application-architecture",
+    title: "Application Architecture",
+    summary: "Wire an application so its parts stay independent: who creates what, and how pieces are swapped or tested.",
+  },
 ]);
 
 export type SoftwareDesignCategory = CategorySlugOf<typeof softwareDesignCategories>;
