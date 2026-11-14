@@ -6,6 +6,9 @@ import { entity } from "./entity";
 import { repository } from "./repository";
 import { structure } from "./structure";
 import { valueObject } from "./value-object";
+import { componentization } from "./componentization";
+import { designSystem } from "./design-system";
+import { localization } from "./localization";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -16,6 +19,9 @@ const published: Topic<SoftwareDesignCategory>[] = [
   aggregate,
   repository,
   boundedContext,
+  componentization,
+  designSystem,
+  localization,
 ];
 
 /**
