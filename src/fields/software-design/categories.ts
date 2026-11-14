@@ -7,6 +7,11 @@ export const softwareDesignCategories = defineCategories([
     title: "Domain-Driven Design",
     summary: "Model the business domain in code: entities, value objects, aggregates and the boundaries between them.",
   },
+  {
+    slug: "frontend-architecture",
+    title: "Frontend Architecture",
+    summary: "Shape a client app so the UI stays consistent and easy to change: components, a design system and localization.",
+  },
 ]);
 
 export type SoftwareDesignCategory = CategorySlugOf<typeof softwareDesignCategories>;
