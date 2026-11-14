@@ -12,6 +12,8 @@ Files in this kit (the folder this guide is in):
 | `examples/stack.html`, `examples/queue.html` | Finished pages for the `stack` (pancakes) and `queue` (people in a line) kinds. |
 | `examples/tree.html`, `examples/binary-tree.html` | Finished pages for the `tree` and `binary-tree` kinds. |
 | `examples/dijkstra.html` | A finished page for the `graph` kind. |
+| `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
+| `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
 
 ## Before you write anything
@@ -219,6 +221,18 @@ Use for anything shaped like a network with a cost on each link: roads, routes, 
 - **`marks`** colour nodes and **`edgeMarks`** colour edges (a marked edge also colours its weight). **`badges`** put 1 to 8 characters under a node, usually its best known cost (`"∞"` for unknown). **`visited`** lists node ids in the order they were finished and needs a top-level **`strip`** title.
 - Colour meanings for a shortest-path run: `accent` reached but not final, `focus` the node or road being looked at, `change` a cost that just improved, `settled` final, `dim` a road not used by any best route.
 - Use about 10 to 18 steps: one to start, one per node finished, one per road checked, one to finish.
+
+## Recap decks (a whole PR as slides)
+
+A recap deck explains **one pull request** (or branch) to a reviewer: what it does, which files changed, how the new parts fit into the code that was already there, and one slide per concept it uses. It is one HTML file made from `recap-template.html`, with the same player, colors and validator. Which concepts to look for, and how to run the whole job, is in the `pr-recap` skill.
+
+- **Copy `recap-template.html`**, not `template.html`, to `docs/visualizations/pr-<number-or-branch>-recap.html`.
+- **Slides** are `<section class="kit-slide" data-slide data-title="...">` inside `<main data-kit="deck">`. The page shows one at a time with a bar at the bottom (buttons, PageUp / PageDown, and the arrow keys while no player has focus). The address keeps `#slide-N`. Printing shows every slide. Order: summary, change map, flow, one slide per concept, review.
+- **One visualizer per slide.** Each has its own scenario script, its own code block and a matching pair of attributes: `data-scenario="scenario-1"` points at `<script type="application/json" id="scenario-1">`, and `data-code="#code-1"` points at `<script ... data-kit="code" id="code-1">`. Ids must be unique, and every scenario id must start with `scenario`. The validator checks every scenario on the page. Line numbers in a step refer to **that slide's** excerpt.
+- **The flow slide is the one that is new.** It draws one real run through the code **the PR touches and the code around it**, so the reader sees where the change sits. Show unchanged callers and callees as plain nodes (marked `focus` only while the run is inside them, `settled` at the end), the PR's new parts as `accent`, and the parts it changed as `change` when they act. A step may leave out `line` when the code for it is not in the excerpt. Use at most 8 nodes, so show the path of one request, not the module graph.
+- **Concept slides** follow the concept skill's roles and scenario outline (`visualize-<concept>`), shortened to 5 to 8 steps, because the flow slide already told the story around it. Use the field hue and name from that skill for the kicker line. The deck's own `{{FIELD_HUE}}` is the hue of the main concept, or `262` when there is no main one.
+- **A concept without a skill** gets a slide from the `visualize-concept` skill's rules.
+- **Truth first, still.** Every file, class and line must exist in the PR. Say in the footer what the deck leaves out (tests, migrations, generated files). Never paste secrets or internal URLs.
 
 ## The colour language (same on every page and on the site)
 

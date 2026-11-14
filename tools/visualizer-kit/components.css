@@ -1147,3 +1147,115 @@ pre {
     font-size: 0.75rem;
   }
 }
+
+/* Recap deck: a page split into slides (see GUIDE.md, "Recap decks") */
+.kit-deck-js .kit-slide[hidden] {
+  display: none;
+}
+.kit-slide + .kit-slide {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--color-line);
+}
+.kit-deck-js .kit-slide + .kit-slide {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.kit-slide > h2 {
+  margin-bottom: 1.25rem;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+}
+.kit-slide > .kit-lead + * {
+  margin-top: 2rem;
+}
+.kit-slide > * + .kit-table-wrap,
+.kit-slide > * + .kit-cols,
+.kit-slide > * + .kit-watch,
+.kit-slide > * + .kit-key {
+  margin-top: 1.75rem;
+}
+.kit-slide-kicker {
+  margin-bottom: 0.75rem;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kit-tag {
+  display: inline-block;
+  padding: 0.1em 0.55em;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kit-tag-new {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.kit-tag-changed {
+  background: var(--color-surface-sunken);
+}
+.kit-deckbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem var(--gutter);
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-line);
+}
+.kit-deckbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-deckbar-count {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.kit-deckbar-bar {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 2px;
+  width: var(--kit-deck-p, 0%);
+  background: var(--color-accent);
+  transition: width var(--duration-press, 160ms) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-deckbar-bar {
+    transition: none;
+  }
+}
+@media print {
+  .kit-deckbar,
+  .kit-topbar {
+    display: none;
+  }
+  .kit-deck-js .kit-slide[hidden] {
+    display: block;
+  }
+  .kit-slide {
+    break-after: page;
+  }
+}
+.kit-hero-title {
+  margin-top: 1rem;
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.08;
+}
