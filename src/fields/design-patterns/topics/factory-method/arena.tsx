@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Panel, cn } from "@/design-system";
+import { Panel, ToggleChip } from "@/design-system";
 import { DEALERSHIPS, dealershipName, placeOrder, type DealershipId } from "./car-order";
 
 /**
@@ -15,18 +15,9 @@ export function Showroom() {
       <p className="mb-2 text-sm font-semibold text-ink">Pick a dealership</p>
       <div className="flex flex-wrap gap-2">
         {DEALERSHIPS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === choice}
-            onClick={() => setChoice(id)}
-            className={cn(
-              "rounded-control px-3 py-1.5 text-sm font-medium outline-none ring-2 ring-inset focus-visible:outline-2 focus-visible:outline-focus",
-              id === choice ? "bg-surface text-ink ring-viz-change" : "bg-surface-sunken text-ink-muted ring-transparent",
-            )}
-          >
+          <ToggleChip key={id} pressed={id === choice} onClick={() => setChoice(id)}>
             {dealershipName(id)}
-          </button>
+          </ToggleChip>
         ))}
       </div>
 

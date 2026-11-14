@@ -127,6 +127,19 @@ export default tseslint.config(
     topicNames(field).map((topic) => ({ files: [`src/fields/${field}/topics/${topic}/**`], rules: topicRules(field, topic) })),
   ),
   {
+    // A separate rule name, so it does not replace the import restrictions above.
+    files: ["src/fields/*/topics/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='aria-pressed']",
+          message: "Use ToggleChip from @/design-system for on/off choices in lessons, not a hand-styled button.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/site/**"],
     rules: restrict([
       { group: ["@/app*"], message: "site is composed by app, not the other way round." },

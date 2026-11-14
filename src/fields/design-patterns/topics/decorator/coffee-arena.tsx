@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Panel, cn } from "@/design-system";
+import { Button, Panel, ToggleChip } from "@/design-system";
 import { ADD_ONS, buildOrder, formatPrice, toggleAddOn, type AddOn } from "./coffee-order";
 
 const NAME: Record<AddOn, string> = { milk: "Milk", sugar: "Sugar", whip: "Whip" };
@@ -22,19 +22,10 @@ export function CoffeeCounter() {
         {ADD_ONS.map((addOn) => {
           const position = addOns.indexOf(addOn) + 1;
           return (
-            <button
-              key={addOn}
-              type="button"
-              aria-pressed={position > 0}
-              onClick={() => toggle(addOn)}
-              className={cn(
-                "rounded-control px-3 py-1.5 text-sm font-medium outline-none ring-2 ring-inset focus-visible:outline-2 focus-visible:outline-focus",
-                position > 0 ? "bg-surface text-ink ring-viz-change" : "bg-surface-sunken text-ink-muted ring-transparent",
-              )}
-            >
+            <ToggleChip key={addOn} pressed={position > 0} onClick={() => toggle(addOn)}>
               {NAME[addOn]}
               {position > 0 && <span className="tabular ml-2 text-xs text-ink-soft">{position}</span>}
-            </button>
+            </ToggleChip>
           );
         })}
         <Button intent="ghost" onClick={() => setAddOns([])} disabled={addOns.length === 0}>
