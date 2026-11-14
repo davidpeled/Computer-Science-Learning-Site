@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn, ease, motion } from "@/design-system";
-import { useCurrentStep, usePlayback, useStepTransitionMs, vizMarkRing, type VizMark } from "@/visualization";
-import type { DiagramFrame, DiagramNode, EdgeKind } from "../domain/diagram-frame";
+import { vizMarkRing, type VizMark } from "../engine/marks";
+import { useCurrentStep, usePlayback, useStepTransitionMs } from "../react/context";
+import type { DiagramFrame, DiagramNode, EdgeKind } from "./diagram-frame";
 import { endpoints, restPoint, type Box } from "./geometry";
 
 const edgeStroke: Record<VizMark | "idle", string> = {

@@ -1,0 +1,13 @@
+import { defineField } from "@/kernel";
+import { softwareDesignCategories } from "./categories";
+import { softwareDesignTopics } from "./topics";
+
+export const softwareDesign = defineField({
+  slug: "software-design",
+  title: "Software Design",
+  tagline: "How to shape code so it stays easy to change.",
+  description: "Patterns tell you how to build one class. Software design is about the bigger shape: where the business rules live, where the boundaries are, and how the parts talk to each other. Start with domain-driven design.",
+  hue: 40,
+  categories: softwareDesignCategories,
+  topics: softwareDesignTopics,
+});

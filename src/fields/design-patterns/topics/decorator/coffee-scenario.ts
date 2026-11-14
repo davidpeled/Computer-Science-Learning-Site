@@ -1,5 +1,4 @@
-import { createRecorder, type Timeline } from "@/visualization";
-import { diagramFrame, type DiagramFrame } from "../../domain/diagram-frame";
+import { createRecorder, type Timeline, diagramFrame, type DiagramFrame } from "@/visualization";
 
 /**
  * Line numbers below refer to coffee.ts, the file the lesson displays and runs.

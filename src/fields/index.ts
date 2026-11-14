@@ -2,6 +2,7 @@ import { createCatalog, type Field } from "@/kernel";
 import { algorithms } from "./algorithms/field";
 import { designPatterns } from "./design-patterns/field";
 import { dataStructures } from "./data-structures/field";
+import { softwareDesign } from "./software-design/field";
 // @new-field-import
 
 /**
@@ -14,6 +15,7 @@ export const fields: readonly Field[] = [
   algorithms,
   designPatterns,
   dataStructures,
+  softwareDesign,
   // @new-field
 ];
 
