@@ -16,6 +16,7 @@ import {
   TREE_MAX_LEAVES,
   TREE_MAX_NODES,
 } from "../src/fields/data-structures/visuals/tree-layout";
+import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../src/fields/algorithms/visuals/graph-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -63,6 +64,7 @@ describe("kit build", () => {
     expect(template.match(/function queueLayout\(/g)).toHaveLength(1);
     expect(template.match(/function treeLayout\(/g)).toHaveLength(1);
     expect(template.match(/function treeEdgeMark\(/g)).toHaveLength(1);
+    expect(template.match(/function graphLayout\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -244,6 +246,36 @@ describe("validateScenario", () => {
     expect(label("tree", TREE_LABEL_MAX + 1).join("\n")).toContain(`1 to ${TREE_LABEL_MAX} characters`);
     expect(label("binary-tree", TREE_BINARY_LABEL_MAX)).toEqual([]);
     expect(label("binary-tree", TREE_BINARY_LABEL_MAX + 1).join("\n")).toContain(`1 to ${TREE_BINARY_LABEL_MAX} characters`);
+  });
+
+  it("checks graph scenarios: placed nodes, real edges, known marks, and the same limits as the site's graph-layout.ts", () => {
+    const node = (id, x = 20, label = id.toUpperCase()) => ({ id, label, x, y: 50 });
+    const steps = [{ caption: "Look.", marks: { a: "focus" }, edgeMarks: { "a-b": "change" }, badges: { a: "0" }, visited: ["a"] }];
+    const ok = { kind: "graph", strip: "Final", nodes: [node("a"), node("b", 60)], edges: [{ from: "a", to: "b", weight: 4 }], steps };
+    expect(validateScenario(ok)).toEqual([]);
+
+    const bad = (patch) => validateScenario({ ...ok, ...patch }).join("\n");
+    expect(bad({ edges: [{ from: "a", to: "zzz", weight: 1 }] })).toMatch(/node that does not exist/);
+    expect(bad({ edges: [{ from: "a", to: "b", weight: 1 }, { from: "b", to: "a", weight: 1 }] })).toMatch(/listed twice/);
+    expect(bad({ edges: [{ from: "a", to: "b", weight: -1 }] })).toMatch(/"weight" must be a number/);
+    expect(bad({ nodes: [node("a"), { id: "b", label: "B" }] })).toMatch(/"x" must be 8 to 92/);
+    expect(bad({ steps: [{ caption: "Look.", edgeMarks: { "b-a": "focus" } }] })).toMatch(/unknown edge "b-a"/);
+    expect(bad({ steps: [{ caption: "Look.", visited: ["a"] }], strip: undefined })).toMatch(/needs a top-level "strip"/);
+    expect(bad({ steps: [{ caption: "Look.", marks: { ghost: "red" } }] })).toMatch(/unknown node "ghost"/);
+
+    const many = (count) => Array.from({ length: count }, (_, i) => node(`n${i}`, 10 + i));
+    expect(validateScenario({ ...ok, nodes: many(GRAPH_MAX_NODES), edges: [], steps: [{ caption: "Look." }], strip: undefined })).toEqual([]);
+    expect(validateScenario({ ...ok, nodes: many(GRAPH_MAX_NODES + 1), edges: [], steps: [{ caption: "Look." }] }).join("\n")).toContain(`${GRAPH_MAX_NODES} nodes`);
+    const loose = (count) => ({ ...ok, nodes: many(GRAPH_MAX_NODES), edges: Array.from({ length: count }, (_, i) => ({ from: `n${i % 4}`, to: `n${4 + (i % 4)}`, weight: i })), steps: [{ caption: "Look." }], strip: undefined });
+    expect(validateScenario(loose(GRAPH_MAX_EDGES)).join("\n")).not.toContain("edges at most");
+    expect(validateScenario(loose(GRAPH_MAX_EDGES + 1)).join("\n")).toContain(`${GRAPH_MAX_EDGES} edges at most`);
+    const at = (x, y) => validateScenario({ ...ok, nodes: [{ id: "a", label: "A", x, y }, node("b", 60)] });
+    expect(at(GRAPH_X_MIN, GRAPH_Y_MIN)).toEqual([]);
+    expect(at(GRAPH_X_MAX, GRAPH_Y_MAX)).toEqual([]);
+    for (const [x, y] of [[GRAPH_X_MIN - 1, 50], [GRAPH_X_MAX + 1, 50], [50, GRAPH_Y_MIN - 1], [50, GRAPH_Y_MAX + 1]]) expect(at(x, y).join("\n")).toMatch(/"x" must be/);
+    const label = (length) => validateScenario({ ...ok, nodes: [node("a", 20, "x".repeat(length)), node("b", 60)] });
+    expect(label(GRAPH_LABEL_MAX)).toEqual([]);
+    expect(label(GRAPH_LABEL_MAX + 1).join("\n")).toContain(`1 to ${GRAPH_LABEL_MAX} characters`);
   });
 
   it("rejects non-objects and empty step lists", () => {

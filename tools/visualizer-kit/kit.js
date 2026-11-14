@@ -696,6 +696,107 @@ function createTree(stage, sc) {
   };
 }
 
+/* ───────────────────────── Weighted graph renderer ───────────────────────── */
+
+function createGraph(stage, sc) {
+  var layout = graphLayout(sc.nodes, sc.edges);
+  stage.classList.add("kit-tree-stage");
+  var wrap = el("div", "kit-tree");
+  var field = el("div", "kit-tree-field");
+  field.style.aspectRatio = layout.ratio;
+  wrap.appendChild(field);
+  stage.appendChild(wrap);
+
+  var canvas = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "class": "kit-tree-edges", "aria-hidden": "true" });
+  field.appendChild(canvas);
+  var edges = layout.edges.map(function (edge, i) {
+    var line = svg("line", { x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: edge.y2, "class": "kit-tree-edge" });
+    canvas.appendChild(line);
+    var pill = el("span", "kit-graph-weight", String(sc.edges[i].weight));
+    pill.style.left = edge.mx + "%";
+    pill.style.top = edge.my + "%";
+    field.appendChild(pill);
+    return { id: edge.id, line: line, pill: pill };
+  });
+
+  var labels = {};
+  var nodes = {};
+  var badges = {};
+  sc.nodes.forEach(function (n) {
+    var node = el("div", "kit-tree-node");
+    node.style.left = n.x - layout.nodeW / 2 + "%";
+    node.style.top = n.y - layout.nodeH / 2 + "%";
+    node.style.width = layout.nodeW + "%";
+    node.style.height = layout.nodeH + "%";
+    node.appendChild(el("span", "kit-tree-label kit-tree-round", n.label));
+    field.appendChild(node);
+    nodes[n.id] = node;
+    labels[n.id] = n.label;
+
+    var note = el("span", "kit-tree-badge");
+    note.style.left = n.x - layout.nodeW + "%";
+    note.style.top = n.y + layout.nodeH / 2 + "%";
+    note.style.width = layout.nodeW * 2 + "%";
+    note.appendChild(el("i"));
+    field.appendChild(note);
+    badges[n.id] = note;
+  });
+
+  var chips = null;
+  if (sc.strip) {
+    var strip = el("div", "kit-tree-strip");
+    strip.appendChild(el("span", "kit-tree-strip-title", sc.strip));
+    chips = el("span", "kit-tree-chips");
+    strip.appendChild(chips);
+    wrap.appendChild(strip);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var edgeMarks = step.edgeMarks || {};
+    field.style.setProperty("--kit-ms", ms + "ms");
+    sc.nodes.forEach(function (n) {
+      setMark(nodes[n.id], marks[n.id] || null, "mark-");
+      var text = (step.badges || {})[n.id];
+      badges[n.id].style.visibility = text === undefined ? "hidden" : "visible";
+      badges[n.id].firstChild.textContent = text === undefined ? "" : text;
+    });
+    edges.forEach(function (edge) {
+      var mark = edgeMarks[edge.id] || null;
+      edge.line.setAttribute("class", "kit-tree-edge");
+      if (mark) edge.line.classList.add("mark-" + mark);
+      edge.pill.className = "kit-graph-weight" + (mark && mark !== "dim" ? " mark-" + mark : "");
+    });
+    if (chips) {
+      chips.textContent = "";
+      var visited = step.visited || [];
+      if (!visited.length) chips.appendChild(el("span", "kit-tree-none", "nothing yet"));
+      visited.forEach(function (id) {
+        var chip = el("span", "kit-tree-chip", labels[id]);
+        if (marks[id]) chip.classList.add("mark-" + marks[id]);
+        chips.appendChild(chip);
+      });
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var roads = sc.edges.map(function (e) {
+        return labels[e.from] + " to " + labels[e.to] + " costs " + e.weight;
+      });
+      var visited = (step.visited || []).map(function (id) {
+        return labels[id];
+      });
+      return (
+        "A graph with " + sc.nodes.length + " nodes. " + roads.join(", ") + "." +
+        (sc.strip ? " " + sc.strip + ": " + (visited.length ? visited.join(", ") : "nothing yet") + "." : "") + " " + step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -761,6 +862,7 @@ function initVisualizer(root) {
     : sc.kind === "buckets" ? createBuckets(stage, sc)
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
+    : sc.kind === "graph" ? createGraph(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

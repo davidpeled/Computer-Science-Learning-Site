@@ -12,6 +12,11 @@ export const algorithmCategories = defineCategories([
     title: "Sorting",
     summary: "Putting things in order, and the very different strategies that all reach the same result.",
   },
+  {
+    slug: "advanced",
+    title: "Advanced algorithms",
+    summary: "Strategies for harder problems: shortest routes, best choices, and when a simple rule is enough.",
+  },
 ]);
 
 export type AlgorithmCategory = CategorySlugOf<typeof algorithmCategories>;

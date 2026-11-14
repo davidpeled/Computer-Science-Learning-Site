@@ -26,8 +26,9 @@ function validateScenario(sc) {
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree" or "binary-tree".');
+  var GRAPH = sc.kind === "graph";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree" or "graph".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -296,6 +297,67 @@ function validateScenario(sc) {
           Object.keys(step.badges).forEach(function (id) {
             var text = step.badges[id];
             if (!treeById[id]) add(where + ': badges refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
+          });
+      }
+    });
+  }
+
+  if (GRAPH) {
+    // Limits mirror the site's graph-layout.ts (GRAPH_*); scripts/kit.test.mjs checks they agree.
+    var graphById = {};
+    var graphEdgeIds = {};
+    var graphNodes = Array.isArray(sc.nodes) ? sc.nodes : [];
+    var graphEdges = Array.isArray(sc.edges) ? sc.edges : [];
+    if (!graphNodes.length) add('"nodes" must be a non-empty array.');
+    if (graphNodes.length > 8) add("A graph page has room for 8 nodes at most; draw the part that matters.");
+    if (graphEdges.length > 14) add("A graph page has room for 14 edges at most; draw the part that matters.");
+    if (sc.strip !== undefined && (typeof sc.strip !== "string" || !sc.strip || sc.strip.length > 20)) add('"strip" must be a short title such as "Final, in order".');
+    graphNodes.forEach(function (n, i) {
+      var where = "nodes[" + i + "]";
+      if (!n || typeof n.id !== "string" || !n.id) return add(where + ': "id" is required.');
+      where += ' ("' + n.id + '")';
+      if (graphById[n.id]) add(where + ": duplicate id.");
+      graphById[n.id] = n;
+      if (typeof n.label !== "string" || !n.label || n.label.length > 3) add(where + ': "label" must be 1 to 3 characters (it is drawn inside the node).');
+      if (!isNum(n.x) || !isNum(n.y) || n.x < 8 || n.x > 92 || n.y < 12 || n.y > 88) add(where + ': "x" must be 8 to 92 and "y" 12 to 88 (percent of the stage).');
+    });
+    graphEdges.forEach(function (e, i) {
+      var where = "edges[" + i + "]";
+      if (!e || typeof e.from !== "string" || typeof e.to !== "string") return add(where + ': "from" and "to" must be node ids.');
+      if (!graphById[e.from] || !graphById[e.to]) return add(where + ": names a node that does not exist.");
+      if (e.from === e.to) add(where + ": an edge cannot join a node to itself.");
+      var key = e.from + "-" + e.to;
+      if (graphEdgeIds[key] || graphEdgeIds[e.to + "-" + e.from]) add(where + ': the edge "' + key + '" is listed twice.');
+      graphEdgeIds[key] = true;
+      if (!isNum(e.weight) || e.weight < 0 || e.weight > 999) add(where + ': "weight" must be a number from 0 to 999.');
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!graphById[id]) add(where + ': marks refers to unknown node "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.edgeMarks || {}).forEach(function (id) {
+        if (!graphEdgeIds[id]) add(where + ': edgeMarks refers to unknown edge "' + id + '" (write it as "from-to", the way the edge is listed).');
+        if (MARKS.indexOf(step.edgeMarks[id]) < 0) add(where + ': mark for edge "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.visited !== undefined) {
+        if (!Array.isArray(step.visited)) add(where + ': "visited" must be an array of node ids.');
+        else
+          step.visited.forEach(function (id, n) {
+            if (!graphById[id]) add(where + ': visited refers to unknown node "' + id + '".');
+            else if (step.visited.indexOf(id) !== n) add(where + ': visited lists "' + id + '" twice.');
+          });
+        if (step.visited.length && sc.strip === undefined) add(where + ': "visited" needs a top-level "strip" title.');
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of node id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!graphById[id]) add(where + ': badges refers to unknown node "' + id + '".');
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
       }

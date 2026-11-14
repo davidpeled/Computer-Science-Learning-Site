@@ -11,6 +11,7 @@ Files in this kit (the folder this guide is in):
 | `examples/bubble-sort.html`, `examples/bucket-sort.html` | Finished pages for the `array` (bubbles) and `buckets` kinds. |
 | `examples/stack.html`, `examples/queue.html` | Finished pages for the `stack` (pancakes) and `queue` (people in a line) kinds. |
 | `examples/tree.html`, `examples/binary-tree.html` | Finished pages for the `tree` and `binary-tree` kinds. |
+| `examples/dijkstra.html` | A finished page for the `graph` kind. |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
 
 ## Before you write anything
@@ -184,6 +185,40 @@ Use for anything shaped like a hierarchy: folders, a menu, a parsed expression, 
 - **`badges`** put 1 to 8 characters under a node: a depth, a height, a computed value (`"= 5"`). Say in the caption what the number means.
 - Colour meanings for a walk: `focus` the node just arrived at, `change` the node being visited or computed, `settled` already visited, `accent` still waiting (open calls, a queue) or the part the lesson is about.
 - Use about 8 to 12 steps.
+
+## Scenario: `"kind": "graph"`
+
+Use for anything shaped like a network with a cost on each link: roads, routes, dependencies with a price, links between services. Undirected, with a number on every edge.
+
+```json
+{
+  "kind": "graph",
+  "strip": "Final, in order",
+  "nodes": [
+    { "id": "a", "label": "A", "x": 10, "y": 50 },
+    { "id": "b", "label": "B", "x": 50, "y": 14 }
+  ],
+  "edges": [{ "from": "a", "to": "b", "weight": 7 }],
+  "steps": [
+    {
+      "caption": "Take the closest unfinished node.",
+      "line": [6, 7],
+      "marks": { "a": "settled", "b": "accent" },
+      "edgeMarks": { "a-b": "focus" },
+      "badges": { "a": "0", "b": "7" },
+      "visited": ["a"]
+    }
+  ]
+}
+```
+
+- **`nodes`** describe the whole graph once. **You place every node** with `x` (8 to 92) and `y` (12 to 88), in percent of the stage, because a graph has no natural layout. Place them so no two roads cross if you can, and keep roads from passing through other nodes.
+- **`edges`** list each link once (`from`, `to`, `weight` 0 to 999). The weight is drawn on the line. An edge's id is `"from-to"`, written exactly as you listed it.
+- **Limits:** at most 8 nodes, 14 edges and labels of 3 characters. Draw the part of the real graph that matters, and say in the lead sentence what you left out.
+- **Steps only change what is shown, never the shape.** Each step is independent: list every mark again.
+- **`marks`** colour nodes and **`edgeMarks`** colour edges (a marked edge also colours its weight). **`badges`** put 1 to 8 characters under a node, usually its best known cost (`"∞"` for unknown). **`visited`** lists node ids in the order they were finished and needs a top-level **`strip`** title.
+- Colour meanings for a shortest-path run: `accent` reached but not final, `focus` the node or road being looked at, `change` a cost that just improved, `settled` final, `dim` a road not used by any best route.
+- Use about 10 to 18 steps: one to start, one per node finished, one per road checked, one to finish.
 
 ## The colour language (same on every page and on the site)
 
