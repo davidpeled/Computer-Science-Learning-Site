@@ -28,6 +28,8 @@ app ─▶ site ─▶ fields/<x> ─▶ visualization ─▶ design-system
 | `design-system` | itself | kernel, visualization, fields, site, app |
 | `visualization` | design-system (public API) | kernel, fields, site, app |
 | `fields/<x>` | kernel, design-system, visualization | other fields, the registry, site, app, react-router |
+
+Inside a field, lessons are self-contained too: a lesson (`topics/<slug>/`) may not import another lesson of the same field (ESLint enforces it). Copy what you need, or move shared code up to the field or `visualization`.
 | `site` | everything below it | app |
 | `app` | everything | — |
 

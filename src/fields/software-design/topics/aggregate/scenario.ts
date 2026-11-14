@@ -1,20 +1,19 @@
-import { createRecorder, diagramFrame, type DiagramFrame, type Timeline } from "@/visualization";
+import { lineRange, createRecorder, diagramFrame, type DiagramFrame, type Timeline } from "@/visualization";
 
 /**
  * Line numbers refer to order.ts, the file the lesson displays and runs. An array lists every
- * line to highlight (it is not a from-to range), hence `span`.
+ * line to highlight (it is not a from-to range), hence `lineRange`.
  * Layout: client on the left, then the repository, the root, and the parts inside the root.
  */
-const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const LINES = {
-  root: span(38, 41),
-  find: span(73, 75),
+  root: lineRange(38, 41),
+  find: lineRange(73, 75),
   addLine: 45,
-  check: span(51, 53),
+  check: lineRange(51, 53),
   push: 54,
-  line: span(26, 31),
-  money: span(2, 4),
-  save: span(76, 78),
+  line: lineRange(26, 31),
+  money: lineRange(2, 4),
+  save: lineRange(76, 78),
   repo: 71,
 };
 
@@ -23,7 +22,7 @@ export function record(): Timeline<DiagramFrame> {
   const frame = diagramFrame(
     [
       { id: "checkout", label: "Checkout", kind: "client", x: 10, y: 50, members: ["addToCart()"] },
-      { id: "repo", label: "OrderRepository", kind: "class", x: 38, y: 16, members: ["find(id)", "save(order)"] },
+      { id: "repo", label: "InMemoryOrderRepository", kind: "class", x: 38, y: 16, members: ["find(id)", "save(order)"] },
       { id: "order", label: "Order (root)", kind: "class", x: 52, y: 62, members: ["addLine()", "total ≤ $500"] },
       { id: "line", label: "OrderLine", kind: "object", x: 86, y: 30, members: ["product, quantity"] },
       { id: "money", label: "Money", kind: "object", x: 86, y: 82, members: ["cents"] },

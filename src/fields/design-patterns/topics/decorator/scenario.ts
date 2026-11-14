@@ -1,4 +1,4 @@
-import { createRecorder, type Timeline, diagramFrame, type DiagramFrame } from "@/visualization";
+import { lineRange, createRecorder, type Timeline, diagramFrame, type DiagramFrame } from "@/visualization";
 import type { PatternProfile } from "../../domain/pattern";
 
 export const profile: PatternProfile = {
@@ -27,14 +27,13 @@ export const profile: PatternProfile = {
 
 /**
  * Line numbers below refer to http-client.ts, the file the lesson displays and runs. An array lists every
- * line to highlight (it is not a from-to range), hence `span`.
+ * line to highlight (it is not a from-to range), hence `lineRange`.
  * Layout: a zigzag, so five boxes fit side by side even on a phone. Calls flow left to right.
  */
-const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const LINES = {
-  interface: span(1, 3),
+  interface: lineRange(1, 3),
   retryCall: 45,
-  retryAgain: span(46, 48),
+  retryAgain: lineRange(46, 48),
   logIn: 31,
   forward: 32,
   logOut: 33,

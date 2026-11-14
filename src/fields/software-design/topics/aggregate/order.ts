@@ -68,7 +68,7 @@ export class Order {
 }
 
 /** Demo repository: holds live Order references in memory, without persistence or transactions. */
-export class OrderRepository {
+export class InMemoryOrderRepository {
   private rows = new Map<string, Order>();
   find(id: string): Order {
     return this.rows.get(id) ?? new Order(id);

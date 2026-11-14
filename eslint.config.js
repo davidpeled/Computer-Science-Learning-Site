@@ -30,6 +30,17 @@ const fieldNames = readdirSync(new URL("./src/fields", import.meta.url), { withF
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
+/** Lesson folders of a field (topics/<slug>), without the scaffold template. */
+function topicNames(field) {
+  try {
+    return readdirSync(new URL(`./src/fields/${field}/topics`, import.meta.url), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+}
+
 const restrict = (patterns) => ({
   "no-restricted-imports": ["error", { patterns }],
 });
@@ -50,7 +61,7 @@ const noDirectUiLibs = {
 };
 
 /** Imports a field may not make: the registry, other fields (alias or relative), and app layers. */
-function fieldRules(name) {
+function fieldRules(name, extra = []) {
   const others = fieldNames.filter((other) => other !== name);
   const message = `Field "${name}" may not import other fields or the registry. Promote shared code to visualization or design-system.`;
   return restrict([
@@ -61,7 +72,21 @@ function fieldRules(name) {
     noDeepDesignSystem,
     noDeepVisualization,
     noDirectUiLibs,
+    ...extra,
   ]);
+}
+
+/**
+ * Lessons are self-contained: each one has its own code, scenario and tests, and can be edited or
+ * deleted (with its skill) without touching another. Sharing goes through the field or @/visualization.
+ */
+function topicRules(field, topic) {
+  const message = `Lesson "${topic}" may not import another lesson of "${field}". Copy what you need, or move shared code up to the field.`;
+  const others = topicNames(field).filter((other) => other !== topic);
+  return fieldRules(
+    field,
+    others.map((other) => ({ regex: `^(\\.\\./)+${other}(/|$)`, message })),
+  );
 }
 
 export default tseslint.config(
@@ -97,6 +122,10 @@ export default tseslint.config(
     ]),
   },
   ...fieldNames.map((name) => ({ files: [`src/fields/${name}/**`], rules: fieldRules(name) })),
+  // Declared after the field rules: a later "no-restricted-imports" replaces the earlier one, so these repeat them.
+  ...fieldNames.flatMap((field) =>
+    topicNames(field).map((topic) => ({ files: [`src/fields/${field}/topics/${topic}/**`], rules: topicRules(field, topic) })),
+  ),
   {
     files: ["src/site/**"],
     rules: restrict([
