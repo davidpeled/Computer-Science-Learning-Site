@@ -20,7 +20,7 @@ export function ArrayVisualizer({ timeline, label, code }: ArrayVisualizerProps)
       <div className={code ? "grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : undefined}>
         <div className="flex flex-col gap-4">
           <Stage>
-            <ArrayBars className="h-64 sm:h-72" />
+            <ArrayBars className={timeline[0]?.frame.view === "bubbles" ? "h-52 sm:h-60" : "h-64 sm:h-72"} />
           </Stage>
           <StepCaption />
         </div>

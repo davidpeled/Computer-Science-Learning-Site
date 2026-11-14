@@ -59,7 +59,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 
 - `visualization/` owns playback (play, pause, step, scrub, speed, keyboard), narration (`StepCaption`), code tracing (`CodeTrace`) and the **shared color language** (`VizMark`): `focus` (amber, looking at), `change` (coral, changing), `settled` (teal, done), `accent` (the field color), `dim`.
 - Each field owns its **frame types** and **renderers**:
-  - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer`
+  - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers
   - Design patterns: `DiagramFrame` → `ParticipantDiagram` / `PatternVisualizer`
 - A renderer used by two or more fields gets promoted into `visualization/`.
 

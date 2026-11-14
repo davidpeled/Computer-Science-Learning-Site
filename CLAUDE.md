@@ -16,7 +16,7 @@ How to apply it:
 - `pnpm new:topic` creates both. Never skip or delete the skill.
 - Fill the skill while you write the lesson, not after: when to trigger it, the roles to look for in code, the scenario outline, the trade-offs. Finish it before moving a topic from `drafts` to `published`.
 - Adding or changing a visualization section in an existing lesson? Update that lesson's skill in the same change.
-- Adding a new kind of visualization (a mark, a node kind, a renderer) to the site? Add it to `tools/visualizer-kit/` too, then run `pnpm build:kit` and commit the output. Never hand-edit anything in `plugins/cs-visualizers/kit/`: it is entirely generated (the guide's source is `tools/visualizer-kit/GUIDE.md`, and the diagram geometry is the site's `visuals/geometry.ts`).
+- Adding a new kind of visualization (a mark, a node kind, a renderer) to the site? Add it to `tools/visualizer-kit/` too, then run `pnpm build:kit` and commit the output. Never hand-edit anything in `plugins/cs-visualizers/kit/`: it is entirely generated (the guide's source is `tools/visualizer-kit/GUIDE.md`, and the shared geometry is the site's own: `design-patterns/visuals/geometry.ts`, `algorithms/visuals/bucket-layout.ts`, `algorithms/visuals/bubble-geometry.ts`).
 - Deleting a lesson? Delete its skill.
 - `pnpm check` enforces the pairing: it fails when a lesson has no skill, a skill has no lesson, a published skill has TODOs, or the kit is stale.
 

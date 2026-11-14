@@ -33,7 +33,7 @@ function validateScenario(sc) {
   }
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
-  if (sc.kind !== "diagram" && sc.kind !== "array") add('"kind" must be "diagram" or "array".');
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets") add('"kind" must be "diagram", "array" or "buckets".');
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -112,6 +112,7 @@ function validateScenario(sc) {
   }
 
   if (sc.kind === "array") {
+    if (sc.view !== undefined && sc.view !== "bars" && sc.view !== "bubbles") add('"view" must be "bars" or "bubbles".');
     var first = sc.steps[0] && sc.steps[0].items;
     var ids = {};
     if (!Array.isArray(first) || first.length === 0) add("steps[0].items must be a non-empty array.");
@@ -137,6 +138,48 @@ function validateScenario(sc) {
       if (step.range !== undefined && (!Array.isArray(step.range) || step.range.length !== 2 || !step.range.every(isInt))) {
         add(where + ': "range" must be [start, end] indexes.');
       }
+    });
+  }
+
+  if (sc.kind === "buckets") {
+    var bucketIds = {};
+    var bucketCount = -1;
+    var itemsOf = function (step) {
+      var all = [];
+      (Array.isArray(step.input) ? step.input : []).forEach(function (it) { all.push(it); });
+      (Array.isArray(step.output) ? step.output : []).forEach(function (it) { all.push(it); });
+      (Array.isArray(step.buckets) ? step.buckets : []).forEach(function (b) {
+        ((b && Array.isArray(b.items)) ? b.items : []).forEach(function (it) { all.push(it); });
+      });
+      return all;
+    };
+    var firstItems = sc.steps[0] ? itemsOf(sc.steps[0]) : [];
+    if (!firstItems.length) add("steps[0] must list its items in input, buckets and output.");
+    firstItems.forEach(function (it) { if (it) bucketIds[it.id] = true; });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.input) || !Array.isArray(step.output) || !Array.isArray(step.buckets)) {
+        return add(where + ': "input", "buckets" and "output" must all be arrays.');
+      }
+      if (bucketCount < 0) bucketCount = step.buckets.length;
+      if (step.buckets.length !== bucketCount || !step.buckets.length) add(where + ": every step needs the same, non-zero number of buckets.");
+      step.buckets.forEach(function (b, n) {
+        if (!b || typeof b.label !== "string" || !b.label || !Array.isArray(b.items)) add(where + ": buckets[" + n + '] needs a "label" and an "items" array.');
+      });
+      var here = itemsOf(step);
+      if (here.length !== firstItems.length) add(where + ": every item must be in exactly one place (input, a bucket, or output), and no item may appear or vanish.");
+      var seen = {};
+      here.forEach(function (it) {
+        if (!it || typeof it.id !== "string" || !isNum(it.value)) add(where + ': each item needs a string "id" and a number "value".');
+        else if (!bucketIds[it.id]) add(where + ': item "' + it.id + '" does not exist in steps[0]. Ids must stay the same across steps.');
+        else if (seen[it.id]) add(where + ': item "' + it.id + '" appears twice.');
+        else seen[it.id] = true;
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!bucketIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
     });
   }
 

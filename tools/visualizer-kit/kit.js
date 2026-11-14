@@ -284,6 +284,8 @@ function createDiagram(stage, sc) {
 
 function createArray(stage, sc) {
   stage.classList.add("kit-array");
+  var bubbles = sc.view === "bubbles";
+  if (bubbles) stage.classList.add("kit-bubbles");
   var bars = el("div", "kit-bars");
   var pointerRow = el("div", "kit-pointers");
   stage.appendChild(bars);
@@ -327,7 +329,13 @@ function createArray(stage, sc) {
       var mark = marks[it.id] || (index < range[0] || index > range[1] ? "dim" : null);
       c.col.style.transform = "translateX(" + index * 100 + "%)";
       c.col.style.transitionDuration = duration;
-      c.bar.style.height = "calc((100% - 2rem) * " + Math.max(it.value / max, 0.04) + ")";
+      if (bubbles) {
+        // Diameter as a share of the column, and a carried bubble floats up (shared with the site: bubble-geometry.ts).
+        c.bar.style.width = bubbleWidthPercent(it.value, max) + "%";
+        c.bar.style.transform = bubbleIsLifted(mark) ? "translateY(-" + BUBBLE_LIFT_REM + "rem)" : "none";
+      } else {
+        c.bar.style.height = "calc((100% - 2rem) * " + Math.max(it.value / max, 0.04) + ")";
+      }
       c.bar.style.transitionDuration = duration;
       setMark(c.bar, mark, "mark-");
       c.value.textContent = String(it.value);
@@ -356,6 +364,88 @@ function createArray(stage, sc) {
     relayout: function () {},
     describe: function (step) {
       return "List: " + step.items.map(function (it) { return it.value; }).join(", ") + ". " + step.caption;
+    },
+  };
+}
+
+/* ────────────────────────── Buckets renderer ────────────────────── */
+
+function createBuckets(stage, sc) {
+  stage.classList.add("kit-buckets");
+  var field = el("div", "kit-bucket-field");
+  field.style.aspectRatio = BUCKET_STAGE_RATIO;
+  stage.appendChild(field);
+
+  function ids(step) {
+    var all = step.input.concat(step.output);
+    step.buckets.forEach(function (b) {
+      all = all.concat(b.items);
+    });
+    return all;
+  }
+  var first = sc.steps[0];
+  var total = ids(first).length;
+  var boxes = first.buckets.map(function (b) {
+    var box = el("div", "kit-bucket");
+    var label = el("span", "kit-bucket-label", b.label);
+    field.appendChild(box);
+    field.appendChild(label);
+    return { box: box, label: label };
+  });
+  var chips = {};
+  ids(first)
+    .slice()
+    .sort(function (a, b) {
+      return a.id.localeCompare(b.id, "en", { numeric: true });
+    })
+    .forEach(function (it) {
+      var chip = el("div", "kit-chip");
+      chip.style.width = BUCKET_CHIP_W + "%";
+      chip.style.height = BUCKET_CHIP_H + "%";
+      field.appendChild(chip);
+      chips[it.id] = chip;
+    });
+
+  function update(step, ms) {
+    var layout = bucketLayout(
+      step.input.map(function (it) { return it.id; }),
+      step.buckets.map(function (b) { return b.items.map(function (it) { return it.id; }); }),
+      step.output.map(function (it) { return it.id; }),
+      total
+    );
+    layout.boxes.forEach(function (b, i) {
+      var node = boxes[i];
+      node.box.style.left = b.x + "%";
+      node.box.style.top = b.y + "%";
+      node.box.style.width = b.w + "%";
+      node.box.style.height = b.h + "%";
+      node.label.style.left = b.x + "%";
+      node.label.style.top = b.y - 7 + "%";
+      node.label.style.width = b.w + "%";
+    });
+    var marks = step.marks || {};
+    ids(step).forEach(function (it) {
+      var chip = chips[it.id];
+      var place = layout.places[it.id];
+      chip.textContent = String(it.value);
+      chip.style.transform = "translate(" + (place.x / BUCKET_CHIP_W) * 100 + "%, " + (place.y / BUCKET_CHIP_H) * 100 + "%)";
+      chip.style.transitionDuration = ms + "ms";
+      setMark(chip, marks[it.id] || null, "mark-");
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var list = function (items) {
+        return items.length ? items.map(function (it) { return it.value; }).join(", ") : "none";
+      };
+      return (
+        "Waiting: " + list(step.input) + ". " +
+        step.buckets.map(function (b) { return "bucket " + b.label + ": " + list(b.items); }).join("; ") +
+        ". Sorted so far: " + list(step.output) + ". " + step.caption
+      );
     },
   };
 }
@@ -420,7 +510,7 @@ function initVisualizer(root) {
   var stage = el("div", "kit-stage");
   var caption = el("p", "kit-caption");
   caption.setAttribute("aria-live", "polite");
-  var renderer = sc.kind === "array" ? createArray(stage, sc) : createDiagram(stage, sc);
+  var renderer = sc.kind === "array" ? createArray(stage, sc) : sc.kind === "buckets" ? createBuckets(stage, sc) : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
   var prev = button("Previous step (←)", "prev");

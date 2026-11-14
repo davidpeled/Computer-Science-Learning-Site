@@ -50,6 +50,9 @@ describe("kit build", () => {
     const template = buildKit()["template.html"];
     expect(template.match(/function endpoints\(/g)).toHaveLength(1);
     expect(template.match(/function restPoint\(/g)).toHaveLength(1);
+    expect(template.match(/function bucketLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
+    expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
   });
 
@@ -112,6 +115,25 @@ describe("validateScenario", () => {
     expect(validateScenario(ok)).toEqual([]);
     const bad = { kind: "array", steps: [{ caption: "Start.", items }, { caption: "Oops.", items: [{ id: "a", value: 1 }, { id: "z", value: 2 }] }] };
     expect(validateScenario(bad).join("\n")).toMatch(/does not exist in steps\[0\]/);
+  });
+
+  it("checks bubble view and bucket scenarios", () => {
+    const items = [{ id: "a", value: 1 }, { id: "b", value: 2 }];
+    expect(validateScenario({ kind: "array", view: "bubbles", steps: [{ caption: "Start.", items }] })).toEqual([]);
+    expect(validateScenario({ kind: "array", view: "blobs", steps: [{ caption: "Start.", items }] }).join("\n")).toMatch(/"view"/);
+
+    const step = (input, first, second) => ({
+      caption: "Move.",
+      input,
+      buckets: [{ label: "0-4", items: first }, { label: "5-9", items: second }],
+      output: [],
+    });
+    const ok = { kind: "buckets", steps: [step(items, [], []), step([items[1]], [items[0]], [])] };
+    expect(validateScenario(ok)).toEqual([]);
+    const lost = { kind: "buckets", steps: [step(items, [], []), step([items[1]], [], [])] };
+    expect(validateScenario(lost).join("\n")).toMatch(/exactly one place/);
+    const twice = { kind: "buckets", steps: [step(items, [], []), step(items, [items[0]], [])] };
+    expect(validateScenario(twice).join("\n")).toMatch(/appears twice|exactly one place/);
   });
 
   it("rejects non-objects and empty step lists", () => {
