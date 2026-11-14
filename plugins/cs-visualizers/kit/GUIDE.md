@@ -10,6 +10,7 @@ Files in this kit (the folder this guide is in):
 | `examples/factory-dashboard.html` | A finished page (a diagram). Open it and match its tone, length and level of detail. |
 | `examples/bubble-sort.html`, `examples/bucket-sort.html` | Finished pages for the `array` (bubbles) and `buckets` kinds. |
 | `examples/stack.html`, `examples/queue.html` | Finished pages for the `stack` (pancakes) and `queue` (people in a line) kinds. |
+| `examples/tree.html`, `examples/binary-tree.html` | Finished pages for the `tree` and `binary-tree` kinds. |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
 
 ## Before you write anything
@@ -145,6 +146,44 @@ Use for a stack (last in, first out, drawn as a pile of pancakes) and a queue (f
 - A pancake in `waiting` sits on a plate on the left and flies onto the stack on `push`. A popped one flies to the plate on the right. A person in `waiting` walks in from the right, and a served person leaves through the counter on the left.
 - Use `focus` for a `peek`, `change` for the item being added or removed, and `accent` for the item the lesson is about.
 - Use at most 8 items in total, and about 8 to 10 steps.
+
+## Scenario: `"kind": "tree"` and `"kind": "binary-tree"`
+
+Use for anything shaped like a hierarchy: folders, a menu, a parsed expression, a search tree. `tree` lets a node have any number of children and draws rounded boxes. `binary-tree` allows at most two children, `[left, right]`, and draws circles. Both take the same data.
+
+```json
+{
+  "kind": "binary-tree",
+  "strip": "Visited",
+  "nodes": [
+    { "id": "a", "label": "A", "children": ["b", "c"] },
+    { "id": "b", "label": "B", "children": [null, "d"] },
+    { "id": "c", "label": "C", "children": [] },
+    { "id": "d", "label": "D", "children": [] }
+  ],
+  "steps": [
+    {
+      "caption": "Visit B, then the nodes below it.",
+      "line": [14, 15],
+      "marks": { "a": "accent", "b": "change" },
+      "hidden": [],
+      "visited": ["b"],
+      "badges": { "b": "h 1" }
+    }
+  ]
+}
+```
+
+- **`nodes`** describe the **whole tree once**, and the **first node is the root**. Every other node must be listed as the child of exactly one node. A leaf has `"children": []`. In a `binary-tree` write `[left, right]` and use `null` for an empty side (`[null, "d"]` is a node with only a right child), so left stays left.
+- **Positions are computed.** You never give `x` and `y`. The layout uses the whole tree, so a node that appears later never moves the others. A general tree puts leaves left to right and centers each parent over its children. A binary tree puts every node at its in-order position.
+- **Limits:** a `tree` has at most 16 nodes, 7 leaves and labels of 6 characters. A `binary-tree` has at most 11 nodes and labels of 3 characters. Draw the part of the real tree that matters, and say in the lead sentence what you left out.
+- **`label`** is the short text inside the node: a folder name, an operator, a key. Say in captions what it stands for.
+- **Steps only change what is shown, never the shape.** To build a tree up, list the not-yet-existing nodes in `hidden`: they keep their place and fade in when they leave the list. Each step is independent, so list `hidden` in every step.
+- **`marks`** colour nodes. A line between two nodes with the same mark takes that colour too, so a marked path or subtree lights up as one piece. A `dim` node fades its lines.
+- **`visited`** lists node ids in the order they were visited. It draws a row of chips under the tree and needs a top-level **`strip`** title (`"Visited"`, `"Path"`, `"Post-order"`). Chips take the colour of their node's mark. Leave both out when nothing is visited.
+- **`badges`** put 1 to 8 characters under a node: a depth, a height, a computed value (`"= 5"`). Say in the caption what the number means.
+- Colour meanings for a walk: `focus` the node just arrived at, `change` the node being visited or computed, `settled` already visited, `accent` still waiting (open calls, a queue) or the part the lesson is about.
+- Use about 8 to 12 steps.
 
 ## The colour language (same on every page and on the site)
 

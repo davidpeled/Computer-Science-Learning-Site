@@ -34,7 +34,10 @@ function validateScenario(sc) {
 
   if (!sc || typeof sc !== "object" || Array.isArray(sc)) return ["The scenario must be a JSON object."];
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR) add('"kind" must be "diagram", "array", "buckets", "stack" or "queue".');
+  var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree" or "binary-tree".');
+  }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
     return errors;
@@ -215,6 +218,96 @@ function validateScenario(sc) {
         if (!linearIds[id]) add(where + ': marks refers to unknown item "' + id + '".');
         if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
       });
+    });
+  }
+
+  if (TREE) {
+    // Limits mirror the site's tree-layout.ts (TREE_*); scripts/kit.test.mjs checks they agree.
+    var treeBinary = sc.kind === "binary-tree";
+    var treeLimits = treeBinary ? { label: 3, nodes: 11, leaves: 0 } : { label: 6, nodes: 16, leaves: 7 };
+    var treeById = {};
+    var treeNodes = Array.isArray(sc.nodes) ? sc.nodes : [];
+    if (!treeNodes.length) add('"nodes" must be a non-empty array. The first node is the root.');
+    if (treeNodes.length > treeLimits.nodes) add("A " + sc.kind + " page has room for " + treeLimits.nodes + " nodes at most; draw the part that matters.");
+    if (sc.strip !== undefined && (typeof sc.strip !== "string" || !sc.strip || sc.strip.length > 20)) add('"strip" must be a short title such as "Visited".');
+    treeNodes.forEach(function (n, i) {
+      var where = "nodes[" + i + "]";
+      if (!n || typeof n.id !== "string" || !n.id) return add(where + ': "id" is required.');
+      where += ' ("' + n.id + '")';
+      if (treeById[n.id]) add(where + ": duplicate id.");
+      treeById[n.id] = n;
+      if (typeof n.label !== "string" || !n.label || n.label.length > treeLimits.label) {
+        add(where + ': "label" must be 1 to ' + treeLimits.label + " characters (it is drawn inside the node).");
+      }
+      if (!Array.isArray(n.children)) add(where + ': "children" must be an array of node ids (use [] for a leaf).');
+    });
+    var treeParents = {};
+    treeNodes.forEach(function (n) {
+      if (!n || !Array.isArray(n.children)) return;
+      var where = 'node "' + n.id + '"';
+      if (treeBinary && n.children.length > 2) add(where + ": a binary tree node has at most two children, written [left, right].");
+      n.children.forEach(function (child) {
+        if (child === null) {
+          if (!treeBinary) add(where + ': null is only for "binary-tree", to say a left or right side is empty.');
+          return;
+        }
+        if (typeof child !== "string" || !treeById[child]) return add(where + ': child "' + child + '" is not a node id.');
+        if (treeParents[child] !== undefined) add(where + ': child "' + child + '" already has the parent "' + treeParents[child] + '". In a tree every node has exactly one parent.');
+        treeParents[child] = n.id;
+      });
+    });
+    var treeRoot = treeNodes[0];
+    if (treeRoot && treeParents[treeRoot.id] !== undefined) add("The first node is the root, so no node may list it as a child.");
+    var treeReached = {};
+    (function reach(id) {
+      var node = treeById[id];
+      if (!node || treeReached[id]) return;
+      treeReached[id] = true;
+      (Array.isArray(node.children) ? node.children : []).forEach(function (child) {
+        if (typeof child === "string") reach(child);
+      });
+    })(treeRoot && treeRoot.id);
+    treeNodes.forEach(function (n) {
+      if (n && treeById[n.id] === n && !treeReached[n.id]) add('node "' + n.id + '" is not connected to the root (the first node).');
+    });
+    if (!treeBinary) {
+      var treeLeaves = treeNodes.filter(function (n) {
+        return n && Array.isArray(n.children) && n.children.length === 0;
+      }).length;
+      if (treeLeaves > treeLimits.leaves) add("A tree page has room for " + treeLimits.leaves + " leaves at most, but this one has " + treeLeaves + ".");
+    }
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!treeById[id]) add(where + ': marks refers to unknown node "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of node ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!treeById[id]) add(where + ': hidden refers to unknown node "' + id + '".');
+          });
+      }
+      if (step.visited !== undefined) {
+        if (!Array.isArray(step.visited)) add(where + ': "visited" must be an array of node ids.');
+        else
+          step.visited.forEach(function (id, n) {
+            if (!treeById[id]) add(where + ': visited refers to unknown node "' + id + '".');
+            else if (step.visited.indexOf(id) !== n) add(where + ': visited lists "' + id + '" twice.');
+          });
+        if (step.visited.length && sc.strip === undefined) add(where + ': "visited" needs a top-level "strip" title, such as "strip": "Visited".');
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of node id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!treeById[id]) add(where + ': badges refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
+          });
+      }
     });
   }
 

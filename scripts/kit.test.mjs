@@ -9,6 +9,13 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  TREE_BINARY_LABEL_MAX,
+  TREE_BINARY_MAX_NODES,
+  TREE_LABEL_MAX,
+  TREE_MAX_LEAVES,
+  TREE_MAX_NODES,
+} from "../src/fields/data-structures/visuals/tree-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -54,6 +61,8 @@ describe("kit build", () => {
     expect(template.match(/function bucketLayout\(/g)).toHaveLength(1);
     expect(template.match(/function stackLayout\(/g)).toHaveLength(1);
     expect(template.match(/function queueLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function treeLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function treeEdgeMark\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -174,6 +183,67 @@ describe("validateScenario", () => {
       const missing = { kind, steps: [{ caption: "Oops.", items: [a] }] };
       expect(validateScenario(missing).join("\n"), kind).toMatch(/"waiting", "items" and "done" must all be arrays/);
     }
+  });
+
+  it("checks tree scenarios: one root, one parent per node, and everything connected", () => {
+    const node = (id, children = [], label = id.toUpperCase()) => ({ id, label, children });
+    const steps = [{ caption: "Look.", marks: { a: "focus" }, hidden: ["c"], badges: { a: "3" } }];
+    const ok = { kind: "tree", nodes: [node("a", ["b", "c"]), node("b"), node("c")], steps };
+    expect(validateScenario(ok)).toEqual([]);
+
+    const twoParents = { kind: "tree", nodes: [node("a", ["b", "c"]), node("b", ["c"]), node("c")], steps };
+    expect(validateScenario(twoParents).join("\n")).toMatch(/already has the parent "a"/);
+    const loose = { kind: "tree", nodes: [node("a", ["b"]), node("b"), node("c")], steps };
+    expect(validateScenario(loose).join("\n")).toMatch(/node "c" is not connected to the root/);
+    const loop = { kind: "tree", nodes: [node("a", ["b"]), node("b", ["a"])], steps };
+    expect(validateScenario(loop).join("\n")).toMatch(/root, so no node may list it/);
+    const unknown = { kind: "tree", nodes: [node("a", ["zzz"])], steps };
+    expect(validateScenario(unknown).join("\n")).toMatch(/"zzz" is not a node id/);
+    const noList = { kind: "tree", nodes: [{ id: "a", label: "A" }], steps };
+    expect(validateScenario(noList).join("\n")).toMatch(/"children" must be an array/);
+  });
+
+  it("checks binary trees allow two sides with null for an empty one, and general trees do not", () => {
+    const node = (id, children = []) => ({ id, label: id.toUpperCase(), children });
+    const steps = [{ caption: "Look." }];
+    const ok = { kind: "binary-tree", nodes: [node("a", [null, "b"]), node("b")], steps };
+    expect(validateScenario(ok)).toEqual([]);
+    const three = { kind: "binary-tree", nodes: [node("a", ["b", "c", "d"]), node("b"), node("c"), node("d")], steps };
+    expect(validateScenario(three).join("\n")).toMatch(/at most two children/);
+    const gap = { kind: "tree", nodes: [node("a", [null, "b"]), node("b")], steps };
+    expect(validateScenario(gap).join("\n")).toMatch(/null is only for "binary-tree"/);
+  });
+
+  it("checks tree steps: known ids, valid marks, short badges, and a strip for visited nodes", () => {
+    const base = () => ({ kind: "binary-tree", nodes: [{ id: "a", label: "A", children: [] }], steps: [{ caption: "Look." }] });
+    const step = (extra) => ({ ...base(), steps: [{ caption: "Look.", ...extra }] });
+    expect(validateScenario({ ...step({ visited: ["a"] }), strip: "Visited" })).toEqual([]);
+    expect(validateScenario(step({ visited: ["a"] })).join("\n")).toMatch(/needs a top-level "strip"/);
+    expect(validateScenario({ ...step({ visited: ["a", "a"] }), strip: "Visited" }).join("\n")).toMatch(/twice/);
+    const text = validateScenario(step({ marks: { ghost: "focus", a: "red" }, hidden: ["ghost"], visited: ["ghost"], badges: { a: "far too long", ghost: "1" } })).join("\n");
+    expect(text).toMatch(/unknown node "ghost"[\s\S]*must be one of focus/);
+    expect(text).toMatch(/hidden refers to unknown node/);
+    expect(text).toMatch(/badge for "a" must be 1 to 8/);
+  });
+
+  it("limits a tree page to what the layout can draw, with the same numbers as the site's tree-layout.ts", () => {
+    const chain = (count, binary) =>
+      Array.from({ length: count }, (_, i) => ({ id: `n${i}`, label: "N", children: i + 1 < count ? [binary ? `n${i + 1}` : `n${i + 1}`] : [] }));
+    const steps = [{ caption: "Look." }];
+    expect(validateScenario({ kind: "binary-tree", nodes: chain(TREE_BINARY_MAX_NODES, true), steps })).toEqual([]);
+    expect(validateScenario({ kind: "binary-tree", nodes: chain(TREE_BINARY_MAX_NODES + 1, true), steps }).join("\n")).toContain(`${TREE_BINARY_MAX_NODES} nodes`);
+    expect(validateScenario({ kind: "tree", nodes: chain(TREE_MAX_NODES, false), steps })).toEqual([]);
+    expect(validateScenario({ kind: "tree", nodes: chain(TREE_MAX_NODES + 1, false), steps }).join("\n")).toContain(`${TREE_MAX_NODES} nodes`);
+
+    const wide = (leaves) => [{ id: "r", label: "R", children: Array.from({ length: leaves }, (_, i) => `l${i}`) }, ...Array.from({ length: leaves }, (_, i) => ({ id: `l${i}`, label: "L", children: [] }))];
+    expect(validateScenario({ kind: "tree", nodes: wide(TREE_MAX_LEAVES), steps })).toEqual([]);
+    expect(validateScenario({ kind: "tree", nodes: wide(TREE_MAX_LEAVES + 1), steps }).join("\n")).toContain(`${TREE_MAX_LEAVES} leaves at most`);
+
+    const label = (kind, length) => validateScenario({ kind, nodes: [{ id: "a", label: "x".repeat(length), children: [] }], steps });
+    expect(label("tree", TREE_LABEL_MAX)).toEqual([]);
+    expect(label("tree", TREE_LABEL_MAX + 1).join("\n")).toContain(`1 to ${TREE_LABEL_MAX} characters`);
+    expect(label("binary-tree", TREE_BINARY_LABEL_MAX)).toEqual([]);
+    expect(label("binary-tree", TREE_BINARY_LABEL_MAX + 1).join("\n")).toContain(`1 to ${TREE_BINARY_LABEL_MAX} characters`);
   });
 
   it("rejects non-objects and empty step lists", () => {
