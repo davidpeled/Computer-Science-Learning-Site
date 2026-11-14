@@ -3,10 +3,11 @@ import type { AlgorithmCategory } from "../categories";
 import { bubbleSort } from "./bubble-sort";
 import { mergeSort } from "./merge-sort";
 import { bucketSort } from "./bucket-sort";
+import { binarySearch } from "./binary-search";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, bucketSort];
+const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, bucketSort, binarySearch];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the
