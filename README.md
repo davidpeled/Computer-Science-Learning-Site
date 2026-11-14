@@ -17,6 +17,8 @@ pnpm build               # static site in dist/
 pnpm preview             # serve the build locally
 pnpm check               # typecheck + lint (with architecture boundaries) + tests
 
+pnpm build:kit            # regenerate the visualizer kit after changing tokens or tools/visualizer-kit
+
 pnpm new:topic algorithms sorting bubble-sort "Bubble sort"
 pnpm new:topic design-patterns behavioral observer "Observer"
 pnpm new:field data-structures "Data Structures" 160
@@ -27,6 +29,17 @@ New topics start in the `drafts` list of the field's `topics/index.ts`. They're 
 ## Deploying
 
 `dist/` is a static single-page app. Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages, S3). Configure the host to serve `index.html` for unknown paths so deep links like `/algorithms/bubble-sort` load. For example, Netlify uses `/* /index.html 200` in `_redirects`.
+
+## Visualizer skills (Claude Code and Copilot CLI)
+
+Every lesson ships a skill so a developer can ask their AI assistant to visualize that concept in the code the assistant wrote: *"show me how the factory you added works"*. The assistant answers with one standalone HTML page in this site's style. `pnpm new:topic` creates the skill, and `pnpm check` fails if a lesson has none.
+
+```
+/plugin marketplace add <owner>/<repo>
+/plugin install cs-visualizers@cs-learning-site
+```
+
+For Copilot CLI use `copilot plugin marketplace add <owner>/<repo>` and `copilot plugin install cs-visualizers@cs-learning-site`. Details: [`docs/VISUALIZER-SKILLS.md`](docs/VISUALIZER-SKILLS.md).
 
 ## Learn the codebase
 

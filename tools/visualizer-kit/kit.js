@@ -1,0 +1,583 @@
+/*
+ * Player and renderers for standalone concept visualizations.
+ * Vanilla JS, no dependencies. Mirrors the site's visualization engine:
+ *   scenario (timeline of steps) -> player (play / pause / step / scrub / speed) -> renderer
+ * `validateScenario` is provided by validate.cjs, which the build inlines above this file.
+ */
+
+var EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function $(selector, root) {
+  return (root || document).querySelector(selector);
+}
+function el(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function svg(tag, attrs) {
+  var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var key in attrs) node.setAttribute(key, attrs[key]);
+  return node;
+}
+function esc(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+function setMark(node, mark, prefix) {
+  MARKS.forEach(function (m) {
+    node.classList.remove(prefix + m);
+  });
+  if (mark) node.classList.add(prefix + mark);
+}
+
+/* ───────────────────────────── Theme ───────────────────────────── */
+
+function initTheme() {
+  var button = $('[data-kit="theme"]');
+  if (!button) return;
+  button.addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("kit-theme", next);
+    } catch (e) {
+      /* storage can be blocked; the choice still applies for this visit */
+    }
+  });
+}
+
+/* ──────────────────────────── Code blocks ───────────────────────── */
+
+var KEYWORDS = {};
+(
+  "abstract as async await break case catch class const constructor continue default delete do else enum export extends " +
+  "false final finally for foreach from function get if implements import in instanceof interface let namespace new null of " +
+  "override package private protected public readonly record return self set static struct super switch this throw throws " +
+  "true try type typeof undefined using var virtual void while yield def elif lambda None True False pass raise not and or is " +
+  "func go defer chan map range"
+)
+  .split(" ")
+  .forEach(function (word) {
+    KEYWORDS[word] = true;
+  });
+
+function highlightLine(line, lang) {
+  var re =
+    lang === "python"
+      ? /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g
+      : /(\/\/.*$|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  var out = "";
+  var last = 0;
+  var m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    var text = m[0];
+    if (m[1]) out += '<span class="tok-c">' + esc(text) + "</span>";
+    else if (m[2]) out += '<span class="tok-s">' + esc(text) + "</span>";
+    else if (m[3]) out += '<span class="tok-n">' + esc(text) + "</span>";
+    else if (KEYWORDS[text]) out += '<span class="tok-k">' + esc(text) + "</span>";
+    else if (line.charAt(re.lastIndex) === "(") out += '<span class="tok-f">' + esc(text) + "</span>";
+    else if (/^[A-Z]/.test(text)) out += '<span class="tok-t">' + esc(text) + "</span>";
+    else out += esc(text);
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+
+/**
+ * An element with data-kit="code" (a script tag of type text/plain, so code needs no escaping; attributes:
+ * id, data-lang, data-label) becomes a framed, highlighted block with numbered lines (data-line) and a copy
+ * button. A pre element works too, but then you must escape < and & yourself.
+ * NOTE: never write a closing script tag inside this file: it is inlined into an HTML script element.
+ */
+function initCodeBlocks() {
+  var sources = document.querySelectorAll('[data-kit="code"]');
+  Array.prototype.forEach.call(sources, function (source) {
+    var raw = source.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    var lang = source.getAttribute("data-lang") || "typescript";
+    var frame = el("div", "kit-code");
+    if (source.id) frame.id = source.id;
+
+    var head = el("div", "kit-code-head");
+    head.appendChild(el("span", "kit-code-label", source.getAttribute("data-label") || lang));
+    var copy = el("button", "kit-btn", "Copy");
+    copy.type = "button";
+    var timer;
+    copy.addEventListener("click", function () {
+      var done = function () {
+        copy.textContent = "Copied";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          copy.textContent = "Copy";
+        }, 1600);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(raw).then(done, function () {});
+    });
+    head.appendChild(copy);
+
+    var pre = el("pre");
+    var code = el("code");
+    code.innerHTML = raw
+      .split("\n")
+      .map(function (line, i) {
+        return '<span class="line" data-line="' + (i + 1) + '">' + (highlightLine(line, lang) || " ") + "</span>";
+      })
+      .join("\n");
+    pre.appendChild(code);
+    frame.appendChild(head);
+    frame.appendChild(pre);
+    source.parentNode.replaceChild(frame, source);
+  });
+}
+
+/* ───────────────────────── Diagram renderer ─────────────────────── */
+
+/** Where a line between two boxes leaves the first and enters the second. */
+function endpoints(edge, boxes, reverse) {
+  var a = boxes[reverse ? edge.to : edge.from];
+  var b = boxes[reverse ? edge.from : edge.to];
+  if (!a || !b) return null;
+  var dx = b.cx - a.cx;
+  var dy = b.cy - a.cy;
+  var len = Math.sqrt(dx * dx + dy * dy) || 1;
+  var gap = 6;
+  function exit(box, sign) {
+    var t = Math.min(dx === 0 ? Infinity : box.hw / Math.abs(dx), dy === 0 ? Infinity : box.hh / Math.abs(dy));
+    return { x: box.cx + sign * (dx * t + (dx / len) * gap), y: box.cy + sign * (dy * t + (dy / len) * gap) };
+  }
+  var start = exit(a, 1);
+  var end = exit(b, -1);
+  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+}
+
+function createDiagram(stage, sc) {
+  stage.classList.add("kit-diagram");
+  var layer = svg("svg", { class: "kit-edges", "aria-hidden": "true" });
+  stage.appendChild(layer);
+  var nodes = {};
+  var edges = {};
+
+  sc.nodes.forEach(function (n) {
+    var pos = el("div", "kit-node-pos");
+    pos.style.left = n.x + "%";
+    pos.style.top = n.y + "%";
+    var box = el("div", "kit-node kind-" + n.kind);
+    if (n.kind === "interface") box.appendChild(el("p", "kit-node-tag", "interface"));
+    box.appendChild(el("p", "kit-node-label", n.label));
+    if (n.members && n.members.length) {
+      var list = el("ul", "kit-node-members");
+      n.members.forEach(function (member) {
+        list.appendChild(el("li", null, member));
+      });
+      box.appendChild(list);
+    }
+    pos.appendChild(box);
+    stage.appendChild(pos);
+    nodes[n.id] = { pos: pos, box: box };
+  });
+
+  (sc.edges || []).forEach(function (e) {
+    var g = svg("g", { class: "kit-edge kind-" + e.kind });
+    var line = svg("line", {});
+    var head = svg("path", { class: "kit-head" });
+    g.appendChild(line);
+    g.appendChild(head);
+    var text = null;
+    if (e.label) {
+      text = svg("text", { "text-anchor": "middle" });
+      text.textContent = e.label;
+      g.appendChild(text);
+    }
+    layer.appendChild(g);
+    edges[e.id] = { data: e, g: g, line: line, head: head, text: text };
+  });
+
+  var pill = el("div", "kit-pill");
+  stage.appendChild(pill);
+  var lastStep = sc.steps[0];
+
+  function measure() {
+    var origin = stage.getBoundingClientRect();
+    var boxes = {};
+    for (var id in nodes) {
+      var r = nodes[id].pos.getBoundingClientRect();
+      boxes[id] = { cx: r.left - origin.left + r.width / 2, cy: r.top - origin.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 };
+    }
+    return boxes;
+  }
+
+  function update(step, ms) {
+    lastStep = step;
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    var marks = step.marks || {};
+    var duration = ms + "ms";
+
+    for (var id in nodes) {
+      var n = nodes[id];
+      n.box.style.transitionDuration = duration;
+      n.box.classList.toggle("is-hidden", !!hidden[id]);
+      setMark(n.box, marks[id], "mark-");
+    }
+
+    var boxes = measure();
+    for (var eid in edges) {
+      var ed = edges[eid];
+      var pts = endpoints(ed.data, boxes, false);
+      if (!pts) continue;
+      var angle = Math.atan2(pts.y2 - pts.y1, pts.x2 - pts.x1);
+      var L = 10;
+      var W = 5;
+      var baseX = pts.x2 - Math.cos(angle) * L;
+      var baseY = pts.y2 - Math.sin(angle) * L;
+      ed.line.setAttribute("x1", pts.x1);
+      ed.line.setAttribute("y1", pts.y1);
+      ed.line.setAttribute("x2", baseX);
+      ed.line.setAttribute("y2", baseY);
+      ed.head.setAttribute(
+        "d",
+        "M" + pts.x2 + " " + pts.y2 + " L" + (baseX - Math.sin(angle) * W) + " " + (baseY + Math.cos(angle) * W) +
+          " L" + (baseX + Math.sin(angle) * W) + " " + (baseY - Math.cos(angle) * W) + " Z",
+      );
+      if (ed.text) {
+        ed.text.setAttribute("x", (pts.x1 + pts.x2) / 2);
+        ed.text.setAttribute("y", (pts.y1 + pts.y2) / 2 - 8);
+      }
+      ed.g.style.transitionDuration = duration;
+      ed.g.classList.toggle("is-hidden", !!(hidden[ed.data.from] || hidden[ed.data.to]));
+      setMark(ed.g, marks[eid], "mark-");
+    }
+
+    pill.getAnimations().forEach(function (a) {
+      a.cancel();
+    });
+    var message = step.message;
+    var msgEdge = message && edges[message.edge];
+    var path = msgEdge && endpoints(msgEdge.data, boxes, message.reverse);
+    if (!path) {
+      pill.style.opacity = "0";
+      return;
+    }
+    function at(x, y) {
+      return "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
+    }
+    // Rest at 78% of the way: close to the target, but not on top of its label.
+    var rest = { x: path.x1 + (path.x2 - path.x1) * 0.78, y: path.y1 + (path.y2 - path.y1) * 0.78 };
+    pill.textContent = message.label;
+    pill.style.transform = at(rest.x, rest.y);
+    pill.style.opacity = "1";
+    if (ms > 0) {
+      pill.animate(
+        [
+          { transform: at(path.x1, path.y1), opacity: 0 },
+          { transform: at(path.x1, path.y1), opacity: 1, offset: 0.12 },
+          { transform: at(rest.x, rest.y), opacity: 1 },
+        ],
+        { duration: ms, easing: EASE },
+      );
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {
+      update(lastStep, 0);
+    },
+    describe: function (step) {
+      return "Diagram. " + step.caption;
+    },
+  };
+}
+
+/* ─────────────────────────── Array renderer ─────────────────────── */
+
+function createArray(stage, sc) {
+  stage.classList.add("kit-array");
+  var bars = el("div", "kit-bars");
+  var pointerRow = el("div", "kit-pointers");
+  stage.appendChild(bars);
+  stage.appendChild(pointerRow);
+
+  var first = sc.steps[0].items;
+  var count = first.length;
+  var max = 1;
+  sc.steps.forEach(function (step) {
+    step.items.forEach(function (it) {
+      max = Math.max(max, it.value);
+    });
+  });
+
+  var cols = {};
+  first
+    .slice()
+    .sort(function (a, b) {
+      return a.id.localeCompare(b.id, "en", { numeric: true });
+    })
+    .forEach(function (it) {
+      var col = el("div", "kit-col");
+      col.style.width = 100 / count + "%";
+      var bar = el("div", "kit-bar");
+      var value = el("span", "kit-val");
+      col.appendChild(bar);
+      col.appendChild(value);
+      bars.appendChild(col);
+      cols[it.id] = { col: col, bar: bar, value: value };
+    });
+  var pointers = {};
+  var lastStep = sc.steps[0];
+
+  function update(step, ms) {
+    lastStep = step;
+    var duration = ms + "ms";
+    var range = step.range || [0, count - 1];
+    var marks = step.marks || {};
+    step.items.forEach(function (it, index) {
+      var c = cols[it.id];
+      var mark = marks[it.id] || (index < range[0] || index > range[1] ? "dim" : null);
+      c.col.style.transform = "translateX(" + index * 100 + "%)";
+      c.col.style.transitionDuration = duration;
+      c.bar.style.height = "calc((100% - 2rem) * " + Math.max(it.value / max, 0.04) + ")";
+      c.bar.style.transitionDuration = duration;
+      setMark(c.bar, mark, "mark-");
+      c.value.textContent = String(it.value);
+      c.value.style.opacity = mark === "dim" ? "0.4" : "1";
+    });
+
+    var present = {};
+    (step.pointers || []).forEach(function (p) {
+      present[p.label] = true;
+      var node = pointers[p.label];
+      if (!node) {
+        node = el("span", "kit-pointer", p.label);
+        node.style.width = 100 / count + "%";
+        pointerRow.appendChild(node);
+        pointers[p.label] = node;
+      }
+      node.style.transform = "translateX(" + p.index * 100 + "%)";
+      node.style.transitionDuration = duration;
+      node.style.opacity = "1";
+    });
+    for (var label in pointers) if (!present[label]) pointers[label].style.opacity = "0";
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      return "List: " + step.items.map(function (it) { return it.value; }).join(", ") + ". " + step.caption;
+    },
+  };
+}
+
+/* ───────────────────────────── Player ───────────────────────────── */
+
+var ICONS = {
+  restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  prev: '<path d="m15 18-6-6 6-6"/>',
+  next: '<path d="m9 18 6-6-6-6"/>',
+  play: '<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>',
+  pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/>',
+};
+
+function icon(name) {
+  var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  node.innerHTML = ICONS[name];
+  return node;
+}
+
+function button(label, name, className) {
+  var b = el("button", className || "kit-btn kit-icon-btn");
+  b.type = "button";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.appendChild(icon(name));
+  return b;
+}
+
+function showError(root, errors) {
+  root.className = "kit-error";
+  root.innerHTML = "";
+  root.appendChild(el("strong", null, "This visualization's scenario has problems"));
+  var list = el("ul");
+  errors.forEach(function (message) {
+    list.appendChild(el("li", null, message));
+  });
+  root.appendChild(list);
+  if (window.console) console.error("Scenario problems:\n- " + errors.join("\n- "));
+}
+
+function initVisualizer(root) {
+  var source = document.getElementById(root.getAttribute("data-scenario") || "scenario");
+  var sc;
+  try {
+    sc = JSON.parse(source.textContent);
+  } catch (error) {
+    return showError(root, ["The scenario is not valid JSON: " + error.message]);
+  }
+  var errors = validateScenario(sc);
+  if (errors.length) return showError(root, errors);
+
+  var n = sc.steps.length;
+  var traced = root.getAttribute("data-code") ? $(root.getAttribute("data-code")) : null;
+  var codeLines = traced ? traced.querySelectorAll(".line") : [];
+
+  root.textContent = "";
+  root.classList.add("kit-viz");
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", root.getAttribute("data-label") || "Step-by-step visualization");
+
+  var stage = el("div", "kit-stage");
+  var caption = el("p", "kit-caption");
+  caption.setAttribute("aria-live", "polite");
+  var renderer = sc.kind === "array" ? createArray(stage, sc) : createDiagram(stage, sc);
+
+  var restart = button("Restart", "restart");
+  var prev = button("Previous step (←)", "prev");
+  var play = button("Play", "play", "kit-btn kit-play");
+  var next = button("Next step (→)", "next");
+  var group = el("div", "kit-btn-group");
+  [restart, prev, play, next].forEach(function (b) {
+    group.appendChild(b);
+  });
+
+  var range = el("input", "kit-range");
+  range.type = "range";
+  range.min = "0";
+  range.max = String(n - 1);
+  range.step = "1";
+  range.value = "0";
+  range.setAttribute("aria-label", "Step");
+  var count = el("span", "kit-count");
+  var scrub = el("div", "kit-scrub");
+  scrub.appendChild(range);
+  scrub.appendChild(count);
+
+  var speeds = el("div", "kit-seg");
+  speeds.setAttribute("role", "group");
+  speeds.setAttribute("aria-label", "Playback speed");
+  var speedButtons = [0.5, 1, 2].map(function (value) {
+    var b = el("button", null, value + "×");
+    b.type = "button";
+    b.addEventListener("click", function () {
+      state.speed = value;
+      syncSpeed();
+    });
+    speeds.appendChild(b);
+    return { value: value, node: b };
+  });
+
+  var controls = el("div", "kit-controls");
+  controls.appendChild(group);
+  controls.appendChild(scrub);
+  controls.appendChild(speeds);
+
+  var legend = el("ul", "kit-legend");
+  [["focus", "Looking at"], ["change", "Changing"], ["settled", "Done"]].forEach(function (item) {
+    var li = el("li");
+    var swatch = el("i");
+    swatch.style.background = "var(--color-viz-" + item[0] + ")";
+    li.appendChild(swatch);
+    li.appendChild(document.createTextNode(item[1]));
+    legend.appendChild(li);
+  });
+
+  [stage, caption, controls, legend].forEach(function (part) {
+    root.appendChild(part);
+  });
+
+  var state = { index: 0, playing: false, speed: 1, timer: 0 };
+  var stepMs = function () { return 900 / state.speed; };
+  var transitionMs = function () { return reduceMotion ? 0 : Math.round(Math.min(stepMs() * 0.6, 520)); };
+
+  function syncSpeed() {
+    speedButtons.forEach(function (s) {
+      s.node.setAttribute("aria-pressed", String(s.value === state.speed));
+    });
+  }
+
+  function show(index, animate) {
+    state.index = clamp(index, 0, n - 1);
+    var step = sc.steps[state.index];
+    renderer.update(step, animate ? transitionMs() : 0);
+    caption.textContent = step.caption;
+    range.value = String(state.index);
+    range.style.setProperty("--kit-p", (n > 1 ? (state.index / (n - 1)) * 100 : 0) + "%");
+    count.textContent = state.index + 1 + " / " + n;
+    stage.setAttribute("role", "img");
+    stage.setAttribute("aria-label", renderer.describe(step));
+    var wanted = {};
+    (step.line === undefined ? [] : [].concat(step.line)).forEach(function (line) {
+      wanted[line] = true;
+    });
+    Array.prototype.forEach.call(codeLines, function (line) {
+      line.dataset.active = String(!!wanted[line.dataset.line]);
+    });
+    restart.disabled = prev.disabled = state.index === 0;
+    next.disabled = state.index >= n - 1;
+  }
+
+  function schedule() {
+    clearTimeout(state.timer);
+    state.timer = setTimeout(function () {
+      show(state.index + 1, true);
+      if (state.index >= n - 1) setPlaying(false);
+      else schedule();
+    }, stepMs());
+  }
+
+  function setPlaying(playing) {
+    state.playing = playing && n > 1;
+    clearTimeout(state.timer);
+    play.setAttribute("aria-label", state.playing ? "Pause" : "Play");
+    play.title = state.playing ? "Pause (Space)" : "Play (Space)";
+    play.replaceChild(icon(state.playing ? "pause" : "play"), play.firstChild);
+    if (state.playing) schedule();
+  }
+
+  function stopAndShow(index) {
+    setPlaying(false);
+    show(index, true);
+  }
+
+  play.addEventListener("click", function () {
+    if (!state.playing && state.index >= n - 1) show(0, false);
+    setPlaying(!state.playing);
+  });
+  restart.addEventListener("click", function () { stopAndShow(0); });
+  prev.addEventListener("click", function () { stopAndShow(state.index - 1); });
+  next.addEventListener("click", function () { stopAndShow(state.index + 1); });
+  range.addEventListener("input", function () { stopAndShow(Number(range.value)); });
+
+  root.addEventListener("keydown", function (event) {
+    var target = event.target;
+    if (target.closest && target.closest("input")) return;
+    var onControl = !!(target.closest && target.closest("button, a"));
+    if (event.key === " " && !onControl) {
+      event.preventDefault();
+      play.click();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stopAndShow(state.index + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stopAndShow(state.index - 1);
+    }
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(function () { renderer.relayout(); }).observe(stage);
+
+  syncSpeed();
+  setPlaying(false);
+  show(0, false);
+}
+
+initTheme();
+initCodeBlocks();
+Array.prototype.forEach.call(document.querySelectorAll('[data-kit="visualizer"]'), initVisualizer);

@@ -80,13 +80,17 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 
 | I want to… | Do this |
 | --- | --- |
-| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"`, fill in the TODOs, then move it from `drafts` to `published` in the field's `topics/index.ts` |
+| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"` (also creates its visualizer skill: fill it in too), fill in the TODOs, then move it from `drafts` to `published` in the field's `topics/index.ts` |
 | Add a category | Add an entry to `src/fields/<field>/categories.ts` |
 | Add a field | `pnpm new:field <slug> "<Title>" <hue>`. Routes, nav, search and lint rules pick it up |
 | Give a field its own visuals | Add `domain/<x>-frame.ts` and `visuals/<x>.tsx` in the field, export them from its `index.ts`, and use them in its `topics/_template` |
 | Add a primitive | Add it under `design-system/`, export it from `design-system/index.ts`, and show it on `/design-system` |
 | Change the look | Edit tokens first. Components read tokens, so most restyles are token changes |
 
+## Visualizer skills
+
+Each lesson ships a skill (`plugins/cs-visualizers/skills/visualize-<topic-slug>/`) that lets an AI assistant visualize that concept in the developer's own code, as a standalone HTML page. The page uses a generated kit (`plugins/cs-visualizers/kit/`) built from `tools/visualizer-kit/` and the site's design tokens, so it looks like the site. A marketplace manifest at `.claude-plugin/marketplace.json` serves both Claude Code and Copilot CLI. `pnpm new:topic` creates the skill, and tests enforce the pairing. See [`VISUALIZER-SKILLS.md`](VISUALIZER-SKILLS.md).
+
 ## Quality gates
 
-`pnpm check` runs `tsc`, ESLint (including the boundary rules) and Vitest (catalog validation, search index, playback and recorder, frame helpers). A scaffold test copies the project to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the result, because the `_template` folders are excluded from both. Run it before every commit.
+`pnpm check` runs `tsc`, ESLint (including the boundary rules) and Vitest (catalog validation, search index, playback and recorder, frame helpers). Skill tests check that every lesson has a well-formed skill (and no TODO once published), and that the generated kit is current. A scaffold test copies the project to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the result, because the `_template` folders are excluded from both. Run it before every commit.
