@@ -16,6 +16,7 @@ export function HomePage({ catalog }: { catalog: Catalog }) {
       <title>{pageTitle()}</title>
       <Hero featured={featured} />
       <SkillsSection />
+      <PrRecapSection />
     </>
   );
 }
@@ -125,6 +126,55 @@ function SkillsSection() {
             </CodeFrame>
           ))}
         </div>
+      </Container>
+    </section>
+  );
+}
+
+const recapPrompts = ["recap this PR as a presentation", "make slides that explain my branch for the reviewers"];
+
+const recapParts = [
+  ["Summary and change map", "What the PR does and why, then a file-by-file map of what moved."],
+  ["Flow through your code", "One real request traced from where it enters to where it leaves, with the PR's new parts marked inside the code that was already there."],
+  ["A step-by-step player per pattern", "Each pattern the PR uses, such as a factory or an observer, gets the same player as the lessons, run on your real classes."],
+  ["Review points", "What a reviewer should check, and what the deck left out."],
+];
+
+/** Points developers at the pr-recap skill: a whole PR, explained with the site's patterns. */
+function PrRecapSection() {
+  return (
+    <section className="border-t border-line py-16 sm:py-20">
+      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div>
+          <Heading as="h2" level={2}>
+            Recap a whole pull request.
+          </Heading>
+          <Text size="lg" className="mt-4 max-w-[48ch]">
+            The same plugin includes a <code className="font-mono text-ink">pr-recap</code> skill. Point it at a PR or a
+            branch and it builds one standalone slide deck. It spots the patterns in the change and reuses the lesson
+            skills to visualize each one, so reviewers see how the PR fits the existing code, not just a diff.
+          </Text>
+          <ul className="mt-6 grid gap-2">
+            {recapPrompts.map((prompt) => (
+              <li key={prompt} className="font-mono text-sm text-ink">
+                “{prompt}”
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ol className="grid gap-4">
+          {recapParts.map(([title, body], i) => (
+            <li key={title} className="flex gap-4">
+              <span className="font-mono text-sm text-ink-soft">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <Text className="font-medium text-ink">{title}</Text>
+                <Text size="sm" className="mt-1">
+                  {body}
+                </Text>
+              </div>
+            </li>
+          ))}
+        </ol>
       </Container>
     </section>
   );
