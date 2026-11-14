@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "../../../../libs/design-system/src/tokens/tokens.css";
+@import "../../../../libs/design-system/src/styles/base.css";
+@import "../../../../libs/design-system/src/styles/code.css";
+
+/* Tailwind scans from the app root; the libs hold most of the classes, so point it at them. */
+@source "../../../../libs";
+
+/* Theme switching is driven by [data-theme] on <html> (see site/shell/theme.tsx). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Hover styles only where hover is real and precise (no sticky hover on touch). */
+@custom-variant hover-capable {
+  @media (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "visualization",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/visualization/src",
+  "projectType": "library",
+  "tags": [
+    "type:visualization",
+    "scope:shared"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

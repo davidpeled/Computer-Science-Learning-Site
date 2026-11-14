@@ -15,8 +15,8 @@ import {
   TREE_LABEL_MAX,
   TREE_MAX_LEAVES,
   TREE_MAX_NODES,
-} from "../src/fields/data-structures/visuals/tree-layout";
-import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../src/fields/algorithms/visuals/graph-layout";
+} from "../libs/fields/data-structures/shared/src/visuals/tree-layout";
+import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../libs/fields/algorithms/shared/src/visuals/graph-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -40,7 +40,7 @@ describe("kit build", () => {
   });
 
   it("turns the site's Tailwind tokens into plain CSS", () => {
-    const css = tokensToPlainCss(readFileSync(join(ROOT, "src/design-system/tokens/tokens.css"), "utf8"));
+    const css = tokensToPlainCss(readFileSync(join(ROOT, "libs/design-system/src/tokens/tokens.css"), "utf8"));
     expect(css).toContain(":root {");
     expect(css).not.toContain("@theme");
     expect(css).not.toContain("--color-*: initial");
@@ -73,7 +73,7 @@ describe("kit build", () => {
   it("inlines geometry files that cannot collide: no imports, and no top-level name defined twice", () => {
     const owner = new Map();
     for (const file of GEOMETRY_FILES) {
-      const source = readFileSync(join(ROOT, "src", file), "utf8");
+      const source = readFileSync(join(ROOT, file), "utf8");
       expect(source, `${file} must be dependency-free`).not.toMatch(/^\s*import\b/m);
       geometryToPlainJs(source); // throws if anything but plain exported declarations is left
       for (const [, name] of source.matchAll(/^(?:export\s+)?(?:function|const)\s+([A-Za-z_$][\w$]*)/gm)) {

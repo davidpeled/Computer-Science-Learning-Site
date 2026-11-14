@@ -8,3 +8,5 @@ coverage
 *.log
 .agents/*
 .claude/*
+.nx/cache
+.nx/workspace-data

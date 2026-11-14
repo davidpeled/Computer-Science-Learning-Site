@@ -1,0 +1,15 @@
+{
+  "name": "algorithms",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/algorithms/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:algorithms"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -2,51 +2,67 @@
 
 This site is a pure client-side React app (Vite + React Router). There is no server, no API and no auth: `pnpm build` produces static files in `dist/` that any static host can serve.
 
-The code is organised as domain-driven layers. Each layer may only depend on the layers below it, and ESLint enforces this (`eslint.config.js`).
+The repo is an **Nx workspace** (source libs, no per-lib build): one app, a few shared libs, and for every field a shared lib, a field lib and **one lib per lesson**. Each is an Nx project with tags, so Nx knows what depends on what, runs only what a change affects, and ESLint (`@nx/enforce-module-boundaries`, see `eslint.config.js`) rejects imports that point the wrong way. Libs are plain TypeScript source resolved through `@cs/*` aliases in `tsconfig.base.json`; the single Vite app bundles them, so lessons stay lazy chunks.
 
 ```
-src/
-├── app/            Composition root: router, root layout, global CSS
-├── site/           Site chrome and pages: header, search, home, field page, topic page
-├── fields/         Bounded contexts, one folder per field of CS
-│   ├── index.ts    THE registry: a field exists if and only if it is listed here
-│   ├── algorithms/
-│   └── design-patterns/
-├── visualization/  Field-agnostic engine: timeline model, playback, controls, code tracing
-├── design-system/  Tokens, primitives, typography, lesson blocks, code blocks
-└── kernel/         Shared domain language: Field, Category, Topic, Catalog
+apps/site/                         site (app): router, root layout, global CSS, site chrome and pages
+libs/
+├── kernel/                        @cs/kernel          Shared domain language: Field, Category, Topic, Catalog
+├── design-system/                 @cs/design-system   Tokens, primitives, typography, lesson blocks, code blocks
+├── visualization/                 @cs/visualization   Field-agnostic engine: timeline model, playback, controls, code tracing
+└── fields/
+    ├── registry/                  @cs/fields          THE registry: a field exists if and only if it is listed here
+    └── <field>/
+        ├── shared/                @cs/<field>-shared  categories, frame types, renderers, components its lessons use
+        ├── field/                 @cs/<field>         the manifest and the topic list (+ template/ for new lessons)
+        └── lessons/<slug>/        @cs/lesson-<slug>   one lesson: its timeline/scenario, its tests, its lesson body
+scripts/                           tooling: scaffolding, kit build, and the tests that enforce the lesson ⇄ skill pairing
 ```
 
 ```
-app ─▶ site ─▶ fields/<x> ─▶ visualization ─▶ design-system
-                       └──────────▶ kernel
+site ─▶ fields (registry) ─▶ <field> ─▶ lesson-<slug> ─▶ <field>-shared ─▶ visualization ─▶ design-system
+                                  └──────────────┴────────────────┴──────────▶ kernel
 ```
 
-| Layer | May import | Must not import |
+| Project (tag) | May depend on | Must not depend on |
 | --- | --- | --- |
-| `kernel` | nothing internal | anything under `@/` |
-| `design-system` | itself | kernel, visualization, fields, site, app |
-| `visualization` | design-system (public API) | kernel, fields, site, app |
-| `fields/<x>` | kernel, design-system, visualization | other fields, the registry, site, app, react-router |
+| `kernel` (`type:kernel`) | nothing | any project |
+| `design-system` (`type:design-system`) | nothing | any project |
+| `visualization` (`type:visualization`) | design-system | kernel, fields, site |
+| `<field>-shared` (`type:field-shared`) | kernel, design-system, visualization | lessons, the field lib, other fields |
+| `lesson-<slug>` (`type:lesson`) | its own `<field>-shared`, kernel, design-system, visualization | **other lessons**, its field lib, other fields, the registry, site, react-router |
+| `<field>` (`type:field`) | its lessons, its `<field>-shared`, kernel, design-system, visualization | other fields, the registry, site |
+| `fields` (`type:registry`) | field libs, kernel, design-system, visualization | lessons, shared libs of a field, site |
+| `site` (`type:app`) | everything | — |
 
-Inside a field, lessons are self-contained too: a lesson (`topics/<slug>/`) may not import another lesson of the same field (ESLint enforces it). Copy what you need, or move shared code up to the field or `visualization`.
-| `site` | everything below it | app |
-| `app` | everything | — |
+A lesson is self-contained: it has its own code, scenario and tests, and can be edited or deleted (with its skill) without touching another lesson. Copy what you need, or move shared code up to its `<field>-shared` lib (export it from that lib's `index.ts`). A shared lib's tests may not use a lesson's timeline (that would point upward): put a test that renders a shared view with a lesson's data in that lesson.
 
-Other modules import `@/design-system` and `@/visualization` only through their public `index.ts`, never through deep paths.
+Libs expose only their `src/index.ts` (the `@cs/*` alias). Deep imports across projects do not resolve and are lint errors.
 
-**UI libraries** (Base UI, cmdk, motion) are imported only inside `design-system/`, which wraps or re-exports them (`ModalDialog`, `Command`, `motion`). Outside it, ESLint rejects direct imports. Icons (`lucide-react`) and state (`zustand`) are allowed everywhere on purpose.
+**UI libraries** (Base UI, cmdk, motion) are imported only inside `design-system`, which wraps or re-exports them (`ModalDialog`, `Command`, `motion`). Outside it, ESLint rejects direct imports. Icons (`lucide-react`) and state (`zustand`) are allowed everywhere on purpose.
 
-The header menus come from the registry too (`site/shell/nav-model.ts`): a field with at least one lesson gets a dropdown listing its categories ("types") and their lessons, with "Coming soon" for empty categories, and the same list appears in the mobile menu. The dropdown is a design-system `NavMenu` (Base UI NavigationMenu); no menu code changes when a field, category or lesson is added.
+## Working with Nx
 
-The home page is self-contained (`site/home/hero-*.ts*`) and does not depend on any field. Its hero buttons link to the first fields that have lessons.
+| I want to… | Run |
+| --- | --- |
+| Check what my change affects (typecheck, lint, test, build, only for affected projects) | `pnpm check` (`nx affected -t typecheck lint test build`, against `main`) |
+| Check everything | `pnpm check:all` |
+| Run one project's target | `pnpm exec nx run lesson-bubble-sort:test` (targets: `typecheck`, `lint`, `test`; the app also has `build`, `dev`, `preview`) |
+| See the graph | `pnpm graph` |
+| List what a file affects | `pnpm exec nx show projects --affected --files=<path>` |
+
+A lesson change affects its own project, its field lib, the registry, the site and `tooling`, and nothing else. A design-system change affects nearly everything. Results are cached in `.nx/` (and across runs of identical inputs), so unchanged projects are skipped. Targets are defined once in `nx.json` (`targetDefaults`); a project's `project.json` only lists which of them it has.
+
+The header menus come from the registry too (`apps/site/src/site/shell/nav-model.ts`): a field with at least one lesson gets a dropdown listing its categories ("types") and their lessons, with "Coming soon" for empty categories, and the same list appears in the mobile menu. The dropdown is a design-system `NavMenu` (Base UI NavigationMenu); no menu code changes when a field, category or lesson is added.
+
+The home page is self-contained (`apps/site/src/site/home/hero-*.ts*`) and does not depend on any field. Its hero buttons link to the first fields that have lessons.
 
 ## The content model (kernel)
 
 - **Field**: a bounded context such as Algorithms. It has a slug, title, copy, a **hue** (0–360) and ordered categories and topics.
 - **Category**: a group inside a field, such as Sorting. Its order is the reading order.
 - **Topic**: one lesson. Its metadata loads with the app (for navigation and search). Its body is a lazily imported module (`load: () => import("./lesson")`), so each lesson is its own chunk.
-- **Catalog** (`createCatalog`): validates everything (unique kebab-case slugs, topics point at real categories, hue in range) and answers lookups, prev/next, hrefs and search entries. A field with no visible topic shows "Coming soon". Each field's `topics/index.ts` has a `published` list and a `drafts` list. Drafts appear (marked "Draft") in `pnpm dev` only. Production builds drop the list and the lesson code behind it, so unfinished lessons are not shipped.
+- **Catalog** (`createCatalog`): validates everything (unique kebab-case slugs, topics point at real categories, hue in range) and answers lookups, prev/next, hrefs and search entries. A field with no visible topic shows "Coming soon". Each field lib's `src/topics.ts` has a `published` list and a `drafts` list. Drafts appear (marked "Draft") in `pnpm dev` only. Production builds drop the list and the lesson code behind it, so unfinished lessons are not shipped.
 
 `defineCategories` → `createTopicFactory` give type inference: a topic cannot name a category its field does not have.
 
@@ -62,15 +78,15 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 - `visualization/` owns playback (play, pause, step, scrub, speed, keyboard), narration (`StepCaption`), code tracing (`CodeTrace`) and the **shared color language** (`VizMark`): `focus` (amber, looking at), `change` (coral, changing), `settled` (teal, done), `accent` (the field color), `dim`.
 - Each field owns its **frame types** and **renderers**:
   - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers, and `GraphShape` + `GraphFrame` → `GraphView` / `GraphVisualizer` for weighted graphs (nodes are placed by the lesson; a step only changes marks, edge marks, badges and the finished strip)
-  - Diagram (shared by design patterns and software design, lives in `visualization/diagram/`): `DiagramFrame` → `ParticipantDiagram` / `DiagramVisualizer`
+  - Diagram (shared by design patterns and software design, lives in `libs/visualization/src/diagram/`): `DiagramFrame` → `ParticipantDiagram` / `DiagramVisualizer`
   - Data structures: `LinearFrame` → `StackView` (pancakes) / `QueueView` (people in a line) / `LinearVisualizer`, for structures that hand items out in a fixed order; and `TreeShape` + `TreeFrame` → `TreeView` / `TreeVisualizer`, for trees and binary trees (the shape is fixed per lesson, a step only changes marks, hidden nodes, visited nodes and badges)
 - A renderer used by two or more fields gets promoted into `visualization/`.
 
 ## Design system
 
-- **Tokens** (`design-system/tokens/tokens.css`): colors (OKLCH, cool indigo neutrals), type scale, radii that encode hierarchy (control < panel < stage), layered translucent shadows, motion curves and durations. Tailwind's default palette is removed, so only tokens exist as color utilities.
+- **Tokens** (`libs/design-system/src/tokens/tokens.css`): colors (OKLCH, cool indigo neutrals), type scale, radii that encode hierarchy (control < panel < stage), layered translucent shadows, motion curves and durations. Tailwind's default palette is removed, so only tokens exist as color utilities.
 - **Field accents**: `<FieldScope hue={field.hue}>` re-derives the whole accent family from one number. A new field never touches CSS.
-- **Dark mode**: `[data-theme="dark"]` on `<html>`. The inline script in `index.html` sets it before first paint. The `site/shell/theme.tsx` store then keeps it in sync.
+- **Dark mode**: `[data-theme="dark"]` on `<html>`. The inline script in `apps/site/index.html` sets it before first paint. The `apps/site/src/site/shell/theme.tsx` store then keeps it in sync.
 - **Motion rules** (from Emil Kowalski's skills in `.claude/skills/`):
   - `ease-out` for things entering, `ease-in-out` for things moving on screen, `ease` for color changes. Never `ease-in`.
   - UI motion stays under 300ms. Explanatory visualizations can run longer and scale with playback speed.
@@ -85,11 +101,11 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 
 | I want to… | Do this |
 | --- | --- |
-| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"` (also creates its visualizer skill: fill it in too), fill in the TODOs, then move it from `drafts` to `published` in the field's `topics/index.ts` |
-| Add a category | Add an entry to `src/fields/<field>/categories.ts` |
-| Add a field | `pnpm new:field <slug> "<Title>" <hue>`. Routes, nav, search and lint rules pick it up |
-| Give a field its own visuals | Add `domain/<x>-frame.ts` and `visuals/<x>.tsx` in the field, export them from its `index.ts`, and use them in its `topics/_template` |
-| Add a primitive | Add it under `design-system/`, export it from `design-system/index.ts`, and show it on `/design-system` |
+| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"` (creates the `lesson-<slug>` Nx project, its `@cs/lesson-<slug>` alias and its visualizer skill: fill it in too), fill in the TODOs, then move it from `drafts` to `published` in the field lib's `src/topics.ts` |
+| Add a category | Add an entry to `libs/fields/<field>/shared/src/categories.ts` |
+| Add a field | `pnpm new:field <slug> "<Title>" <hue>` (creates `<slug>-shared` and `<slug>`, and registers it). Routes, nav, search and lint rules pick it up |
+| Give a field its own visuals | Add `domain/<x>-frame.ts` and `visuals/<x>.tsx` in the field's `shared/src`, export them from its `index.ts`, and use them in its `field/template` |
+| Add a primitive | Add it under `libs/design-system/src/`, export it from its `index.ts`, and show it on `/design-system` |
 | Change the look | Edit tokens first. Components read tokens, so most restyles are token changes |
 
 ## Visualizer skills
@@ -98,4 +114,4 @@ Each lesson ships a skill (`plugins/cs-visualizers/skills/visualize-<topic-slug>
 
 ## Quality gates
 
-`pnpm check` runs `tsc`, ESLint (including the boundary rules) and Vitest (catalog validation, search index, playback and recorder, frame helpers). Skill tests check that every lesson has a well-formed skill (and no TODO once published), and that the generated kit is current. A scaffold test copies the project to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the result, because the `_template` folders are excluded from both. Run it before every commit.
+`pnpm check` runs `tsc`, ESLint (including the boundary rules), Vitest (catalog validation, search index, playback and recorder, frame helpers) and the site build, for the projects your change affects (`pnpm check:all` for all). The `tooling` project (`scripts/`) holds the skill tests (every lesson has a well-formed skill, no TODO once published, and the generated kit is current) and a scaffold test that copies the workspace to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the new projects, because the `template` folders are excluded from both. Run it before every commit.

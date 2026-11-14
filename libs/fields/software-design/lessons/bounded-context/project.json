@@ -1,0 +1,15 @@
+{
+  "name": "lesson-bounded-context",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/software-design/lessons/bounded-context/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:software-design"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
