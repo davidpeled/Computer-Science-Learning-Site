@@ -76,18 +76,18 @@ Two things to remember when editing `kit.js`: it is pasted into an inline `<scri
 Claude Code:
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add davidpeled/Computer-Science-Learning-Site
 /plugin install cs-visualizers@cs-learning-site
 ```
 
 GitHub Copilot CLI:
 
 ```
-copilot plugin marketplace add <owner>/<repo>
+copilot plugin marketplace add davidpeled/Computer-Science-Learning-Site
 copilot plugin install cs-visualizers@cs-learning-site
 ```
 
-For a local checkout, use its path in place of `<owner>/<repo>`. Then ask in plain words: *"visualize the observer you just wrote"*. The assistant picks the matching `visualize-<concept>` skill, or `visualize-concept` when there is none, and writes `docs/visualizations/<name>.html` in your repo.
+For a local checkout, use its path in place of `davidpeled/Computer-Science-Learning-Site`. Then ask in plain words: *"visualize the observer you just wrote"*. The assistant picks the matching `visualize-<concept>` skill, or `visualize-concept` when there is none, and writes `docs/visualizations/<name>.html` in your repo.
 
 ## Why a template and a validator
 
