@@ -114,10 +114,10 @@ function SkillsSection() {
         <div className="grid gap-4">
           {installCommands.map(({ label, code }) => (
             <CodeFrame key={label} label={label} code={code}>
-              <pre className="font-mono text-ink">
-                <code>
+              <pre className="overflow-x-visible font-mono text-ink">
+                <code className="!min-w-0">
                   {code.split("\n").map((line) => (
-                    <span key={line} className="line">
+                    <span key={line} className="line whitespace-pre-wrap break-all">
                       {line}
                     </span>
                   ))}

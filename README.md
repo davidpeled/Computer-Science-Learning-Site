@@ -39,11 +39,11 @@ New topics start in the `drafts` list of the field lib's `src/topics.ts`. They'r
 Every lesson ships a skill so a developer can ask their AI assistant to visualize that concept in the code the assistant wrote: *"show me how the factory you added works"*. The assistant answers with one standalone HTML page in this site's style. `pnpm new:topic` creates the skill, and `pnpm check` fails if a lesson has none.
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add davidpeled/Computer-Science-Learning-Site
 /plugin install cs-visualizers@cs-learning-site
 ```
 
-For Copilot CLI use `copilot plugin marketplace add <owner>/<repo>` and `copilot plugin install cs-visualizers@cs-learning-site`. Details: [`docs/VISUALIZER-SKILLS.md`](docs/VISUALIZER-SKILLS.md).
+For Copilot CLI use `copilot plugin marketplace add davidpeled/Computer-Science-Learning-Site` and `copilot plugin install cs-visualizers@cs-learning-site`. Details: [`docs/VISUALIZER-SKILLS.md`](docs/VISUALIZER-SKILLS.md).
 
 ## Learn the codebase
 
