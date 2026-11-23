@@ -145,6 +145,9 @@
       ],
       "@cs/lesson-value-object": [
         "libs/fields/software-design/lessons/value-object/src/index.ts"
+      ],
+      "@cs/lesson-visitor": [
+        "libs/fields/design-patterns/lessons/visitor/src/index.ts"
       ]
     }
   }
