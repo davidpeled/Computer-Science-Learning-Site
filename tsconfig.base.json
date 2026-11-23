@@ -148,6 +148,9 @@
       ],
       "@cs/lesson-visitor": [
         "libs/fields/design-patterns/lessons/visitor/src/index.ts"
+      ],
+      "@cs/lesson-a-star": [
+        "libs/fields/algorithms/lessons/a-star/src/index.ts"
       ]
     }
   }
