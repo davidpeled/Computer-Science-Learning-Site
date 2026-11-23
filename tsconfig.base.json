@@ -151,6 +151,12 @@
       ],
       "@cs/lesson-a-star": [
         "libs/fields/algorithms/lessons/a-star/src/index.ts"
+      ],
+      "@cs/lesson-linked-list": [
+        "libs/fields/data-structures/lessons/linked-list/src/index.ts"
+      ],
+      "@cs/lesson-hash-map": [
+        "libs/fields/data-structures/lessons/hash-map/src/index.ts"
       ]
     }
   }
