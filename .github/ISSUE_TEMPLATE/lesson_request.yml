@@ -1,0 +1,26 @@
+name: Lesson idea or correction
+description: Suggest a new lesson, or point out an explanation that is wrong or unclear.
+labels: [content]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - New lesson
+        - Correction to an existing lesson
+        - Clarity improvement
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: For example "Dijkstra's algorithm" or "Adapter pattern".
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What should the visualization show, or what is wrong and why? Sources are welcome.
