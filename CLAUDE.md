@@ -28,7 +28,7 @@ Details: `docs/VISUALIZER-SKILLS.md`.
 - Add content with `pnpm new:topic` / `pnpm new:field`. Don't hand-edit routes: routing is generic over the registry in `libs/fields/registry/src/index.ts`.
 - Styling uses design tokens only (`libs/design-system/src/tokens/tokens.css`). Tailwind's default palette is removed on purpose. Never use raw colors in components.
 - Visualizations use the shared marks: `focus` / `change` / `settled` / `accent` / `dim`. Don't invent new colors for meaning.
-- UI and motion follow the skills in `.claude/skills/` (Emil Kowalski, MIT). Use `animate` when building motion, `review-animations` before finishing UI work, and `pick-ui-library` before adding a dependency.
+- UI and motion follow the motion rules in `docs/ARCHITECTURE.md`.
 - Import Base UI, cmdk and motion only through `@cs/design-system` (lint enforces it). Add a wrapper or re-export there when a new need comes up.
 - This is an Nx workspace: `apps/site`, `libs/kernel`, `libs/design-system`, `libs/visualization`, and per field `shared` / `field` / one lib per lesson (`libs/fields/<field>/lessons/<slug>`). Import other projects only through their `@cs/*` alias. A lesson may import its own field's `@cs/<field>-shared` plus kernel, design-system and visualization, never another lesson. Shared code a lesson needs goes in `<field>-shared`.
 - Run `pnpm check` before finishing (it runs only what your change affects; `pnpm check:all` runs everything).

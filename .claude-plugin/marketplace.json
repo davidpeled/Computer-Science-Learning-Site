@@ -1,6 +1,6 @@
 {
   "name": "cs-learning-site",
-  "owner": { "name": "CS learning site" },
+  "owner": { "name": "David Peled" },
   "metadata": {
     "description": "Skills that turn the code an AI assistant wrote into step-by-step visual explanations, in the style of the CS learning site."
   },
@@ -10,6 +10,9 @@
       "source": "./plugins/cs-visualizers",
       "description": "Ask your AI assistant to visualize a computer science concept (a design pattern, a data structure, an algorithm) as it was applied in the code it just wrote. It produces one self-contained HTML page with a step-by-step player, using the same design as the CS learning site.",
       "version": "0.2.0",
+      "homepage": "https://davidpeled.github.io/Computer-Science-Learning-Site/",
+      "repository": "https://github.com/davidpeled/Computer-Science-Learning-Site",
+      "license": "MIT",
       "keywords": ["visualization", "design-patterns", "algorithms", "data-structures", "learning"]
     }
   ]

@@ -2,5 +2,9 @@
   "name": "cs-visualizers",
   "description": "Visualize a computer science concept as it was applied in the code your AI assistant just wrote, as a self-contained, step-by-step HTML page in the CS learning site's style.",
   "version": "0.2.0",
+  "homepage": "https://davidpeled.github.io/Computer-Science-Learning-Site/",
+  "repository": "https://github.com/davidpeled/Computer-Science-Learning-Site",
+  "license": "MIT",
+  "author": { "name": "David Peled", "url": "https://github.com/davidpeled" },
   "keywords": ["visualization", "design-patterns", "algorithms", "data-structures", "learning"]
 }

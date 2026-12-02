@@ -1,8 +1,33 @@
 # CS learning site
 
+[![CI](https://github.com/davidpeled/Computer-Science-Learning-Site/actions/workflows/ci.yml/badge.svg)](https://github.com/davidpeled/Computer-Science-Learning-Site/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Free, visual lessons that explain computer science by playing each idea out one step at a time. It's a pure client-side React app with no backend and no accounts.
 
-Fields so far: **Algorithms**, **Design Patterns** and **Data Structures**. All three are scaffolded and show "Coming soon" until their first lesson is published.
+**Live site: https://davidpeled.github.io/Computer-Science-Learning-Site/**
+
+![The home page: "Watch computer science happen." next to an animated bar chart](docs/screenshots/home.png)
+
+Fields so far:
+
+- **Algorithms**: sorting (bubble, merge, bucket), binary search, BFS, DFS, greedy algorithms and A*.
+- **Design Patterns**: strategy, chain of responsibility, observer, pub-sub, visitor, decorator, factory method and builder.
+- **Data Structures**: stack, queue, tree, binary tree, linked list and hash map.
+- **Software Design**: structure, entities, value objects, aggregates, repositories, bounded contexts, componentization, design systems, localization and dependency injection.
+
+## Screenshots
+
+Every lesson has a step-by-step player: play, pause, step back and forth, or change the speed. A plain-language caption explains each move, and the code that runs is highlighted alongside. The same colors mean the same thing everywhere: amber is what the idea is looking at, coral is what's changing, and teal is done.
+
+| | |
+| --- | --- |
+| ![Bubble sort: two amber bubbles being compared, with the matching line highlighted in the code](docs/screenshots/bubble-sort.png) | ![A* search in dark mode: expanded places in teal, open places in blue, the new road in coral](docs/screenshots/a-star-dark.png) |
+| **Bubble sort.** The pair being compared, and the line of code doing it. | **A\* search, dark mode.** Which places are open, expanded, or never looked at. |
+| ![Hash map: hash("eve") % 4 = 0 sends the lookup straight to bucket 0](docs/screenshots/hash-map.png) | ![Observer: PriceTicker notifies PriceChart with update(130)](docs/screenshots/observer.png) |
+| **Hash map.** A key hashes straight to its bucket, collisions and all. | **Observer.** A subject notifying its observers, one message at a time. |
+| ![Dependency injection: OrderService calls save(42) on the OrderRepository interface, the SQL adapter receives it](docs/screenshots/dependency-injection.png) | ![The Algorithms field page: lessons grouped into Searching, Sorting and Advanced algorithms](docs/screenshots/field.png) |
+| **Dependency injection.** A call goes through the interface to whichever adapter was injected. | **A field page.** Lessons grouped by category, each with its level and reading time. |
 
 ## Stack
 
@@ -28,11 +53,15 @@ pnpm new:topic design-patterns behavioral observer "Observer"
 pnpm new:field data-structures "Data Structures" 160
 ```
 
+To build for a sub-path, set `BASE_PATH` (for example `BASE_PATH=/Computer-Science-Learning-Site/ pnpm build`).
+
 New topics start in the `drafts` list of the field lib's `src/topics.ts`. They're visible in `pnpm dev` and left out of production builds until you move them to `published`.
 
 ## Deploying
 
-`dist/` is a static single-page app. Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages, S3). Configure the host to serve `index.html` for unknown paths so deep links like `/algorithms/bubble-sort` load. For example, Netlify uses `/* /index.html 200` in `_redirects`.
+Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. The workflow builds with the Pages base path and copies `index.html` to `404.html`, so deep links like `/algorithms/bubble-sort` load. One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**.
+
+`dist/` is a plain static single-page app, so any other static host works too (Netlify, Vercel, Cloudflare Pages, S3). Configure it to serve `index.html` for unknown paths. For example, Netlify uses `/* /index.html 200` in `_redirects`.
 
 ## Visualizer skills (Claude Code and Copilot CLI)
 
@@ -49,4 +78,15 @@ For Copilot CLI use `copilot plugin marketplace add davidpeled/Computer-Science-
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the layers, content model, visualization model, design system and how to extend each one.
 - `/design-system` in the running app shows every token, primitive and renderer.
-- `.claude/skills/` holds Emil Kowalski's design-engineering skills (MIT), which the UI and motion follow.
+
+## Contributing
+
+Contributions are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues as described in [`SECURITY.md`](SECURITY.md).
+
+## Author
+
+Created and maintained by [David Peled](https://github.com/davidpeled).
+
+## License
+
+[MIT](LICENSE) © 2026 David Peled. You're free to use, change and share this code, as long as you keep the copyright notice and license text with it.
