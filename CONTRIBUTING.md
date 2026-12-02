@@ -43,7 +43,7 @@ Write both in the same change. New lessons start in the `drafts` list of the fie
 pnpm check
 ```
 
-It runs typecheck, lint, tests and build for the projects your change affects, and it fails when a lesson has no skill, a published skill has TODOs, or the visualizer kit is stale. CI runs `pnpm check:all` on every pull request.
+It runs typecheck, lint, tests and build for the projects your change affects, and it fails when a lesson has no skill, a published skill has TODOs, or the visualizer kit is stale. CI runs the same affected check on every pull request (against its merge base with `main`) and on every push to `main` (against the last green commit).
 
 Keep pull requests focused: one lesson or one fix per PR is easiest to review.
 
