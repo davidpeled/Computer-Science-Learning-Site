@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # nx-set-shas reads past workflow runs to find the last green commit on main.
+  actions: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,12 +19,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # nx affected diffs against a base commit, so it needs history.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Typecheck, lint (with architecture boundaries), tests and build for every project.
-      # This also enforces the lesson <-> skill pairing and a fresh visualizer kit.
-      - run: pnpm check:all
+      # Sets NX_BASE / NX_HEAD: on a pull request, the merge base with main;
+      # on a push to main, the last commit whose CI run passed.
+      - uses: nrwl/nx-set-shas@v4
+      # Reuse task results from earlier runs (outputs and logs, keyed by inputs).
+      - uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: nx-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            nx-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      # Typecheck, lint (with architecture boundaries), tests and build, only for the
+      # projects this change affects. The `tooling` project's inputs cover plugins/ and
+      # tools/, so the lesson <-> skill pairing and kit freshness still run when needed.
+      - run: pnpm exec nx affected -t typecheck lint test build

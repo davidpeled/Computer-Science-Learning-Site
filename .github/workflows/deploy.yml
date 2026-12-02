@@ -9,6 +9,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # nx-set-shas reads past runs of this workflow to find the last successful deploy.
+  actions: read
 
 # One deploy at a time; let an in-progress deploy finish.
 concurrency:
@@ -18,28 +20,53 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.affected.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Base = the last commit this workflow deployed successfully.
+      - uses: nrwl/nx-set-shas@v4
+        with:
+          workflow-id: deploy.yml
+      # Skip the deploy when nothing the site depends on changed since the last deploy
+      # (docs, README, CI config, ...). A manual run always deploys.
+      - id: affected
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
+            || pnpm exec nx show projects --affected --json | grep -q '"site"'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Site not affected since $NX_BASE; skipping deploy."
+          fi
       - uses: actions/configure-pages@v5
+        if: steps.affected.outputs.deploy == 'true'
         id: pages
+      # Pages replaces the whole site on every deploy, so the site build is always full.
       # base_path is "/<repo>" for a project site, or "" with a custom domain.
-      - run: pnpm build
+      - if: steps.affected.outputs.deploy == 'true'
+        run: pnpm build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       # GitHub Pages has no SPA rewrites: serve the app for unknown paths so deep links load.
-      - run: cp dist/index.html dist/404.html
+      - if: steps.affected.outputs.deploy == 'true'
+        run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
+        if: steps.affected.outputs.deploy == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
