@@ -2,7 +2,7 @@
  * Motion tokens for JS-driven animation (Motion / WAAPI).
  * Mirrors the CSS custom properties in tokens/tokens.css — keep them in sync.
  *
- * Decision guide (Emil Kowalski's rules, see .claude/skills/animate):
+ * Decision guide (the motion rules in docs/ARCHITECTURE.md):
  *  - entering / exiting           → ease.out
  *  - moving on screen             → ease.inOut
  *  - hover / color                → CSS `ease`

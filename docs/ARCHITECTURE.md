@@ -87,7 +87,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 - **Tokens** (`libs/design-system/src/tokens/tokens.css`): colors (OKLCH, cool indigo neutrals), type scale, radii that encode hierarchy (control < panel < stage), layered translucent shadows, motion curves and durations. Tailwind's default palette is removed, so only tokens exist as color utilities.
 - **Field accents**: `<FieldScope hue={field.hue}>` re-derives the whole accent family from one number. A new field never touches CSS.
 - **Dark mode**: `[data-theme="dark"]` on `<html>`. The inline script in `apps/site/index.html` sets it before first paint. The `apps/site/src/site/shell/theme.tsx` store then keeps it in sync.
-- **Motion rules** (from Emil Kowalski's skills in `.claude/skills/`):
+- **Motion rules**:
   - `ease-out` for things entering, `ease-in-out` for things moving on screen, `ease` for color changes. Never `ease-in`.
   - UI motion stays under 300ms. Explanatory visualizations can run longer and scale with playback speed.
   - Pressables scale to 0.97 on `:active`. Nothing animates from `scale(0)`.

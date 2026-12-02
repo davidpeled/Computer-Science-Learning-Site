@@ -4,16 +4,22 @@ import { defineConfig } from "vite";
 import { site } from "./src/site/config.ts";
 
 export default defineConfig({
+  // Where the site is served from. GitHub Pages serves a project site under /<repo>/,
+  // so the deploy workflow sets BASE_PATH; everything else (dev, other hosts) uses "/".
+  base: process.env.BASE_PATH ?? "/",
   // Resolve @cs/* from tsconfig.base.json paths, through the app's tsconfig.
   resolve: { tsconfigPaths: true },
   plugins: [
     react(),
     tailwindcss(),
     {
-      // Fill %SITE_NAME% / %SITE_DESCRIPTION% in index.html from src/site/config.ts.
+      // Fill %SITE_NAME% / %SITE_DESCRIPTION% / %SITE_URL% in index.html from src/site/config.ts.
       name: "site-config-html",
       transformIndexHtml: (html: string) =>
-        html.replaceAll("%SITE_NAME%", site.name).replaceAll("%SITE_DESCRIPTION%", site.description),
+        html
+          .replaceAll("%SITE_NAME%", site.name)
+          .replaceAll("%SITE_DESCRIPTION%", site.description)
+          .replaceAll("%SITE_URL%", site.url),
     },
   ],
   build: {

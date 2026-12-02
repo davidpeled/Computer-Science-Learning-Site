@@ -2,6 +2,16 @@
   "name": "cs-learning-site",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "David Peled",
+    "url": "https://github.com/davidpeled"
+  },
+  "homepage": "https://davidpeled.github.io/Computer-Science-Learning-Site/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/davidpeled/Computer-Science-Learning-Site.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "nx dev site",
@@ -52,5 +62,11 @@
     "typescript-eslint": "8.72.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@<7.1.0": "^7.1.0",
+      "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+    }
   }
 }
