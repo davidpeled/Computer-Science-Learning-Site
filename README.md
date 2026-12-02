@@ -72,7 +72,14 @@ Every lesson ships a skill so a developer can ask their AI assistant to visualiz
 /plugin install cs-visualizers@cs-learning-site
 ```
 
-For Copilot CLI use `copilot plugin marketplace add davidpeled/Computer-Science-Learning-Site` and `copilot plugin install cs-visualizers@cs-learning-site`. Details: [`docs/VISUALIZER-SKILLS.md`](docs/VISUALIZER-SKILLS.md).
+For Copilot CLI:
+
+```
+copilot plugin marketplace add davidpeled/Computer-Science-Learning-Site
+copilot plugin install cs-visualizers@cs-learning-site
+```
+
+Details: [`docs/VISUALIZER-SKILLS.md`](docs/VISUALIZER-SKILLS.md).
 
 ## Learn the codebase
 
