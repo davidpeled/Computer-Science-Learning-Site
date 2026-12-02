@@ -10,25 +10,29 @@ import { RootLayout } from "./root-layout";
  * Routes are generic: any field in the registry gets /:field and /:field/:topic
  * automatically. Adding content never means touching this file.
  */
-export const router = createBrowserRouter([
-  {
-    element: <RootLayout />,
-    children: [
-      { index: true, element: <HomePage catalog={catalog} /> },
-      {
-        // Rarely visited reference page: loaded on demand.
-        path: "design-system",
-        lazy: async () => {
-          const { DesignSystemPage } = await import("../site/design-system/design-system-page");
-          return { element: <DesignSystemPage fields={catalog.fields} /> };
+export const router = createBrowserRouter(
+  [
+    {
+      element: <RootLayout />,
+      children: [
+        { index: true, element: <HomePage catalog={catalog} /> },
+        {
+          // Rarely visited reference page: loaded on demand.
+          path: "design-system",
+          lazy: async () => {
+            const { DesignSystemPage } = await import("../site/design-system/design-system-page");
+            return { element: <DesignSystemPage fields={catalog.fields} /> };
+          },
         },
-      },
-      { path: ":field", element: <FieldRoute /> },
-      { path: ":field/:topic", element: <TopicRoute /> },
-      { path: "*", element: <NotFoundPage /> },
-    ],
-  },
-]);
+        { path: ":field", element: <FieldRoute /> },
+        { path: ":field/:topic", element: <TopicRoute /> },
+        { path: "*", element: <NotFoundPage /> },
+      ],
+    },
+  ],
+  // The site may live under a sub-path (GitHub Pages serves it at /<repo>/). Vite's `base` sets BASE_URL.
+  { basename: import.meta.env.BASE_URL.replace(/\/+$/, "") || "/" },
+);
 
 function FieldRoute() {
   const params = useParams();
