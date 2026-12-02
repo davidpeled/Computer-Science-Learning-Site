@@ -59,7 +59,7 @@ jobs:
       # GitHub Pages has no SPA rewrites: serve the app for unknown paths so deep links load.
       - if: steps.affected.outputs.deploy == 'true'
         run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.affected.outputs.deploy == 'true'
         with:
           path: dist
