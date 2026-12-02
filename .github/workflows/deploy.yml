@@ -47,7 +47,7 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "Site not affected since $NX_BASE; skipping deploy."
           fi
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: steps.affected.outputs.deploy == 'true'
         id: pages
       # Pages replaces the whole site on every deploy, so the site build is always full.
