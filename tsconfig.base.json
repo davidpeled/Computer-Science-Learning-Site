@@ -232,6 +232,9 @@
       ],
       "@cs/lesson-dynamic-programming": [
         "libs/fields/algorithms/lessons/dynamic-programming/src/index.ts"
+      ],
+      "@cs/e2e-kit": [
+        "libs/e2e-kit/src/index.ts"
       ]
     }
   }

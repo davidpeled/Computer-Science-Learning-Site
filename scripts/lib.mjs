@@ -81,3 +81,72 @@ export function writeFiles(dir, files) {
     writeFileSync(full, content.trimStart());
   }
 }
+
+/** Where a lesson's e2e project lives: libs/fields/<field>/e2e/<slug>, next to the field's lessons/ (relative to the repo). */
+export const lessonE2eRoot = (field, slug) => `libs/fields/${field}/e2e/${slug}`;
+
+const quote = (text) => JSON.stringify(text);
+
+/** The spec file of a lesson's e2e project: the shared suite, filled with what the lesson page shows. */
+export function lessonSpecSource({ field, slug, title, sections, players }) {
+  const list = (items) => (items.length ? `[\n${items.map((item) => `    ${item},`).join("\n")}\n  ]` : "[]");
+  return `import { describeLesson } from "@cs/e2e-kit";
+
+/**
+ * End-to-end tests for this lesson, against the production build (light and dark).
+ * Runs when the lesson, or anything it depends on, changes: pnpm exec nx e2e lesson-${slug}-e2e
+ * The shared suite checks the title, the sections, axe, and plays every player to its last step.
+ * Keep the lists below in step with the lesson, and add checks of the lesson's own behavior after the call.
+ */
+describeLesson({
+  field: ${quote(field)},
+  slug: ${quote(slug)},
+  title: ${quote(title)},
+  sections: ${list(sections.map(quote))},
+  players: ${list(players.map((player) => `{ label: ${quote(player.label)}${player.steps === undefined ? "" : `, steps: ${player.steps}`} }`))},
+});
+`;
+}
+
+/**
+ * What a lesson's lesson.tsx shows, read from its source: the section titles (`<LessonSection … title="…">`) and
+ * the players' labels (`<…Visualizer label="…">`). Good enough for a fresh lesson from a template; edit the spec as the lesson grows.
+ */
+export function readLessonOutline(lessonSource) {
+  const sections = [...lessonSource.matchAll(/<LessonSection\b[^>]*?\btitle="([^"]+)"/g)].map((match) => match[1]);
+  const players = [...lessonSource.matchAll(/<\w*Visualizer\b[^>]*?\blabel="([^"]+)"/g)].map((match) => ({ label: match[1] }));
+  return { sections, players };
+}
+
+/**
+ * Create a lesson's e2e Nx project (lesson-<slug>-e2e). Its only dependency is its lesson, so
+ * `nx affected -t e2e` runs it when that lesson (or what the lesson builds on) changes, and not for other lessons.
+ */
+export function writeLessonE2e(spec) {
+  const { field, slug } = spec;
+  const root = lessonE2eRoot(field, slug);
+  const up = "../".repeat(root.split("/").length);
+  mkdirSync(join(ROOT, root, "src"), { recursive: true });
+  writeFileSync(
+    join(ROOT, root, "project.json"),
+    J({
+      name: `lesson-${slug}-e2e`,
+      $schema: `${up}node_modules/nx/schemas/project-schema.json`,
+      sourceRoot: `${root}/src`,
+      projectType: "application",
+      tags: ["type:e2e"],
+      implicitDependencies: [`lesson-${slug}`],
+      targets: { typecheck: {}, lint: {}, e2e: {} },
+    }),
+  );
+  writeFileSync(
+    join(ROOT, root, "tsconfig.json"),
+    J({ extends: `${up}tsconfig.base.json`, compilerOptions: { lib: ["ES2023", "DOM"], types: ["node"], noEmit: true }, include: ["playwright.config.ts", "src/**/*.ts"] }),
+  );
+  writeFileSync(
+    join(ROOT, root, "playwright.config.ts"),
+    `import { lessonConfig } from "@cs/e2e-kit";\n\nexport default lessonConfig(import.meta.url);\n`,
+  );
+  writeFileSync(join(ROOT, root, "src", "lesson.spec.ts"), lessonSpecSource(spec));
+  return root;
+}
