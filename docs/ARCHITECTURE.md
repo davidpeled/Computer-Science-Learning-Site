@@ -81,6 +81,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
   - Algorithms: `ArrayFrame` → `ArrayBars` / `ArrayVisualizer` (bars, or bubbles with `view: "bubbles"`), and `BucketFrame` → `BucketView` / `BucketVisualizer` for sorts that spread items into containers, and `GraphShape` + `GraphFrame` → `GraphView` / `GraphVisualizer` for weighted graphs (nodes are placed by the lesson; a step only changes marks, edge marks, badges and the finished strip)
   - Diagram (shared by design patterns and software design, lives in `libs/visualization/src/diagram/`): `DiagramFrame` → `ParticipantDiagram` / `DiagramVisualizer`
   - Data structures: `LinearFrame` → `StackView` (pancakes) / `QueueView` (people in a line) / `LinearVisualizer`, for structures that hand items out in a fixed order; and `TreeShape` + `TreeFrame` → `TreeView` / `TreeVisualizer`, for trees and binary trees (the shape is fixed per lesson, a step only changes marks, hidden nodes, visited nodes and badges)
+  - Complexity: `GrowthChart` + `GrowthFrame` → `GrowthView` / `GrowthVisualizer`, a chart of cost against input size (fixed curves built from the standard growth functions; a step only changes which curves show, their marks, the measured runs as dots and a threshold line) beside a `WorkGrid` with one cell per unit of work or memory in the current run
 - A renderer used by two or more fields gets promoted into `visualization/`.
 
 ## Design system

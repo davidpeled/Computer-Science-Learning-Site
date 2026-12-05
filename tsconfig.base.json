@@ -166,6 +166,48 @@
       ],
       "@cs/lesson-binary-search-tree": [
         "libs/fields/data-structures/lessons/binary-search-tree/src/index.ts"
+      ],
+      "@cs/complexity-shared": [
+        "libs/fields/complexity/shared/src/index.ts"
+      ],
+      "@cs/complexity": [
+        "libs/fields/complexity/field/src/index.ts"
+      ],
+      "@cs/lesson-big-o-notation": [
+        "libs/fields/complexity/lessons/big-o-notation/src/index.ts"
+      ],
+      "@cs/lesson-constant-time": [
+        "libs/fields/complexity/lessons/constant-time/src/index.ts"
+      ],
+      "@cs/lesson-logarithmic-time": [
+        "libs/fields/complexity/lessons/logarithmic-time/src/index.ts"
+      ],
+      "@cs/lesson-linear-time": [
+        "libs/fields/complexity/lessons/linear-time/src/index.ts"
+      ],
+      "@cs/lesson-linearithmic-time": [
+        "libs/fields/complexity/lessons/linearithmic-time/src/index.ts"
+      ],
+      "@cs/lesson-quadratic-time": [
+        "libs/fields/complexity/lessons/quadratic-time/src/index.ts"
+      ],
+      "@cs/lesson-exponential-time": [
+        "libs/fields/complexity/lessons/exponential-time/src/index.ts"
+      ],
+      "@cs/lesson-factorial-time": [
+        "libs/fields/complexity/lessons/factorial-time/src/index.ts"
+      ],
+      "@cs/lesson-constant-space": [
+        "libs/fields/complexity/lessons/constant-space/src/index.ts"
+      ],
+      "@cs/lesson-logarithmic-space": [
+        "libs/fields/complexity/lessons/logarithmic-space/src/index.ts"
+      ],
+      "@cs/lesson-linear-space": [
+        "libs/fields/complexity/lessons/linear-space/src/index.ts"
+      ],
+      "@cs/lesson-quadratic-space": [
+        "libs/fields/complexity/lessons/quadratic-space/src/index.ts"
       ]
     }
   }
