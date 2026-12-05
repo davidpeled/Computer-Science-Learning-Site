@@ -16,6 +16,8 @@
 var MARKS = ["focus", "change", "settled", "accent", "dim"];
 var NODE_KINDS = ["client", "class", "interface", "object"];
 var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
+// Mirrors GROWTH_FNS in the site's growth-layout.ts; scripts/kit.test.mjs checks they agree.
+var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
 
 function validateScenario(sc) {
   var errors = [];
@@ -36,8 +38,9 @@ function validateScenario(sc) {
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
   var GRAPH = sc.kind === "graph";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree" or "graph".');
+  var GROWTH = sc.kind === "growth";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph" or "growth".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -378,6 +381,83 @@ function validateScenario(sc) {
             if (!graphById[id]) add(where + ': badges refers to unknown node "' + id + '".');
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
+      }
+    });
+  }
+
+  if (GROWTH) {
+    // Limits mirror the site's growth-layout.ts (GROWTH_*); scripts/kit.test.mjs checks they agree.
+    var chart = sc.chart && typeof sc.chart === "object" && !Array.isArray(sc.chart) ? sc.chart : null;
+    var curveIds = {};
+    if (!chart) add('"chart" must be an object with "xLabel", "yLabel", "xMax", "yMax" and "curves".');
+    else {
+      ["xLabel", "yLabel"].forEach(function (key) {
+        if (typeof chart[key] !== "string" || !chart[key] || chart[key].length > 30) add('chart.' + key + ' must be a short axis title (1 to 30 characters), such as "n (items)".');
+      });
+      ["xMax", "yMax"].forEach(function (key) {
+        if (!isNum(chart[key]) || chart[key] <= 0) add("chart." + key + " must be a number above 0.");
+      });
+      var curves = Array.isArray(chart.curves) ? chart.curves : [];
+      if (!curves.length) add('chart.curves must be a non-empty array.');
+      if (curves.length > 8) add("A chart has room for 8 curves at most; keep the class of the code and one or two neighbors.");
+      curves.forEach(function (c, i) {
+        var where = "chart.curves[" + i + "]";
+        if (!c || typeof c.id !== "string" || !c.id) return add(where + ': "id" is required.');
+        where += ' ("' + c.id + '")';
+        if (curveIds[c.id]) add(where + ": duplicate id.");
+        curveIds[c.id] = true;
+        if (typeof c.label !== "string" || !c.label || c.label.length > 12) add(where + ': "label" must be 1 to 12 characters, such as "n²" or "3n + 8".');
+        if (!Array.isArray(c.terms) || !c.terms.length) return add(where + ': "terms" must be a non-empty array of { "fn", "coef" }.');
+        c.terms.forEach(function (t, k) {
+          if (!t || GROWTH_FUNCTIONS.indexOf(t.fn) < 0) add(where + ".terms[" + k + ']: "fn" must be one of ' + oneOf(GROWTH_FUNCTIONS.map(function (f) { return '"' + f + '"'; })) + ".");
+          if (!t || !isNum(t.coef)) add(where + ".terms[" + k + ']: "coef" must be a number.');
+        });
+      });
+    }
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      var pointIds = {};
+      if (step.points !== undefined && !Array.isArray(step.points)) add(where + ': "points" must be an array.');
+      var points = Array.isArray(step.points) ? step.points : [];
+      if (points.length > 12) add(where + ": a chart has room for 12 points at most.");
+      points.forEach(function (p, k) {
+        var at = where + ".points[" + k + "]";
+        if (!p || typeof p.id !== "string" || !p.id) return add(at + ': "id" is required.');
+        if (pointIds[p.id] || curveIds[p.id]) add(at + ': id "' + p.id + '" must be unique across curves and points.');
+        pointIds[p.id] = true;
+        if (!isNum(p.n) || p.n < 0 || (chart && isNum(chart.xMax) && p.n > chart.xMax)) add(at + ': "n" must be a number from 0 to chart.xMax.');
+        if (!isNum(p.cost) || p.cost < 0) add(at + ': "cost" must be a number of 0 or more (it is drawn at the top edge when above chart.yMax).');
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!curveIds[id] && !pointIds[id]) add(where + ': marks refers to unknown curve or point "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of curve or point ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!curveIds[id] && !pointIds[id]) add(where + ': hidden refers to unknown curve or point "' + id + '".');
+          });
+      }
+      if (step.threshold !== undefined) {
+        var th = step.threshold;
+        if (!th || !isNum(th.n) || th.n < 0 || (chart && isNum(chart.xMax) && th.n > chart.xMax)) add(where + ': threshold.n must be a number from 0 to chart.xMax.');
+        if (!th || typeof th.label !== "string" || !th.label || th.label.length > 12) add(where + ': threshold.label must be 1 to 12 characters, such as "n₀ = 8".');
+      }
+      if (step.grid !== undefined) {
+        var g = step.grid;
+        if (!g || typeof g !== "object" || Array.isArray(g)) return add(where + ': "grid" must be an object with "title" and "cells".');
+        if (typeof g.title !== "string" || !g.title || g.title.length > 60) add(where + ': grid.title must be 1 to 60 characters, such as "n = 8: 28 comparisons".');
+        if (g.cols !== undefined && (!isInt(g.cols) || g.cols < 1 || g.cols > 16)) add(where + ": grid.cols must be a whole number from 1 to 16.");
+        if (!Array.isArray(g.cells)) return add(where + ': grid.cells must be an array (empty when the run is too big to draw).');
+        if (g.cells.length > 64) add(where + ": a grid has room for 64 cells at most; for a bigger run, leave cells empty and say the count in the title.");
+        g.cells.forEach(function (cell, k) {
+          var at = where + ".grid.cells[" + k + "]";
+          if (!cell || typeof cell !== "object" || Array.isArray(cell)) return add(at + " must be an object (use {} for an empty cell).");
+          if (cell.label !== undefined && (typeof cell.label !== "string" || !cell.label || cell.label.length > 4)) add(at + ': "label" must be 1 to 4 characters.');
+          if (cell.mark !== undefined && MARKS.indexOf(cell.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
+        });
       }
     });
   }

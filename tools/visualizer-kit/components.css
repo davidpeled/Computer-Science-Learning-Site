@@ -1259,3 +1259,96 @@ pre {
   letter-spacing: var(--tracking-display);
   line-height: 1.08;
 }
+
+/* ─────────────────────────── Growth (chart + work grid) ─────────────────────────── */
+
+.kit-growth-stage {
+  display: flex;
+  align-items: center;
+}
+.kit-growth {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .kit-growth.has-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+.kit-growth-title {
+  min-height: 1.25rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.kit-growth-cells {
+  display: grid;
+  gap: 0.3rem;
+}
+.kit-growth-cell {
+  --fill: var(--color-surface);
+  --fg: var(--color-ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--fill);
+  box-shadow: var(--shadow-hairline);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--kit-ms, 0ms) ease, color var(--kit-ms, 0ms) ease;
+}
+.kit-growth-cell[class*="mark-"] { box-shadow: none; }
+.kit-growth-cell.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-accent-ink); }
+.kit-growth-cell.mark-dim { --fill: var(--color-viz-dim); }
+@media (min-width: 640px) {
+  .kit-growth-cells { gap: 0.375rem; }
+  .kit-growth-cell { font-size: 0.75rem; }
+}
+.kit-growth-chart {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.kit-g-gridline { stroke: var(--color-line); stroke-width: 1; }
+.kit-g-axis-line { stroke: var(--color-line-strong); stroke-width: 1; }
+.kit-g-tick { fill: var(--color-ink-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.kit-g-axis { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-threshold line { stroke: var(--color-ink-soft); stroke-width: 1; stroke-dasharray: 3 3; }
+.kit-g-threshold text { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-curve { transition: opacity var(--kit-ms, 0ms) ease; }
+.kit-g-curve path {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--kit-ms, 0ms) ease;
+}
+.kit-g-curve text { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-curve.mark-focus path { stroke: var(--color-viz-focus); stroke-width: 2.75; }
+.kit-g-curve.mark-change path { stroke: var(--color-viz-change); stroke-width: 2.75; }
+.kit-g-curve.mark-settled path { stroke: var(--color-viz-settled); stroke-width: 2.75; }
+.kit-g-curve.mark-accent path { stroke: var(--color-viz-accent); stroke-width: 2.75; }
+.kit-g-curve.mark-dim path { stroke: color-mix(in oklch, var(--color-ink-muted) 25%, transparent); }
+.kit-g-curve.mark-dim text { fill: var(--color-ink-muted); font-weight: 400; }
+.kit-g-curve[class*="mark-"]:not(.mark-dim) text { fill: var(--color-ink); font-weight: 700; }
+.kit-g-point { fill: var(--color-ink); stroke: var(--color-surface-sunken); stroke-width: 1.5; }
+.kit-g-point.mark-focus { fill: var(--color-viz-focus); }
+.kit-g-point.mark-change { fill: var(--color-viz-change); }
+.kit-g-point.mark-settled { fill: var(--color-viz-settled); }
+.kit-g-point.mark-accent { fill: var(--color-viz-accent); }
+.kit-g-point.mark-dim { fill: color-mix(in oklch, var(--color-ink-muted) 40%, transparent); }

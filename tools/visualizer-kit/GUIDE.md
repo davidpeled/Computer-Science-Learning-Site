@@ -13,6 +13,7 @@ Files in this kit (the folder this guide is in):
 | `examples/tree.html`, `examples/binary-tree.html` | Finished pages for the `tree` and `binary-tree` kinds. |
 | `examples/dijkstra.html` | A finished page for the `graph` kind, with weighted roads. |
 | `examples/bfs.html`, `examples/dfs.html` | Finished pages for the `graph` kind without weights. |
+| `examples/growth.html` | A finished page for the `growth` kind: the cost of a duplicate check, counted and plotted. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -223,6 +224,46 @@ Use for anything shaped like a network with a cost on each link: roads, routes, 
 - **`marks`** colour nodes and **`edgeMarks`** colour edges (a marked edge also colours its weight). **`badges`** put 1 to 8 characters under a node, usually its best known cost (`"∞"` for unknown). **`visited`** lists node ids in the order they were finished and needs a top-level **`strip`** title.
 - Colour meanings for a shortest-path run: `accent` reached but not final, `focus` the node or road being looked at, `change` a cost that just improved, `settled` final, `dim` a road not used by any best route.
 - Use about 10 to 18 steps: one to start, one per node finished, one per road checked, one to finish.
+
+## Scenario: `"kind": "growth"`
+
+Use for the cost of code: how its running time or its memory grows with the input. The page runs the user's code (on paper) at a few input sizes, counts one unit of work per run, and plots each run as a dot against the curves of the complexity classes. Two panels: the **work grid** (one cell per unit of work or memory in the current run) and the **chart** (cost against n).
+
+```json
+{
+  "kind": "growth",
+  "chart": {
+    "xLabel": "n (rows)",
+    "yLabel": "comparisons",
+    "xMax": 16,
+    "yMax": 130,
+    "curves": [
+      { "id": "exact", "label": "n(n−1)/2", "terms": [{ "fn": "n^2", "coef": 0.5 }, { "fn": "n", "coef": -0.5 }] },
+      { "id": "quadratic", "label": "n²", "terms": [{ "fn": "n^2", "coef": 1 }] }
+    ]
+  },
+  "steps": [
+    {
+      "caption": "Compare row 1 with row 3: different.",
+      "line": 4,
+      "marks": { "n4": "focus" },
+      "hidden": ["exact", "quadratic"],
+      "points": [{ "id": "n4", "n": 4, "cost": 6 }],
+      "threshold": { "n": 8, "label": "n₀ = 8" },
+      "grid": { "title": "n = 4: 2 comparisons", "cols": 4, "cells": [{ "mark": "dim" }, { "label": "1-2", "mark": "settled" }, { "label": "1-3", "mark": "focus" }, {}] }
+    }
+  ]
+}
+```
+
+- **`chart`** is fixed for the whole page. A curve is a sum of `terms`, each a `coef` times one of `"1"`, `"log n"` (base 2), `"n"`, `"n log n"`, `"n^2"`, `"n^3"`, `"2^n"`, `"n!"`. Write `3n + 8` as `[{ "fn": "n", "coef": 3 }, { "fn": "1", "coef": 8 }]`. A curve that leaves the top of the chart stops there with its label above it.
+- **Pick `xMax` and `yMax`** so the class of the user's code stays mostly inside the chart and its dots are not squashed at the bottom. Neighbors that shoot off the top are fine: that is the point.
+- **Limits:** at most 8 curves (labels of 12 characters), 12 points, and 64 grid cells (labels of 4 characters, `cols` 1 to 16). For a run too big to draw, give the grid an empty `cells` list and say the count in its `title` ("n = 16: 120 comparisons, too many to draw").
+- **Each step is independent:** list `points`, `marks` and `hidden` again in every step. Points keep their ids from step to step. `hidden` hides curves (or points) that are not part of the story yet.
+- **`marks`** colour curves and points. Use `accent` for the class of the user's code, `settled` for the exact count curve, `focus` for the dot just added, `dim` for neighbors shown for contrast. In grid cells, `focus` is the unit of work happening now, `settled` work done, `accent` memory in use, `change` memory just taken, `dim` cells that are never used (such as the pairs below the diagonal).
+- **`threshold`** draws a dashed vertical line, for an n₀ from which a bound holds.
+- **Count, do not guess.** Every `cost` must be what the user's code really does at that n: trace it, or count the loop rounds exactly. Say which case you are counting (worst, best, a typical input) in the lead sentence, and which unit (comparisons, calls, stack frames, slots).
+- Use about 10 to 16 steps: one to set up, one per unit of work for the first small run, one per bigger run, then the curves.
 
 ## Recap decks (a whole PR as slides)
 
