@@ -1,0 +1,15 @@
+{
+  "name": "complexity",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/complexity/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:complexity"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

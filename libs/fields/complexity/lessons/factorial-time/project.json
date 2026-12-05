@@ -1,0 +1,15 @@
+{
+  "name": "lesson-factorial-time",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/complexity/lessons/factorial-time/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:complexity"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

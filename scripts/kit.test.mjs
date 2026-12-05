@@ -17,6 +17,15 @@ import {
   TREE_MAX_NODES,
 } from "../libs/fields/data-structures/shared/src/visuals/tree-layout";
 import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../libs/visualization/src/graph/graph-layout";
+import {
+  GROWTH_CELL_LABEL_MAX,
+  GROWTH_CURVE_LABEL_MAX,
+  GROWTH_FNS,
+  GROWTH_MAX_CELLS,
+  GROWTH_MAX_COLS,
+  GROWTH_MAX_CURVES,
+  GROWTH_MAX_POINTS,
+} from "../libs/fields/complexity/shared/src/visuals/growth-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -65,6 +74,7 @@ describe("kit build", () => {
     expect(template.match(/function treeLayout\(/g)).toHaveLength(1);
     expect(template.match(/function treeEdgeMark\(/g)).toHaveLength(1);
     expect(template.match(/function graphLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function growthLayout\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -289,6 +299,43 @@ describe("validateScenario", () => {
     const label = (length) => validateScenario({ ...ok, nodes: [node("a", 20, "x".repeat(length)), node("b", 60)] });
     expect(label(GRAPH_LABEL_MAX)).toEqual([]);
     expect(label(GRAPH_LABEL_MAX + 1).join("\n")).toContain(`1 to ${GRAPH_LABEL_MAX} characters`);
+  });
+
+  it("checks growth scenarios: a chart of known functions, points and grids, with the same limits as the site's growth-layout.ts", () => {
+    const curve = (id, fn = "n", label = id) => ({ id, label, terms: [{ fn, coef: 1 }] });
+    const chart = { xLabel: "n", yLabel: "steps", xMax: 16, yMax: 64, curves: [curve("lin"), curve("sq", "n^2")] };
+    const step = (extra = {}) => ({ caption: "Run it.", line: 2, ...extra });
+    const ok = { kind: "growth", chart, steps: [step({ points: [{ id: "p", n: 4, cost: 16 }], marks: { sq: "accent", p: "focus" }, hidden: ["lin"], threshold: { n: 8, label: "n₀ = 8" }, grid: { title: "n = 4: 16 steps", cols: 4, cells: [{}, { label: "ab", mark: "settled" }] } })] };
+    expect(validateScenario(ok)).toEqual([]);
+    const errors = (sc) => validateScenario(sc).join("\n");
+
+    expect(errors({ ...ok, chart: { ...chart, curves: [curve("x", "n^4")] } })).toContain('"fn" must be one of');
+    expect(errors({ ...ok, chart: { ...chart, xMax: 0 } })).toContain("chart.xMax");
+    expect(errors({ ...ok, chart: { ...chart, curves: [curve("a"), curve("a")] } })).toContain("duplicate id");
+    expect(errors({ ...ok, steps: [step({ marks: { ghost: "focus" } })] })).toContain('unknown curve or point "ghost"');
+    expect(errors({ ...ok, steps: [step({ hidden: ["ghost"] })] })).toContain('unknown curve or point "ghost"');
+    expect(errors({ ...ok, steps: [step({ points: [{ id: "p", n: 20, cost: 1 }] })] })).toContain('"n" must be a number from 0 to chart.xMax');
+    expect(errors({ ...ok, steps: [step({ points: [{ id: "lin", n: 2, cost: 1 }] })] })).toContain("unique across curves and points");
+    expect(errors({ ...ok, steps: [step({ threshold: { n: 4 } })] })).toContain("threshold.label");
+    expect(errors({ ...ok, steps: [step({ grid: { title: "t", cells: [{ mark: "bold" }] } })] })).toContain('"mark" must be one of');
+
+    // The function names and the limits are the site's own.
+    expect(errors({ ...ok, chart: { ...chart, curves: GROWTH_FNS.map((fn, i) => curve(`c${i}`, fn, "c")) }, steps: [step()] })).toBe("");
+    const curves = (count) => ({ ...ok, chart: { ...chart, curves: Array.from({ length: count }, (_, i) => curve(`c${i}`)) }, steps: [step()] });
+    expect(errors(curves(GROWTH_MAX_CURVES))).toBe("");
+    expect(errors(curves(GROWTH_MAX_CURVES + 1))).toContain(`${GROWTH_MAX_CURVES} curves at most`);
+    const points = (count) => ({ ...ok, steps: [step({ points: Array.from({ length: count }, (_, i) => ({ id: `p${i}`, n: 1, cost: 1 })) })] });
+    expect(errors(points(GROWTH_MAX_POINTS))).toBe("");
+    expect(errors(points(GROWTH_MAX_POINTS + 1))).toContain(`${GROWTH_MAX_POINTS} points at most`);
+    const grid = (g) => ({ ...ok, steps: [step({ grid: { title: "t", ...g } })] });
+    expect(errors(grid({ cells: Array.from({ length: GROWTH_MAX_CELLS }, () => ({})) }))).toBe("");
+    expect(errors(grid({ cells: Array.from({ length: GROWTH_MAX_CELLS + 1 }, () => ({})) }))).toContain(`${GROWTH_MAX_CELLS} cells at most`);
+    expect(errors(grid({ cols: GROWTH_MAX_COLS, cells: [] }))).toBe("");
+    expect(errors(grid({ cols: GROWTH_MAX_COLS + 1, cells: [] }))).toContain(`1 to ${GROWTH_MAX_COLS}`);
+    expect(errors(grid({ cells: [{ label: "x".repeat(GROWTH_CELL_LABEL_MAX) }] }))).toBe("");
+    expect(errors(grid({ cells: [{ label: "x".repeat(GROWTH_CELL_LABEL_MAX + 1) }] }))).toContain(`1 to ${GROWTH_CELL_LABEL_MAX} characters`);
+    expect(errors({ ...ok, chart: { ...chart, curves: [curve("a", "n", "x".repeat(GROWTH_CURVE_LABEL_MAX))] }, steps: [step()] })).toBe("");
+    expect(errors({ ...ok, chart: { ...chart, curves: [curve("a", "n", "x".repeat(GROWTH_CURVE_LABEL_MAX + 1))] } })).toContain(`1 to ${GROWTH_CURVE_LABEL_MAX} characters`);
   });
 
   it("rejects non-objects and empty step lists", () => {
