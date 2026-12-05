@@ -1,0 +1,15 @@
+{
+  "name": "lesson-heap",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/data-structures/lessons/heap/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:data-structures"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

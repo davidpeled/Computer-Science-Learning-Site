@@ -21,7 +21,7 @@ It is probably something else when:
 
 - items are taken from the **front** of a list or queue: breadth-first search,
 - the code **undoes** a choice before trying the next (removes it from the path, restores a cell): that is backtracking, which is DFS plus an undo, so show the undo step,
-- it picks the cheapest next place: Dijkstra's algorithm.
+- it picks the cheapest next place: Dijkstra's algorithm (use `visualize-greedy-algorithm`).
 
 Note when the code does its work: on entering a place (pre-order) or after the loop on the way out (post-order, as in topological sort). The caption should say which.
 

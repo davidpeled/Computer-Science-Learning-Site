@@ -20,7 +20,7 @@ Look for:
 It is probably something else when:
 
 - the next item comes from the **end** of the list (`pop()`): that is a stack, so depth-first search,
-- the next item is the one with the **smallest cost** (a heap or a `min`): that is Dijkstra's algorithm,
+- the next item is the one with the **smallest cost** (a heap or a `min`): that is Dijkstra's algorithm (use `visualize-greedy-algorithm`),
 - it **recurses** into a neighbor straight away: depth-first search.
 
 Note where the code marks a place as seen: when it is queued (correct, each place queued once) or when it is taken out (a place can be queued several times). Show what the code really does.

@@ -231,6 +231,15 @@ describe("validateScenario", () => {
     expect(text).toMatch(/badge for "a" must be 1 to 8/);
   });
 
+  it("checks per-step tree labels: known ids, and no longer than a node label may be", () => {
+    const page = (labels) => ({ kind: "binary-tree", nodes: [{ id: "a", label: "A", children: [] }], steps: [{ caption: "Swap.", labels }] });
+    expect(validateScenario(page({ a: "42" }))).toEqual([]);
+    const text = validateScenario(page({ a: "1234", ghost: "1" })).join("\n");
+    expect(text).toMatch(/labels refers to unknown node "ghost"/);
+    expect(text).toMatch(/label for "a" must be 1 to 3/);
+    expect(validateScenario(page(["a"])).join("\n")).toMatch(/"labels" must be an object/);
+  });
+
   it("limits a tree page to what the layout can draw, with the same numbers as the site's tree-layout.ts", () => {
     const chain = (count, binary) =>
       Array.from({ length: count }, (_, i) => ({ id: `n${i}`, label: "N", children: i + 1 < count ? [binary ? `n${i + 1}` : `n${i + 1}`] : [] }));
