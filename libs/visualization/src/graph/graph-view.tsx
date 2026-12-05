@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
-import { describeGraph, edgeKey, type GraphFrame, type GraphShape } from "../domain/graph-frame";
+import { vizMarkFill, vizMarkText, type VizMark } from "../engine/marks";
+import { useCurrentStep, useStepTransitionMs } from "../react/context";
+import { describeGraph, edgeKey, type GraphFrame, type GraphShape } from "./graph-frame";
 import { graphLayout } from "./graph-layout";
 
 /** Stroke classes per mark. Tailwind needs literal class names here. */

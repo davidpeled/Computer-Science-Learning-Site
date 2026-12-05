@@ -20,7 +20,7 @@ Look for all of these:
 
 It is probably something else when:
 
-- the wrapper has a **different** interface from what it wraps, so it translates between them: that is **Adapter**,
+- the wrapper has a **different** interface from what it wraps, so it translates between them: that is **Adapter** (use `visualize-adapter`),
 - the wrapper controls **access** to the inner object (lazy creation, permissions, remote call) and is usually built with it, not stacked: that is **Proxy**,
 - the object holds one replaceable behavior it calls for its own decisions: that is **Strategy**,
 - there is only a single wrapper that is always applied: it is plain delegation. Say so in the page's lead sentence instead of forcing the mapping.

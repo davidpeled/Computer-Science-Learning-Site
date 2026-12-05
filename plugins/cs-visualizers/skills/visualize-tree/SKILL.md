@@ -20,7 +20,7 @@ Look for all of these:
 
 It is probably something else when:
 
-- a node can have several parents or cycles back to an ancestor: that is a **graph**,
+- a node can have several parents or cycles back to an ancestor: that is a **graph** (use `visualize-graph`),
 - every node has at most one child: it is a **linked list**,
 - nodes have at most two children and left versus right matters (ordering, comparison, an expression): use `visualize-binary-tree`.
 
