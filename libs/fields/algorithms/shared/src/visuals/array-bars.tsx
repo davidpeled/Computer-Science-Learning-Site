@@ -72,8 +72,9 @@ export function ArrayBarsView({ frame, showValues = true, className, transitionM
               {showValues && (
                 <span
                   className={cn(
-                    "tabular mt-2 text-center text-xs font-semibold text-ink-soft",
-                    mark === "dim" && "opacity-40",
+                    "tabular mt-2 text-center text-xs font-semibold",
+                    // Out of play reads quieter, but stays at text contrast (WCAG AA): a muted color, not opacity.
+                    mark === "dim" ? "text-ink-muted" : "text-ink-soft",
                   )}
                   style={motion()}
                 >
