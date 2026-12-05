@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { neighborsOf } from "@cs/algorithms-shared";
+import { neighborsOf } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { GOAL, guess, LINES, record, SHAPE, START } from "./timeline";
 

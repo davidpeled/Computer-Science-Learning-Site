@@ -12,6 +12,11 @@ export const dataStructuresCategories = defineCategories([
     title: "Trees",
     summary: "Data arranged as a hierarchy: one root that branches into smaller and smaller parts.",
   },
+  {
+    slug: "graphs",
+    title: "Graphs",
+    summary: "Things connected to each other with no top and no bottom: friends, roads, links, dependencies.",
+  },
 ]);
 
 export type DataStructuresCategory = CategorySlugOf<typeof dataStructuresCategories>;

@@ -20,7 +20,7 @@ Look for all of these:
 It is probably something else when:
 
 - the node has a list of children of any length: use `visualize-tree`,
-- the links also point up or sideways in a way that makes loops: that is a **graph**,
+- the links also point up or sideways in a way that makes loops: that is a **graph** (use `visualize-graph`),
 - the tree keeps an ordering rule (smaller values left, larger right) and the code searches, inserts or deletes by key: that is a binary search tree (use `visualize-binary-search-tree`).
 
 A heap stored in an array is a complete binary tree: node `i` has its children at `2i + 1` and `2i + 2`. If the code pushes and pops by priority, use `visualize-heap`.

@@ -1,0 +1,15 @@
+{
+  "name": "lesson-dynamic-programming",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/algorithms/lessons/dynamic-programming/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:algorithms"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

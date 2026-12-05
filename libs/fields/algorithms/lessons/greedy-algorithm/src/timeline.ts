@@ -1,5 +1,4 @@
-import { createRecorder, type Timeline, type VizMark } from "@cs/visualization";
-import { defineGraph, edgeBetween, edgeKey, graphFrame, neighborsOf, type GraphFrame } from "@cs/algorithms-shared";
+import { createRecorder, type Timeline, type VizMark, defineGraph, edgeBetween, edgeKey, graphFrame, neighborsOf, type GraphFrame } from "@cs/visualization";
 import { SOURCE } from "./source";
 
 /** The 1-based line of the first line of `source` that contains `needle`. Throws if it is missing. */
