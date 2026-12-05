@@ -88,7 +88,8 @@ export function plainCodeHtml(code: string): string {
     .split("\n")
     .map((line, i) => `<span class="line" data-line="${i + 1}">${escape(line)}</span>`)
     .join("\n");
-  return `<pre class="shiki"><code>${lines}</code></pre>`;
+  // tabindex: a scrollable block must be reachable by keyboard (Shiki adds the same to its output).
+  return `<pre class="shiki" tabindex="0"><code>${lines}</code></pre>`;
 }
 
 /** Highlighted HTML for `code`; plain text first, colors once loaded. */

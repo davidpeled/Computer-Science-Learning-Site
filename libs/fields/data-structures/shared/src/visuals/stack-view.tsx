@@ -1,5 +1,5 @@
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, type VizMark } from "@cs/visualization";
+import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
 import { idsOf, itemsById, labelList, type LinearFrame } from "../domain/linear-frame";
 import { moveStyle } from "./linear-motion";
 import { PANCAKE_H, PANCAKE_W, STACK_STAGE_RATIO, STACK_TAG_W, stackLayout } from "./linear-layout";
@@ -91,7 +91,7 @@ function Pancake({ label, mark, ms }: { label: string; mark: VizMark | undefined
     <div
       className={cn(
         "relative flex h-full w-full items-center justify-center overflow-hidden rounded-full text-xs font-semibold shadow-sm sm:text-sm",
-        mark ? "text-on-viz" : "text-ink",
+        mark ? vizMarkText[mark] : "text-ink",
         vizMarkFill[mark ?? "idle"],
       )}
       style={{ transition: `background-color ${ms}ms ease` }}

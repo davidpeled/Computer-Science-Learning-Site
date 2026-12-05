@@ -7,7 +7,7 @@
  */
 
 export { createRecorder, lineRange, linesOf, type Recorder, type Step, type Timeline } from "./engine/timeline";
-export { VIZ_MARKS, vizMarkFill, vizMarkRing, type VizMark } from "./engine/marks";
+export { VIZ_MARKS, vizMarkFill, vizMarkRing, vizMarkText, type VizMark } from "./engine/marks";
 export { SPEEDS, BASE_STEP_MS, stepDurationMs, type Speed } from "./engine/playback";
 export {
   VisualizerRoot,

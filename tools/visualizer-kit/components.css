@@ -831,7 +831,7 @@ pre {
 .kit-chip.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
 .kit-chip.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
 .kit-chip.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
-.kit-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+.kit-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); }
 .kit-chip.mark-dim { background: var(--color-viz-dim); }
 @media (min-width: 640px) {
   .kit-chip {
@@ -917,7 +917,7 @@ pre {
 .kit-lin-item.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
 .kit-lin-item.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
 .kit-lin-item.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
-.kit-lin-item.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-on-viz); }
+.kit-lin-item.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-accent-ink); }
 .kit-lin-item.mark-dim { --fill: var(--color-viz-dim); }
 .kit-lin-label {
   position: relative;
@@ -1039,7 +1039,7 @@ pre {
 .kit-tree-node.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
 .kit-tree-node.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
 .kit-tree-node.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
-.kit-tree-node.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-on-viz); }
+.kit-tree-node.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-accent-ink); }
 .kit-tree-node.mark-dim { --fill: var(--color-viz-dim); }
 .kit-tree-label {
   display: flex;
@@ -1112,7 +1112,7 @@ pre {
 .kit-tree-chip.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
 .kit-tree-chip.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
 .kit-tree-chip.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
-.kit-tree-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+.kit-tree-chip.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); }
 .kit-tree-chip.mark-dim { background: var(--color-viz-dim); }
 @media (min-width: 640px) {
   .kit-tree-label {
@@ -1141,7 +1141,7 @@ pre {
 .kit-graph-weight.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); }
 .kit-graph-weight.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); }
 .kit-graph-weight.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); }
-.kit-graph-weight.mark-accent { background: var(--color-viz-accent); color: var(--color-on-viz); }
+.kit-graph-weight.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); }
 @media (min-width: 640px) {
   .kit-graph-weight {
     font-size: 0.75rem;

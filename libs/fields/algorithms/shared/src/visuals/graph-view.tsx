@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, type VizMark } from "@cs/visualization";
+import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
 import { describeGraph, edgeKey, type GraphFrame, type GraphShape } from "../domain/graph-frame";
 import { graphLayout } from "./graph-layout";
 
@@ -66,7 +66,7 @@ export function GraphViewStatic({ shape, frame, strip, className }: GraphViewPro
               aria-hidden
               className={cn(
                 "tabular absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-1.5 text-[0.625rem] font-semibold sm:text-xs",
-                mark && mark !== "dim" ? cn("text-on-viz", vizMarkFill[mark]) : "bg-surface-sunken text-ink-soft",
+                mark && mark !== "dim" ? cn(vizMarkText[mark], vizMarkFill[mark]) : "bg-surface-sunken text-ink-soft",
               )}
               style={{ left: `${line.mx}%`, top: `${line.my}%`, ...color }}
             >
@@ -84,7 +84,7 @@ export function GraphViewStatic({ shape, frame, strip, className }: GraphViewPro
                 aria-hidden
                 className={cn(
                   "tabular absolute flex items-center justify-center rounded-full text-xs font-semibold sm:text-sm",
-                  mark ? "text-on-viz" : "text-ink",
+                  mark ? vizMarkText[mark] : "text-ink",
                   vizMarkFill[mark ?? "idle"],
                 )}
                 style={{
@@ -133,7 +133,7 @@ export function GraphViewStatic({ shape, frame, strip, className }: GraphViewPro
                   aria-hidden
                   className={cn(
                     "tabular inline-flex h-7 min-w-7 items-center justify-center rounded-control px-2 text-sm font-semibold",
-                    mark ? "text-on-viz" : "text-ink",
+                    mark ? vizMarkText[mark] : "text-ink",
                     vizMarkFill[mark ?? "idle"],
                   )}
                   style={color}
