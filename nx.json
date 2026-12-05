@@ -52,6 +52,24 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "e2e": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": [
+            "site"
+          ],
+          "target": "build"
+        }
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ],
+      "options": {
+        "command": "playwright test --config {projectRoot}/playwright.config.ts --trace off"
+      }
     }
   },
   "analytics": false,

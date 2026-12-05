@@ -12,23 +12,6 @@
   "targets": {
     "typecheck": {},
     "lint": {},
-    "e2e": {
-      "executor": "nx:run-commands",
-      "dependsOn": [
-        {
-          "projects": [
-            "site"
-          ],
-          "target": "build"
-        }
-      ],
-      "inputs": [
-        "default",
-        "^default"
-      ],
-      "options": {
-        "command": "playwright test --config apps/site-e2e/playwright.config.ts --trace off"
-      }
-    }
+    "e2e": {}
   }
 }

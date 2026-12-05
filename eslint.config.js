@@ -20,6 +20,7 @@ import tseslint from "typescript-eslint";
  *  - <field>:               its own lessons and shared lib + scope:shared (never another field)
  *  - fields (registry):     field libs + scope:shared
  *  - site:                  anything
+ *  - e2e projects:          the e2e kit only (site-e2e, and lesson-<slug>-e2e in libs/fields/<field>/e2e)
  *
  * UI libraries (Base UI, cmdk, motion) are reached only through the design system,
  * so swapping or upgrading one touches one folder. Icons (lucide-react) and state
@@ -67,6 +68,9 @@ export default tseslint.config(
             { sourceTag: "type:visualization", onlyDependOnLibsWithTags: ["type:design-system"] },
             { sourceTag: "type:design-system", onlyDependOnLibsWithTags: [] },
             { sourceTag: "type:kernel", onlyDependOnLibsWithTags: [] },
+            // e2e projects drive the built site through a browser: they import the e2e kit, never app code.
+            { sourceTag: "type:e2e", onlyDependOnLibsWithTags: ["type:e2e-kit"] },
+            { sourceTag: "type:e2e-kit", onlyDependOnLibsWithTags: [] },
             ...fieldNames.map((name) => ({ sourceTag: `field:${name}`, onlyDependOnLibsWithTags: [`field:${name}`, "scope:shared"] })),
           ],
         },

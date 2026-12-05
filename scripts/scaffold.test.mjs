@@ -60,13 +60,22 @@ describe("scaffold scripts", () => {
       expect(skill).toContain(`name: visualize-${slug}`);
       expect(skill, "placeholders must be filled").not.toMatch(/__[A-Z_]+__/);
       expect(existsSync(join(dir, lesson, "src/skill.md")), "skill.md must not stay in the lesson folder").toBe(false);
+      // …and its own e2e project, which depends on that lesson only.
+      const e2e = JSON.parse(readFileSync(join(dir, `libs/fields/${fieldOf[slug]}/e2e/${slug}/project.json`), "utf8"));
+      expect(e2e.name).toBe(`lesson-${slug}-e2e`);
+      expect(e2e.implicitDependencies).toEqual([`lesson-${slug}`]);
+      const spec = readFileSync(join(dir, `libs/fields/${fieldOf[slug]}/e2e/${slug}/src/lesson.spec.ts`), "utf8");
+      expect(spec, "placeholders must be filled").not.toMatch(/__[A-Z_]+__/);
+      expect(spec).toContain(`slug: "${slug}"`);
     }
+    expect(readFileSync(join(dir, "libs/fields/algorithms/e2e/scratch-sort/src/lesson.spec.ts"), "utf8")).toContain('{ label: "Scratch sort, step by step" }');
     expect(paths["@cs/scratch-field"]).toEqual(["libs/fields/scratch-field/field/src/index.ts"]);
     expect(paths["@cs/scratch-field-shared"]).toEqual(["libs/fields/scratch-field/shared/src/index.ts"]);
     expect(readFileSync(join(dir, "plugins/cs-visualizers/skills/visualize-scratch-pattern/SKILL.md"), "utf8")).toContain('`{{FIELD_HUE}}` = `348`');
 
     const projects = [
       ...Object.entries(fieldOf).map(([slug, field]) => `libs/fields/${field}/lessons/${slug}`),
+      ...Object.entries(fieldOf).map(([slug, field]) => `libs/fields/${field}/e2e/${slug}`),
       "libs/fields/scratch-field/shared",
       "libs/fields/scratch-field/field",
       "libs/fields/registry",
