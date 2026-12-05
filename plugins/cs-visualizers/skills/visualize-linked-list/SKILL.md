@@ -20,7 +20,7 @@ Look for all of these:
 It is probably something else when:
 
 - the node has several child links: that is a tree, use `visualize-tree` or `visualize-binary-tree`,
-- the links can form loops or many-to-many connections: that is a graph,
+- the links can form loops or many-to-many connections: that is a graph (use `visualize-graph`),
 - it is an array or `ArrayList`: items sit side by side with no per-item link.
 
 A node-based stack or queue is a linked list wearing a stricter interface: say so in the lead sentence and use `visualize-stack` or `visualize-queue` if the interface is the point.

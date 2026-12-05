@@ -1,5 +1,4 @@
-import { createRecorder, type Timeline, type VizMark } from "@cs/visualization";
-import { edgeKey, edgeBetween, graphFrame, adjacentTo, type GraphFrame } from "@cs/algorithms-shared";
+import { createRecorder, type Timeline, type VizMark, edgeKey, edgeBetween, graphFrame, adjacentTo, type GraphFrame } from "@cs/visualization";
 import { SEARCH_SHAPE, SEARCH_START } from "@cs/algorithms-shared";
 import { SOURCE } from "./source";
 
