@@ -157,6 +157,15 @@
       ],
       "@cs/lesson-hash-map": [
         "libs/fields/data-structures/lessons/hash-map/src/index.ts"
+      ],
+      "@cs/lesson-quick-sort": [
+        "libs/fields/algorithms/lessons/quick-sort/src/index.ts"
+      ],
+      "@cs/lesson-heap": [
+        "libs/fields/data-structures/lessons/heap/src/index.ts"
+      ],
+      "@cs/lesson-binary-search-tree": [
+        "libs/fields/data-structures/lessons/binary-search-tree/src/index.ts"
       ]
     }
   }

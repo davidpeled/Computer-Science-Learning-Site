@@ -2342,6 +2342,15 @@ function validateScenario(sc) {
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
       }
+      if (step.labels !== undefined) {
+        if (!step.labels || typeof step.labels !== "object" || Array.isArray(step.labels)) add(where + ': "labels" must be an object of node id to text.');
+        else
+          Object.keys(step.labels).forEach(function (id) {
+            var text = step.labels[id];
+            if (!treeById[id]) add(where + ': labels refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > treeLimits.label) add(where + ': the label for "' + id + '" must be 1 to ' + treeLimits.label + " characters.");
+          });
+      }
     });
   }
 
@@ -3397,6 +3406,7 @@ function createTree(stage, sc) {
   });
 
   var labels = {};
+  var texts = {};
   var nodes = {};
   var badges = {};
   sc.nodes.forEach(function (n) {
@@ -3406,9 +3416,11 @@ function createTree(stage, sc) {
     node.style.top = spot.y - layout.nodeH / 2 + "%";
     node.style.width = layout.nodeW + "%";
     node.style.height = layout.nodeH + "%";
-    node.appendChild(el("span", layout.round ? "kit-tree-label kit-tree-round" : "kit-tree-label", n.label));
+    var text = el("span", layout.round ? "kit-tree-label kit-tree-round" : "kit-tree-label", n.label);
+    node.appendChild(text);
     field.appendChild(node);
     nodes[n.id] = node;
+    texts[n.id] = text;
     labels[n.id] = n.label;
 
     var note = el("span", "kit-tree-badge");
@@ -3430,6 +3442,12 @@ function createTree(stage, sc) {
     wrap.appendChild(strip);
   }
 
+  // A step may give a node other text for that step (a heap swapping values between fixed places).
+  function shown(step, id) {
+    var own = (step.labels || {})[id];
+    return own === undefined ? labels[id] : own;
+  }
+
   function update(step, ms) {
     var marks = step.marks || {};
     var gone = {};
@@ -3439,6 +3457,7 @@ function createTree(stage, sc) {
     field.style.setProperty("--kit-ms", ms + "ms");
     sc.nodes.forEach(function (n) {
       nodes[n.id].style.opacity = gone[n.id] ? "0" : "1";
+      texts[n.id].textContent = shown(step, n.id);
       setMark(nodes[n.id], marks[n.id] || null, "mark-");
       var text = (step.badges || {})[n.id];
       badges[n.id].style.visibility = text === undefined ? "hidden" : "visible";
@@ -3456,7 +3475,7 @@ function createTree(stage, sc) {
       var visited = step.visited || [];
       if (!visited.length) chips.appendChild(el("span", "kit-tree-none", "nothing yet"));
       visited.forEach(function (id) {
-        var chip = el("span", "kit-tree-chip", labels[id]);
+        var chip = el("span", "kit-tree-chip", shown(step, id));
         if (marks[id]) chip.classList.add("mark-" + marks[id]);
         chips.appendChild(chip);
       });
@@ -3481,12 +3500,12 @@ function createTree(stage, sc) {
             return child !== null && !gone[child];
           })
           .map(function (child) {
-            return labels[child];
+            return shown(step, child);
           });
-        if (names.length) sentences.push(n.label + " has " + (names.length === 1 ? "child " : "children ") + names.join(", ") + ".");
+        if (names.length) sentences.push(shown(step, n.id) + " has " + (names.length === 1 ? "child " : "children ") + names.join(", ") + ".");
       });
       var visited = (step.visited || []).map(function (id) {
-        return labels[id];
+        return shown(step, id);
       });
       return (
         (sc.kind === "binary-tree" ? "A binary tree" : "A tree") + " with " + shown.length + " " + (shown.length === 1 ? "node" : "nodes") + ". " +

@@ -33,6 +33,11 @@ export interface TreeFrame {
   visited: string[];
   /** A few characters shown under a node, such as its depth or the value it computed. */
   badges: Record<string, string>;
+  /**
+   * Text drawn in a node for this step only, in place of the shape's label. Use it when values move
+   * between fixed places, as in a heap swapping a child with its parent. The strip uses it too.
+   */
+  labels?: Record<string, string>;
 }
 
 export function treeFrame(init: Partial<TreeFrame> = {}): TreeFrame {
@@ -130,6 +135,9 @@ export function pathTo(shape: TreeShape, id: string): string[] {
 
 export const labelOf = (shape: TreeShape, id: string): string => nodeMap(shape).get(id)!.label;
 
+/** The text a node shows in one step: its label for that step if the frame gives one, else the shape's. */
+export const shownLabel = (shape: TreeShape, frame: Pick<TreeFrame, "labels">, id: string): string => frame.labels?.[id] ?? labelOf(shape, id);
+
 /* ────────────────────────────── Traversals ─────────────────────────── */
 
 export type TraversalOrder = "preorder" | "inorder" | "postorder" | "levelorder";
@@ -209,9 +217,9 @@ export function describeNode(shape: TreeShape, id: string): NodeFacts {
 }
 
 /** A sentence per visible parent, for screen readers: "src has children app, ui and lib." */
-export function describeTree(shape: TreeShape, hidden: readonly string[] = []): string {
-  const nodes = nodeMap(shape);
-  const shown = shape.nodes.filter((node) => !hidden.includes(node.id));
+export function describeTree(shape: TreeShape, hidden: readonly string[] = [], labels: Readonly<Record<string, string>> = {}): string {
+  const nodes = new Map(shape.nodes.map((node) => [node.id, { ...node, label: labels[node.id] ?? node.label }]));
+  const shown = [...nodes.values()].filter((node) => !hidden.includes(node.id));
   const sentences = shown.flatMap((node) => {
     const kids = childIds(node).filter((child) => !hidden.includes(child));
     if (kids.length === 0) return [];

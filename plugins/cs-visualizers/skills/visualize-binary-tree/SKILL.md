@@ -1,6 +1,6 @@
 ---
 name: visualize-binary-tree
-description: Use when the user asks to visualize, animate or explain step by step how a binary tree works in code you wrote or changed, for example "show me how the expression tree you built is evaluated", "animate the in-order traversal", or "visualize the left and right subtrees". Produces a self-contained HTML page in the CS learning site's style that draws the tree with left and right children and walks it in pre-order, in-order, post-order or level-order with the user's real classes and lines. Typical for expression trees and ASTs, binary search trees, heaps drawn as trees, Huffman trees, decision trees, tournament brackets, and any node with a left and a right field.
+description: Use when the user asks to visualize, animate or explain step by step how a binary tree works in code you wrote or changed, for example "show me how the expression tree you built is evaluated", "animate the in-order traversal", or "visualize the left and right subtrees". Produces a self-contained HTML page in the CS learning site's style that draws the tree with left and right children and walks it in pre-order, in-order, post-order or level-order with the user's real classes and lines. Typical for expression trees and ASTs, Huffman trees, decision trees, tournament brackets, and any node with a left and a right field.
 ---
 
 # Visualize: Binary tree (data structure)
@@ -21,9 +21,9 @@ It is probably something else when:
 
 - the node has a list of children of any length: use `visualize-tree`,
 - the links also point up or sideways in a way that makes loops: that is a **graph**,
-- the tree keeps an ordering rule (smaller values left, larger right) and the lesson is about searching and inserting: still draw it as a binary tree and say which rule the code keeps, because that is what makes it a search tree.
+- the tree keeps an ordering rule (smaller values left, larger right) and the code searches, inserts or deletes by key: that is a binary search tree (use `visualize-binary-search-tree`).
 
-A heap stored in an array is a complete binary tree: node `i` has its children at `2i + 1` and `2i + 2`. Draw it as a tree and say in the lead sentence that the code stores it flat.
+A heap stored in an array is a complete binary tree: node `i` has its children at `2i + 1` and `2i + 2`. If the code pushes and pops by priority, use `visualize-heap`.
 
 ## 2. Pick the sample tree
 

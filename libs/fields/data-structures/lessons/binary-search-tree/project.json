@@ -1,0 +1,15 @@
+{
+  "name": "lesson-binary-search-tree",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/data-structures/lessons/binary-search-tree/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:data-structures"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

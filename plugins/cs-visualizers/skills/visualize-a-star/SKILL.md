@@ -19,7 +19,7 @@ Look for:
 
 It is probably something else when:
 
-- the open list is ordered by `g` only, or the heuristic is always 0: that is Dijkstra's algorithm (say so: it is A* with no guess),
+- the open list is ordered by `g` only, or the heuristic is always 0: that is Dijkstra's algorithm (say so: it is A* with no guess, and use `visualize-greedy-algorithm`),
 - the open list is ordered by `h` only: that is greedy best-first search, which is fast but does **not** promise the cheapest route,
 - every road costs the same and there is no guess: breadth-first search.
 

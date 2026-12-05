@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { cn } from "@cs/design-system";
 import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
-import { describeTree, labelOf, type TreeFrame, type TreeShape } from "../domain/tree-frame";
+import { describeTree, shownLabel, type TreeFrame, type TreeShape } from "../domain/tree-frame";
 import { treeEdgeMark, treeLayout } from "./tree-layout";
 
 /** Stroke classes per mark. Tailwind needs literal class names here. */
@@ -50,7 +50,7 @@ export function TreeViewStatic({
         className="relative w-full"
         style={{ aspectRatio: layout.ratio }}
         role={onSelect ? "group" : "img"}
-        aria-label={describeTree(shape, frame.hidden)}
+        aria-label={describeTree(shape, frame.hidden, frame.labels)}
       >
         <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
           {layout.edges.map((edge) => {
@@ -78,6 +78,7 @@ export function TreeViewStatic({
           const mark = frame.marks[node.id];
           const badge = frame.badges[node.id];
           const gone = hidden.has(node.id);
+          const text = shownLabel(shape, frame, node.id);
           const body = cn(
             "tabular flex size-full items-center justify-center text-xs font-semibold sm:text-sm",
             layout.round ? "rounded-full" : "rounded-control",
@@ -100,12 +101,12 @@ export function TreeViewStatic({
                 }}
               >
                 {onSelect ? (
-                  <button type="button" className={body} style={color} onClick={() => onSelect(node.id)} aria-pressed={mark === "focus"} aria-label={node.label}>
-                    {node.label}
+                  <button type="button" className={body} style={color} onClick={() => onSelect(node.id)} aria-pressed={mark === "focus"} aria-label={text}>
+                    {text}
                   </button>
                 ) : (
                   <span aria-hidden className={body} style={color}>
-                    {node.label}
+                    {text}
                   </span>
                 )}
               </div>
@@ -130,7 +131,7 @@ export function TreeViewStatic({
       </div>
 
       {strip !== undefined && (
-        <div className="flex min-h-8 flex-wrap items-center gap-2" aria-label={`${strip}: ${frame.visited.map((id) => labelOf(shape, id)).join(", ") || "nothing yet"}`} role="group">
+        <div className="flex min-h-8 flex-wrap items-center gap-2" aria-label={`${strip}: ${frame.visited.map((id) => shownLabel(shape, frame, id)).join(", ") || "nothing yet"}`} role="group">
           <span aria-hidden className="text-xs font-semibold text-ink-soft">
             {strip}
           </span>
@@ -152,7 +153,7 @@ export function TreeViewStatic({
                   )}
                   style={color}
                 >
-                  {labelOf(shape, id)}
+                  {shownLabel(shape, frame, id)}
                 </span>
               );
             })

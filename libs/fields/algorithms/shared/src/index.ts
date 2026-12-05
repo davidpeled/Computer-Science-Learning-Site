@@ -17,3 +17,4 @@ export { ComplexityTable } from "./components/complexity-table";
 export { defineTopic } from "./define";
 export * from "./domain/search-graph";
 export { graphLayout } from "./visuals/graph-layout";
+export * from "./domain/source-lines";
