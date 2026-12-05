@@ -59,12 +59,12 @@ pre {
 
 /* Syntax colors */
 :root {
-  --syn-c: #6a737d;
-  --syn-k: #d73a49;
-  --syn-s: #032f62;
-  --syn-n: #005cc5;
-  --syn-f: #6f42c1;
-  --syn-t: #b45309;
+  --syn-c: #59636e;
+  --syn-k: #cf222e;
+  --syn-s: #0a3069;
+  --syn-n: #0550ae;
+  --syn-f: #8250df;
+  --syn-t: #953800;
 }
 :root[data-theme="dark"] {
   --syn-c: #8b949e;

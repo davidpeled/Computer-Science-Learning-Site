@@ -23,6 +23,7 @@
     "test:watch": "vitest --config vitest.config.ts",
     "check": "nx affected -t typecheck lint test build",
     "check:all": "nx run-many -t typecheck lint test build",
+    "e2e": "nx e2e site-e2e",
     "graph": "nx graph",
     "new:topic": "node scripts/new-topic.mjs",
     "new:field": "node scripts/new-field.mjs",
@@ -44,9 +45,11 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^9.39.5",
     "@nx/eslint-plugin": "24.0.6",
     "@nx/js": "24.0.6",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
