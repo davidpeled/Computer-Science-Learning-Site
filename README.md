@@ -62,7 +62,7 @@ New topics start in the `drafts` list of the field lib's `src/topics.ts`. They'r
 
 ## Deploying
 
-The site is published at **https://davidpeled.github.io/Computer-Science-Learning-Site/**. Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. The workflow builds with the Pages base path and copies `index.html` to `404.html`, so deep links like `/algorithms/bubble-sort` load. One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**.
+The site is published at **https://davidpeled.github.io/Computer-Science-Learning-Site/**. Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. The workflow builds with the Pages base path. The build prerenders a `<route>/index.html` for the home page, every field and every published lesson, each with its own title, description, canonical URL and link-preview tags, plus `sitemap.xml` and `robots.txt` (see `apps/site/prerender.ts`). So deep links like `/algorithms/bubble-sort` return 200. `index.html` is also copied to `404.html`, so any other path still loads the app and shows its not-found page. One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**.
 
 `dist/` is a plain static single-page app, so any other static host works too (Netlify, Vercel, Cloudflare Pages, S3). Configure it to serve `index.html` for unknown paths. For example, Netlify uses `/* /index.html 200` in `_redirects`.
 
