@@ -6,17 +6,19 @@ The repo is an **Nx workspace** (source libs, no per-lib build): one app, a few 
 
 ```
 apps/site/                         site (app): router, root layout, global CSS, site chrome and pages
-apps/site-e2e/                     site-e2e: Playwright smoke + axe accessibility tests against the production build (`pnpm e2e`)
+apps/site-e2e/                     site-e2e: Playwright tests of the site's own pages (home, fields, not-found, prerendered heads) and a smoke run through every lesson
 libs/
 ├── kernel/                        @cs/kernel          Shared domain language: Field, Category, Topic, Catalog
 ├── design-system/                 @cs/design-system   Tokens, primitives, typography, lesson blocks, code blocks
 ├── visualization/                 @cs/visualization   Field-agnostic engine: timeline model, playback, controls, code tracing
+├── e2e-kit/                       @cs/e2e-kit         Playwright config and the shared lesson suite every e2e project uses
 └── fields/
     ├── registry/                  @cs/fields          THE registry: a field exists if and only if it is listed here
     └── <field>/
         ├── shared/                @cs/<field>-shared  categories, frame types, renderers, components its lessons use
         ├── field/                 @cs/<field>         the manifest and the topic list (+ template/ for new lessons)
-        └── lessons/<slug>/        @cs/lesson-<slug>   one lesson: its timeline/scenario, its tests, its lesson body
+        ├── lessons/<slug>/        @cs/lesson-<slug>   one lesson: its timeline/scenario, its tests, its lesson body
+        └── e2e/<slug>/            lesson-<slug>-e2e   that lesson's end-to-end tests (Playwright, against the production build)
 scripts/                           tooling: scaffolding, kit build, and the tests that enforce the lesson ⇄ skill pairing
 ```
 
@@ -35,8 +37,10 @@ site ─▶ fields (registry) ─▶ <field> ─▶ lesson-<slug> ─▶ <field>
 | `<field>` (`type:field`) | its lessons, its `<field>-shared`, kernel, design-system, visualization | other fields, the registry, site |
 | `fields` (`type:registry`) | field libs, kernel, design-system, visualization | lessons, shared libs of a field, site |
 | `site` (`type:app`) | everything | — |
+| `site-e2e`, `lesson-<slug>-e2e` (`type:e2e`) | e2e-kit (they drive the built site in a browser) | any app or lib code |
+| `e2e-kit` (`type:e2e-kit`) | nothing | any project |
 
-A lesson is self-contained: it has its own code, scenario and tests, and can be edited or deleted (with its skill) without touching another lesson. Copy what you need, or move shared code up to its `<field>-shared` lib (export it from that lib's `index.ts`). A shared lib's tests may not use a lesson's timeline (that would point upward): put a test that renders a shared view with a lesson's data in that lesson.
+A lesson is self-contained: it has its own code, scenario and tests, and can be edited or deleted (with its skill and its e2e project) without touching another lesson. Copy what you need, or move shared code up to its `<field>-shared` lib (export it from that lib's `index.ts`). A shared lib's tests may not use a lesson's timeline (that would point upward): put a test that renders a shared view with a lesson's data in that lesson.
 
 Libs expose only their `src/index.ts` (the `@cs/*` alias). Deep imports across projects do not resolve and are lint errors.
 
@@ -50,9 +54,10 @@ Libs expose only their `src/index.ts` (the `@cs/*` alias). Deep imports across p
 | Check everything | `pnpm check:all` |
 | Run one project's target | `pnpm exec nx run lesson-bubble-sort:test` (targets: `typecheck`, `lint`, `test`; the app also has `build`, `dev`, `preview`) |
 | See the graph | `pnpm graph` |
+| Run the end-to-end tests a change affects (what CI runs) | `pnpm e2e:affected`; all of them: `pnpm e2e`; one lesson: `pnpm exec nx e2e lesson-bubble-sort-e2e` |
 | List what a file affects | `pnpm exec nx show projects --affected --files=<path>` |
 
-A lesson change affects its own project, its field lib, the registry, the site and `tooling`, and nothing else. A design-system change affects nearly everything. Results are cached in `.nx/` (and across runs of identical inputs), so unchanged projects are skipped. Targets are defined once in `nx.json` (`targetDefaults`); a project's `project.json` only lists which of them it has.
+A lesson change affects its own project, its e2e project, its field lib, the registry, the site, `site-e2e` and `tooling`, and nothing else. A design-system change affects nearly everything. Results are cached in `.nx/` (and across runs of identical inputs), so unchanged projects are skipped. Targets are defined once in `nx.json` (`targetDefaults`); a project's `project.json` only lists which of them it has.
 
 The header menus come from the registry too (`apps/site/src/site/shell/nav-model.ts`): a field with at least one lesson gets a dropdown listing its categories ("types") and their lessons, with "Coming soon" for empty categories, and the same list appears in the mobile menu. The dropdown is a design-system `NavMenu` (Base UI NavigationMenu); no menu code changes when a field, category or lesson is added.
 
@@ -104,7 +109,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
 
 | I want to… | Do this |
 | --- | --- |
-| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"` (creates the `lesson-<slug>` Nx project, its `@cs/lesson-<slug>` alias and its visualizer skill: fill it in too), fill in the TODOs, then move it from `drafts` to `published` in the field lib's `src/topics.ts` |
+| Add a lesson | `pnpm new:topic <field> <category> <slug> "<Title>"` (creates the `lesson-<slug>` Nx project, its `@cs/lesson-<slug>` alias, its visualizer skill: fill it in too, and its `lesson-<slug>-e2e` project), fill in the TODOs, then move it from `drafts` to `published` in the field lib's `src/topics.ts` |
 | Add a category | Add an entry to `libs/fields/<field>/shared/src/categories.ts` |
 | Add a field | `pnpm new:field <slug> "<Title>" <hue>` (creates `<slug>-shared` and `<slug>`, and registers it). Routes, nav, search and lint rules pick it up |
 | Give a field its own visuals | Add `domain/<x>-frame.ts` and `visuals/<x>.tsx` in the field's `shared/src`, export them from its `index.ts`, and use them in its `field/template` |
@@ -117,4 +122,13 @@ Each lesson ships a skill (`plugins/cs-visualizers/skills/visualize-<topic-slug>
 
 ## Quality gates
 
-`pnpm check` runs `tsc`, ESLint (including the boundary rules), Vitest (catalog validation, search index, playback and recorder, frame helpers) and the site build, for the projects your change affects (`pnpm check:all` for all). The `tooling` project (`scripts/`) holds the skill tests (every lesson has a well-formed skill, no TODO once published, and the generated kit is current) and a scaffold test that copies the workspace to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the new projects, because the `template` folders are excluded from both. Run it before every commit.
+`pnpm check` runs `tsc`, ESLint (including the boundary rules), Vitest (catalog validation, search index, playback and recorder, frame helpers) and the site build, for the projects your change affects (`pnpm check:all` for all). The `tooling` project (`scripts/`) holds the skill tests (every lesson has a well-formed skill, no TODO once published, and the generated kit is current), the e2e pairing test (every lesson has its e2e project) and a scaffold test that copies the workspace to a temp folder, runs `new:field` and `new:topic`, then typechecks and lints the new projects, because the `template` folders are excluded from both. Run it before every commit.
+
+## End-to-end tests
+
+Playwright runs against the production build (`dist/`, served by `vite preview`), in light and dark mode. There is one e2e project per lesson, so a change runs only the suites it can break:
+
+- **`lesson-<slug>-e2e`** (`libs/fields/<field>/e2e/<slug>`): its only dependency is `lesson-<slug>` (an `implicitDependency`), so it is affected when that lesson changes, or anything the lesson builds on (its `<field>-shared`, `visualization`, `design-system`, `kernel`, the e2e kit). Its `src/lesson.spec.ts` calls `describeLesson` from `@cs/e2e-kit` with what the page shows: the title, the section titles in order, and each player's label and number of steps. The shared suite checks the title and sections, runs axe on the page, then plays every player from its first step to its last one by one (each step must render a caption without errors), runs axe on the last step, and checks the arrow keys and Restart. Add checks of the lesson's own behavior after the call. A draft is not in the production build, so its suite is skipped until the topic is published.
+- **`site-e2e`** (`apps/site-e2e`): home, field pages, the not-found page and prerendered heads with axe, plus a quick pass that opens every lesson a reader can reach. It depends on the site, so a site shell change runs it (and only it).
+
+`pnpm new:topic` creates the lesson's e2e project, with the sections and players read from the new `lesson.tsx`. Keep the spec in step with the lesson. Delete the e2e project with its lesson; the `tooling` tests fail on a lesson without one, or one without a lesson. Every e2e project serves the build on its own port (see `lessonPort` in `libs/e2e-kit/src/config.ts`), so Nx runs several at once. CI runs `nx affected -t e2e`.

@@ -46,7 +46,9 @@ pnpm build               # static site in dist/
 pnpm preview             # serve the build locally
 pnpm check               # typecheck + lint (with architecture boundaries) + tests + build, only for projects your change affects
 pnpm check:all           # the same for every project
-pnpm e2e                 # build, then smoke + accessibility tests (axe, light and dark) on every published page
+pnpm e2e                 # build, then every e2e project: the site's pages, and each lesson's own suite (axe, light and dark)
+pnpm e2e:affected        # only the e2e projects your change affects (what CI runs)
+pnpm exec nx e2e lesson-bubble-sort-e2e   # one lesson's e2e suite
 pnpm graph               # the project graph
 
 pnpm build:kit            # regenerate the visualizer kit after changing tokens or tools/visualizer-kit

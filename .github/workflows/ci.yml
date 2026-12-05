@@ -43,7 +43,9 @@ jobs:
       # tools/, so the lesson <-> skill pairing and kit freshness still run when needed.
       - run: pnpm exec nx affected -t typecheck lint test build
 
-  # Smoke + accessibility tests (axe, light and dark) on the production build, when the site is affected.
+  # End-to-end tests on the production build, only for the e2e projects this change affects:
+  # site-e2e (pages, smoke through every lesson, prerendered heads) when the site is affected, and
+  # lesson-<slug>-e2e (sections, every player step, axe in light and dark) for each lesson it touches.
   e2e:
     runs-on: ubuntu-latest
     steps:
@@ -59,15 +61,18 @@ jobs:
       - uses: nrwl/nx-set-shas@3e9ad7370203c1e93d109be57f3b72eb0eb511b1 # v4.4.0
       - id: affected
         run: |
-          if pnpm exec nx show projects --affected -t e2e --json | grep -q '"site-e2e"'; then
+          projects=$(pnpm exec nx show projects --affected -t e2e --json)
+          if [ "$projects" != "[]" ]; then
+            echo "E2E projects to run: $projects"
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Site not affected; skipping e2e."
+            echo "No e2e project affected; skipping e2e."
           fi
       - if: steps.affected.outputs.run == 'true'
         run: pnpm exec playwright install --with-deps chromium
+      # Each project serves the build on its own port, so three run side by side.
       - if: steps.affected.outputs.run == 'true'
-        run: pnpm e2e
+        run: pnpm exec nx affected -t e2e --parallel=3
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
