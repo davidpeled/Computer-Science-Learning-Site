@@ -20,3 +20,7 @@ export { Stage, StepCaption, PlaybackControls, PauseToggle, CodeTrace, VizLegend
 export * from "./diagram/diagram-frame";
 export { ParticipantDiagram } from "./diagram/participant-diagram";
 export { DiagramVisualizer, type DiagramVisualizerProps } from "./diagram/diagram-visualizer";
+export * from "./graph/graph-frame";
+export { graphLayout } from "./graph/graph-layout";
+export { GraphView, GraphViewStatic, type GraphViewProps } from "./graph/graph-view";
+export { GraphVisualizer, type GraphVisualizerProps } from "./graph/graph-visualizer";

@@ -166,6 +166,30 @@
       ],
       "@cs/lesson-binary-search-tree": [
         "libs/fields/data-structures/lessons/binary-search-tree/src/index.ts"
+      ],
+      "@cs/lesson-graph": [
+        "libs/fields/data-structures/lessons/graph/src/index.ts"
+      ],
+      "@cs/lesson-trie": [
+        "libs/fields/data-structures/lessons/trie/src/index.ts"
+      ],
+      "@cs/lesson-adapter": [
+        "libs/fields/design-patterns/lessons/adapter/src/index.ts"
+      ],
+      "@cs/lesson-facade": [
+        "libs/fields/design-patterns/lessons/facade/src/index.ts"
+      ],
+      "@cs/lesson-command": [
+        "libs/fields/design-patterns/lessons/command/src/index.ts"
+      ],
+      "@cs/lesson-state": [
+        "libs/fields/design-patterns/lessons/state/src/index.ts"
+      ],
+      "@cs/lesson-singleton": [
+        "libs/fields/design-patterns/lessons/singleton/src/index.ts"
+      ],
+      "@cs/lesson-dynamic-programming": [
+        "libs/fields/algorithms/lessons/dynamic-programming/src/index.ts"
       ]
     }
   }

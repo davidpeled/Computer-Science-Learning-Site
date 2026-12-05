@@ -20,7 +20,7 @@ Look for all of these:
 
 It is probably something else when:
 
-- the object swaps its own behavior as its internal state changes: that is **State**,
+- the object swaps its own behavior as its internal state changes: that is **State** (use `visualize-state`),
 - the code only creates the objects and never calls them through a shared interface: that is **Factory**,
 - there is a single implementation, or a one-off callback: it is plain delegation. Say so in the page's lead sentence instead of forcing the mapping.
 
