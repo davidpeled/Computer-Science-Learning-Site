@@ -8,16 +8,21 @@ import { linkedList } from "@cs/lesson-linked-list";
 import { hashMap } from "@cs/lesson-hash-map";
 // @new-topic-import
 
+/** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
+const published: Topic<DataStructuresCategory>[] = [stack, queue, tree, binaryTree, linkedList, hashMap];
+
+/**
+ * Work in progress, in `pnpm dev` only. Production builds drop this list and the
+ * lesson code behind it. `pnpm new:topic` adds new lessons here.
+ */
+const drafts: Topic<DataStructuresCategory>[] = [
+  // @new-topic
+];
+
 /**
  * Every data structures lesson, in reading order within its category.
  * Add one with:  pnpm new:topic data-structures <category> <slug> "<Title>"
  */
-export const dataStructuresTopics: Topic<DataStructuresCategory>[] = [
-  stack,
-  queue,
-  tree,
-  binaryTree,
-  linkedList,
-  hashMap,
-  // @new-topic
-];
+export const dataStructuresTopics: Topic<DataStructuresCategory>[] = import.meta.env.DEV
+  ? [...published, ...drafts.map((topic) => ({ ...topic, status: "draft" as const }))]
+  : published;

@@ -18,21 +18,21 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # nx affected diffs against a base commit, so it needs history.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Sets NX_BASE / NX_HEAD: on a pull request, the merge base with main;
       # on a push to main, the last commit whose CI run passed.
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@3e9ad7370203c1e93d109be57f3b72eb0eb511b1 # v4.4.0
       # Reuse task results from earlier runs (outputs and logs, keyed by inputs).
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .nx/cache
           key: nx-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
@@ -42,3 +42,35 @@ jobs:
       # projects this change affects. The `tooling` project's inputs cover plugins/ and
       # tools/, so the lesson <-> skill pairing and kit freshness still run when needed.
       - run: pnpm exec nx affected -t typecheck lint test build
+
+  # Smoke + accessibility tests (axe, light and dark) on the production build, when the site is affected.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: nrwl/nx-set-shas@3e9ad7370203c1e93d109be57f3b72eb0eb511b1 # v4.4.0
+      - id: affected
+        run: |
+          if pnpm exec nx show projects --affected -t e2e --json | grep -q '"site-e2e"'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Site not affected; skipping e2e."
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
