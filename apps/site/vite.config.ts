@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { prerender } from "./prerender.ts";
 import { site } from "./src/site/config.ts";
 
 export default defineConfig({
@@ -21,6 +22,8 @@ export default defineConfig({
           .replaceAll("%SITE_DESCRIPTION%", site.description)
           .replaceAll("%SITE_URL%", site.url),
     },
+    // Per-route index.html with its own <head>, plus sitemap.xml and robots.txt (see prerender.ts).
+    prerender(),
   ],
   build: {
     // The static site lands in <repo>/dist, as before the move to Nx.
