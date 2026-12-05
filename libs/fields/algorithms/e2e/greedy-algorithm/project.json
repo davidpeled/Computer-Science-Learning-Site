@@ -1,0 +1,17 @@
+{
+  "name": "lesson-greedy-algorithm-e2e",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/algorithms/e2e/greedy-algorithm/src",
+  "projectType": "application",
+  "tags": [
+    "type:e2e"
+  ],
+  "implicitDependencies": [
+    "lesson-greedy-algorithm"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "e2e": {}
+  }
+}

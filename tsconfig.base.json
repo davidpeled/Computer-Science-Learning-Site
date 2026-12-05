@@ -232,6 +232,9 @@
       ],
       "@cs/lesson-class-expspace": [
         "libs/fields/complexity/lessons/class-expspace/src/index.ts"
+      ],
+      "@cs/e2e-kit": [
+        "libs/e2e-kit/src/index.ts"
       ]
     }
   }

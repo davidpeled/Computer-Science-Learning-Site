@@ -31,4 +31,5 @@ Details: `docs/VISUALIZER-SKILLS.md`.
 - UI and motion follow the motion rules in `docs/ARCHITECTURE.md`.
 - Import Base UI, cmdk and motion only through `@cs/design-system` (lint enforces it). Add a wrapper or re-export there when a new need comes up.
 - This is an Nx workspace: `apps/site`, `libs/kernel`, `libs/design-system`, `libs/visualization`, and per field `shared` / `field` / one lib per lesson (`libs/fields/<field>/lessons/<slug>`). Import other projects only through their `@cs/*` alias. A lesson may import its own field's `@cs/<field>-shared` plus kernel, design-system and visualization, never another lesson. Shared code a lesson needs goes in `<field>-shared`.
+- Every lesson has its own e2e project, `lesson-<slug>-e2e` in `libs/fields/<field>/e2e/<slug>` (`pnpm new:topic` creates it). Changing what a lesson shows (sections, players, steps)? Update its `src/lesson.spec.ts` in the same change, and run `pnpm e2e:affected`. Deleting a lesson? Delete its e2e project too.
 - Run `pnpm check` before finishing (it runs only what your change affects; `pnpm check:all` runs everything).

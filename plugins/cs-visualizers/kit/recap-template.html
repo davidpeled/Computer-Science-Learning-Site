@@ -3362,7 +3362,8 @@ function createArray(stage, sc) {
       c.bar.style.transitionDuration = duration;
       setMark(c.bar, mark, "mark-");
       c.value.textContent = String(it.value);
-      c.value.style.opacity = mark === "dim" ? "0.4" : "1";
+      // Out of play reads quieter but keeps text contrast (WCAG AA), as on the site: a muted color, not opacity.
+      c.value.style.color = mark === "dim" ? "var(--color-ink-muted)" : "";
     });
 
     var present = {};
