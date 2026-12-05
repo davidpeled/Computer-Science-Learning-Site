@@ -1,0 +1,15 @@
+{
+  "name": "lesson-singleton",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/design-patterns/lessons/singleton/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:design-patterns"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

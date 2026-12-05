@@ -1,6 +1,6 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
 import { ComplexityTable } from "@cs/algorithms-shared";
-import { GraphVisualizer } from "@cs/algorithms-shared";
+import { GraphVisualizer } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { record, SHAPE } from "./timeline";
 

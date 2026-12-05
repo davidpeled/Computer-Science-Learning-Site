@@ -1,4 +1,4 @@
-import type { VizMark } from "@cs/visualization";
+import type { VizMark } from "../engine/marks";
 
 /**
  * The frame type for weighted graphs (undirected). The *shape* never changes during a lesson, so it

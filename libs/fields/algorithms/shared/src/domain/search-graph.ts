@@ -1,4 +1,4 @@
-import { defineGraph } from "./graph-frame";
+import { defineGraph } from "@cs/visualization";
 
 /**
  * The small network breadth-first and depth-first search both walk, so the two lessons can be compared
