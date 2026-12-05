@@ -2,7 +2,7 @@
  * Player and renderers for standalone concept visualizations.
  * Vanilla JS, no dependencies. Mirrors the site's visualization engine:
  *   scenario (timeline of steps) -> player (play / pause / step / scrub / speed) -> renderer
- * `validateScenario` (validate.cjs) and `endpoints` / `restPoint` (the site's geometry.ts) are inlined above this file by the build.
+ * `validateScenario` (validate.cjs) and the site's geometry files (geometry.ts, the layouts) are inlined above this file by the build.
  */
 
 var EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
@@ -810,6 +810,147 @@ function createGraph(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Growth renderer ─────────────────────────── */
+
+/**
+ * Cost against input size (the chart) beside the work of one run (the grid). The chart's axes and curves are
+ * fixed; a step changes which curves show and how they are marked, which runs are dots, a threshold line, and
+ * the grid. The geometry (growthLayout, growthX, growthY, growthGridCols, growthTickText) is the site's own.
+ */
+function createGrowth(stage, sc) {
+  var chart = sc.chart;
+  var layout = growthLayout(chart);
+  var withGrid = sc.steps.some(function (step) {
+    return step.grid !== undefined;
+  });
+  stage.classList.add("kit-growth-stage");
+  var wrap = el("div", "kit-growth" + (withGrid ? " has-grid" : ""));
+  stage.appendChild(wrap);
+
+  var title = null;
+  var cellsBox = null;
+  if (withGrid) {
+    var work = el("div", "kit-growth-work");
+    title = el("p", "kit-growth-title");
+    cellsBox = el("div", "kit-growth-cells");
+    work.appendChild(title);
+    work.appendChild(cellsBox);
+    wrap.appendChild(work);
+  }
+
+  var canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-growth-chart", "aria-hidden": "true" });
+  wrap.appendChild(canvas);
+  function text(x, y, value, cls, anchor) {
+    var node = svg("text", { x: x, y: y, "class": cls, "text-anchor": anchor || "start" });
+    node.textContent = value;
+    canvas.appendChild(node);
+    return node;
+  }
+  layout.yTicks.forEach(function (tick) {
+    canvas.appendChild(svg("line", { x1: layout.left, x2: layout.right, y1: tick.at, y2: tick.at, "class": "kit-g-gridline" }));
+    text(layout.left - 5, tick.at + 3, growthTickText(tick.value), "kit-g-tick", "end");
+  });
+  layout.xTicks.forEach(function (tick) {
+    text(tick.at, layout.bottom + 12, growthTickText(tick.value), "kit-g-tick", "middle");
+  });
+  canvas.appendChild(svg("line", { x1: layout.left, x2: layout.right, y1: layout.bottom, y2: layout.bottom, "class": "kit-g-axis-line" }));
+  canvas.appendChild(svg("line", { x1: layout.left, x2: layout.left, y1: layout.top, y2: layout.bottom, "class": "kit-g-axis-line" }));
+  text((layout.left + layout.right) / 2, layout.height - 3, chart.xLabel, "kit-g-axis", "middle");
+  text(4, layout.top - 6, chart.yLabel, "kit-g-axis");
+
+  var threshold = svg("g", { "class": "kit-g-threshold" });
+  var thresholdLine = svg("line", { y1: layout.top, y2: layout.bottom });
+  var thresholdText = svg("text", { y: layout.bottom - 4 });
+  threshold.appendChild(thresholdLine);
+  threshold.appendChild(thresholdText);
+  canvas.appendChild(threshold);
+
+  var curves = {};
+  layout.curves.forEach(function (c) {
+    var group = svg("g", { "class": "kit-g-curve" });
+    group.appendChild(svg("path", { d: c.d }));
+    var label = svg("text", { x: c.labelX, y: c.labelY, "text-anchor": c.anchor });
+    label.textContent = c.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    curves[c.id] = group;
+  });
+  var dots = svg("g", {});
+  canvas.appendChild(dots);
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    layout.curves.forEach(function (c) {
+      var group = curves[c.id];
+      group.setAttribute("class", "kit-g-curve" + (marks[c.id] ? " mark-" + marks[c.id] : ""));
+      group.style.opacity = hidden[c.id] ? "0" : "1";
+    });
+
+    dots.textContent = "";
+    (step.points || []).forEach(function (p) {
+      var mark = marks[p.id];
+      var dot = svg("circle", {
+        cx: growthX(chart, p.n),
+        cy: growthY(chart, p.cost),
+        r: mark && mark !== "dim" ? 4.5 : 3.5,
+        "class": "kit-g-point" + (mark ? " mark-" + mark : ""),
+      });
+      if (hidden[p.id]) dot.style.opacity = "0";
+      dots.appendChild(dot);
+    });
+
+    if (step.threshold) {
+      var x = growthX(chart, step.threshold.n);
+      thresholdLine.setAttribute("x1", x);
+      thresholdLine.setAttribute("x2", x);
+      thresholdText.setAttribute("x", x + 3);
+      thresholdText.textContent = step.threshold.label;
+      threshold.style.display = "";
+    } else threshold.style.display = "none";
+
+    if (cellsBox) {
+      var grid = step.grid;
+      title.textContent = grid ? grid.title : "\u00a0";
+      cellsBox.textContent = "";
+      if (grid) {
+        var cols = growthGridCols(grid.cells.length, grid.cols);
+        cellsBox.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+        cellsBox.style.maxWidth = cols * 2.5 + "rem";
+        grid.cells.forEach(function (cell) {
+          var node = el("span", "kit-growth-cell" + (cell.mark ? " mark-" + cell.mark : ""), cell.label || "");
+          cellsBox.appendChild(node);
+        });
+      }
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = {};
+      (step.hidden || []).forEach(function (id) {
+        hidden[id] = true;
+      });
+      var shown = chart.curves.filter(function (c) { return !hidden[c.id]; }).map(function (c) { return c.label; });
+      var dotsText = (step.points || []).filter(function (p) { return !hidden[p.id]; }).map(function (p) { return "n = " + p.n + ": " + p.cost; });
+      return (
+        "A chart of " + chart.yLabel + " against " + chart.xLabel + ", n up to " + chart.xMax + ". " +
+        (shown.length ? "Curves: " + shown.join(", ") + ". " : "") +
+        (dotsText.length ? "Measured runs: " + dotsText.join("; ") + ". " : "") +
+        (step.threshold ? "A line marks " + step.threshold.label + " at n = " + step.threshold.n + ". " : "") +
+        (step.grid ? step.grid.title + ". " : "") +
+        step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -876,6 +1017,7 @@ function initVisualizer(root) {
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : sc.kind === "graph" ? createGraph(stage, sc)
+    : sc.kind === "growth" ? createGrowth(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
