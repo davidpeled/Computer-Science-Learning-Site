@@ -6,6 +6,7 @@ The repo is an **Nx workspace** (source libs, no per-lib build): one app, a few 
 
 ```
 apps/site/                         site (app): router, root layout, global CSS, site chrome and pages
+apps/site-e2e/                     site-e2e: Playwright smoke + axe accessibility tests against the production build (`pnpm e2e`)
 libs/
 ├── kernel/                        @cs/kernel          Shared domain language: Field, Category, Topic, Catalog
 ├── design-system/                 @cs/design-system   Tokens, primitives, typography, lesson blocks, code blocks
