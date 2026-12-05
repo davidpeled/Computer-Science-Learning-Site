@@ -16,7 +16,7 @@ import {
   TREE_MAX_LEAVES,
   TREE_MAX_NODES,
 } from "../libs/fields/data-structures/shared/src/visuals/tree-layout";
-import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../libs/fields/algorithms/shared/src/visuals/graph-layout";
+import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../libs/visualization/src/graph/graph-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));

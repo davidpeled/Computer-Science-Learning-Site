@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { describeGraph, edgeKey, graphFrame, graphLayout, GraphViewStatic, neighborsOf, SEARCH_SHAPE } from "@cs/algorithms-shared";
+import { SEARCH_SHAPE } from "@cs/algorithms-shared";
+import { describeGraph, edgeKey, graphFrame, graphLayout, GraphViewStatic, neighborsOf } from "@cs/visualization";
 import { record, SHAPE } from "./timeline";
 
 describe("GraphViewStatic", () => {

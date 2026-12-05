@@ -22,7 +22,7 @@ For Dijkstra specifically: a map of best known costs starting at `Infinity` (0 f
 It is probably something else when:
 
 - the code tries a choice and **undoes it** when it fails: that is backtracking,
-- it stores the answers to smaller sub-problems in a table and combines them: that is dynamic programming (the knapsack and "fewest coins for any coin set" cases greedy gets wrong),
+- it stores the answers to smaller sub-problems in a table and combines them: that is dynamic programming (the knapsack and "fewest coins for any coin set" cases greedy gets wrong; use `visualize-dynamic-programming`),
 - the loop visits nodes in discovery order, ignoring cost (a queue or a stack): that is breadth-first or depth-first search.
 
 If the problem is greedy but not shortest paths (interval scheduling, coin change with a canonical coin set, Huffman, Prim, Kruskal), the `graph` kind still fits only when the data is a network. Otherwise use the kind that fits the data (`array` or `tree`) and keep the same story: the rule, the commit, the payoff. If the code allows negative costs, say so: Dijkstra's guarantee does not hold.

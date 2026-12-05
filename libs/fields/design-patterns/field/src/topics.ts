@@ -8,13 +8,18 @@ import { chainOfResponsibility } from "@cs/lesson-chain-of-responsibility";
 import { observer } from "@cs/lesson-observer";
 import { pubSub } from "@cs/lesson-pub-sub";
 import { visitor } from "@cs/lesson-visitor";
+import { adapter } from "@cs/lesson-adapter";
+import { facade } from "@cs/lesson-facade";
+import { command } from "@cs/lesson-command";
+import { state } from "@cs/lesson-state";
+import { singleton } from "@cs/lesson-singleton";
 // @new-topic-import
 
 /**
  * Lessons readers can see. Move a topic here from `drafts` when it is ready.
  * The order is reading order within each category (strategy before decorator, observer before pub-sub, pub-sub before visitor, factory method before builder).
  */
-const published: Topic<PatternCategory>[] = [strategy, chainOfResponsibility, observer, pubSub, visitor, decorator, factoryMethod, builder];
+const published: Topic<PatternCategory>[] = [strategy, state, chainOfResponsibility, command, observer, pubSub, visitor, adapter, decorator, facade, factoryMethod, builder, singleton];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the
