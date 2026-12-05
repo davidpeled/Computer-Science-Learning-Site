@@ -1546,6 +1546,69 @@ pre {
 .kit-g-point.mark-accent { fill: var(--color-viz-accent); }
 .kit-g-point.mark-dim { fill: color-mix(in oklch, var(--color-ink-muted) 40%, transparent); }
 
+/* ─────────────────────────── Class map (complexity classes) ─────────────────────────── */
+
+.kit-classes-stage {
+  display: flex;
+  align-items: center;
+}
+.kit-classes {
+  width: 100%;
+  overflow-x: auto;
+}
+.kit-classes-map {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  max-width: 48rem;
+  height: auto;
+  margin: 0 auto;
+}
+.kit-cm-box,
+.kit-cm-chip,
+.kit-cm-beyond,
+.kit-cm-arrow {
+  transition: opacity var(--kit-ms, 0ms) ease;
+}
+.kit-cm-box rect {
+  fill: color-mix(in oklch, var(--color-surface) 40%, transparent);
+  stroke: var(--color-line-strong);
+  stroke-width: 1.25;
+  transition: fill var(--kit-ms, 0ms) ease, stroke var(--kit-ms, 0ms) ease;
+}
+.kit-cm-box.is-dashed rect { fill: transparent; stroke-dasharray: 6 4; }
+.kit-cm-box text { fill: var(--color-ink-soft); font-size: 11px; font-weight: 600; }
+.kit-cm-box[class*="mark-"]:not(.mark-dim) rect { stroke-width: 2.5; }
+.kit-cm-box[class*="mark-"]:not(.mark-dim) text { fill: var(--color-ink); }
+.kit-cm-box.mark-focus rect { fill: color-mix(in oklch, var(--color-viz-focus) 15%, transparent); stroke: var(--color-viz-focus); }
+.kit-cm-box.mark-change rect { fill: color-mix(in oklch, var(--color-viz-change) 15%, transparent); stroke: var(--color-viz-change); }
+.kit-cm-box.mark-settled rect { fill: color-mix(in oklch, var(--color-viz-settled) 15%, transparent); stroke: var(--color-viz-settled); }
+.kit-cm-box.mark-accent rect { fill: color-mix(in oklch, var(--color-viz-accent) 15%, transparent); stroke: var(--color-viz-accent); }
+.kit-cm-box.mark-accent text { fill: var(--color-accent); }
+.kit-cm-box.mark-dim { opacity: 0.45; }
+.kit-cm-box.mark-dim rect { fill: transparent; stroke: var(--color-line); }
+.kit-cm-box.mark-dim text { fill: var(--color-ink-muted); }
+.kit-cm-beyond { fill: var(--color-ink-muted); font-size: 10px; font-weight: 600; }
+.kit-cm-chip rect { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1.25; transition: fill var(--kit-ms, 0ms) ease; }
+.kit-cm-chip text { fill: var(--color-ink); font-size: 11px; font-weight: 600; }
+.kit-cm-chip.mark-focus rect { fill: var(--color-viz-focus); stroke: var(--color-viz-focus); }
+.kit-cm-chip.mark-change rect { fill: var(--color-viz-change); stroke: var(--color-viz-change); }
+.kit-cm-chip.mark-settled rect { fill: var(--color-viz-settled); stroke: var(--color-viz-settled); }
+.kit-cm-chip.mark-accent rect { fill: var(--color-viz-accent); stroke: var(--color-viz-accent); }
+.kit-cm-chip.mark-focus text,
+.kit-cm-chip.mark-change text,
+.kit-cm-chip.mark-settled text { fill: var(--color-on-viz); }
+.kit-cm-chip.mark-accent text { fill: var(--color-accent-ink); }
+.kit-cm-chip.mark-dim rect { stroke: var(--color-line); }
+.kit-cm-chip.mark-dim text { fill: var(--color-ink-muted); }
+.kit-cm-arrow line { stroke: var(--color-ink-soft); stroke-width: 2; stroke-linecap: round; }
+.kit-cm-arrow polygon { fill: var(--color-ink-soft); stroke: var(--color-ink-soft); stroke-linejoin: round; }
+.kit-cm-arrow.mark-focus line, .kit-cm-arrow.mark-focus polygon { stroke: var(--color-viz-focus); fill: var(--color-viz-focus); }
+.kit-cm-arrow.mark-change line, .kit-cm-arrow.mark-change polygon { stroke: var(--color-viz-change); fill: var(--color-viz-change); }
+.kit-cm-arrow.mark-settled line, .kit-cm-arrow.mark-settled polygon { stroke: var(--color-viz-settled); fill: var(--color-viz-settled); }
+.kit-cm-arrow.mark-accent line, .kit-cm-arrow.mark-accent polygon { stroke: var(--color-viz-accent); fill: var(--color-viz-accent); }
+.kit-cm-arrow.mark-dim { opacity: 0.4; }
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 160">
@@ -1907,6 +1970,9 @@ var NODE_KINDS = ["client", "class", "interface", "object"];
 var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
 // Mirrors GROWTH_FNS in the site's growth-layout.ts; scripts/kit.test.mjs checks they agree.
 var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
+// Mirror CLASS_MAP_CLASSES, CLASS_MAP_REGIONS and the slot counts in the site's class-map-layout.ts; scripts/kit.test.mjs checks they agree.
+var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
+var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
   var errors = [];
@@ -1928,8 +1994,9 @@ function validateScenario(sc) {
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
   var GRAPH = sc.kind === "graph";
   var GROWTH = sc.kind === "growth";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph" or "growth".');
+  var CLASSES = sc.kind === "classes";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth" or "classes".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -2346,6 +2413,53 @@ function validateScenario(sc) {
           if (!cell || typeof cell !== "object" || Array.isArray(cell)) return add(at + " must be an object (use {} for an empty cell).");
           if (cell.label !== undefined && (typeof cell.label !== "string" || !cell.label || cell.label.length > 4)) add(at + ': "label" must be 1 to 4 characters.');
           if (cell.mark !== undefined && MARKS.indexOf(cell.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
+        });
+      }
+    });
+  }
+
+  if (CLASSES) {
+    // Limits mirror the site's class-map-layout.ts (CLASS_MAP_*); scripts/kit.test.mjs checks they agree.
+    var classKnown = {};
+    CLASS_IDS.forEach(function (id) {
+      classKnown[id] = "class";
+    });
+    var problems = Array.isArray(sc.problems) ? sc.problems : [];
+    var regionUse = {};
+    if (!problems.length) add('"problems" must be a non-empty array of { "id", "label", "region" }.');
+    problems.forEach(function (p, i) {
+      var where = "problems[" + i + "]";
+      if (!p || typeof p.id !== "string" || !p.id) return add(where + ': "id" is required.');
+      where += ' ("' + p.id + '")';
+      if (classKnown[p.id]) add(where + ": duplicate id (problem ids must differ from each other and from the class ids " + oneOf(CLASS_IDS) + ").");
+      classKnown[p.id] = "problem";
+      if (typeof p.label !== "string" || !p.label || p.label.length > 8) add(where + ': "label" must be 1 to 8 characters (it is drawn on a chip).');
+      if (!CLASS_REGION_ROOM[p.region]) return add(where + ': "region" must be one of ' + oneOf(Object.keys(CLASS_REGION_ROOM)) + ".");
+      regionUse[p.region] = (regionUse[p.region] || 0) + 1;
+      if (regionUse[p.region] === CLASS_REGION_ROOM[p.region] + 1) add('The region "' + p.region + '" has room for ' + CLASS_REGION_ROOM[p.region] + " problems at most.");
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!classKnown[id]) add(where + ': marks refers to unknown class or problem "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of class or problem ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!classKnown[id]) add(where + ': hidden refers to unknown class or problem "' + id + '".');
+          });
+      }
+      if (step.arrows !== undefined) {
+        if (!Array.isArray(step.arrows)) return add(where + ': "arrows" must be an array of { "from", "to" }.');
+        if (step.arrows.length > 6) add(where + ": a map has room for 6 arrows at most.");
+        step.arrows.forEach(function (a, k) {
+          var at = where + ".arrows[" + k + "]";
+          if (!a || classKnown[a.from] !== "problem" || classKnown[a.to] !== "problem") return add(at + ': "from" and "to" must be problem ids.');
+          if (a.from === a.to) add(at + ": an arrow cannot point at its own problem.");
+          if (a.mark !== undefined && MARKS.indexOf(a.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
         });
       }
     });
@@ -2949,6 +3063,163 @@ function growthTickText(value) {
     if (value >= 1e4)
         return growthRound(value / 1e3) + "k";
     return String(value);
+}
+
+/**
+ * Pure geometry for the class map: the complexity classes as nested regions, with problems placed in them
+ * as chips and reductions drawn as arrows between chips. Single source of truth, like the graph and growth layouts:
+ *
+ *  - the site's ClassMapView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same map.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every top-level name
+ * is prefixed (CLASS_MAP_, classMap) because the kit inlines all geometry files into one scope.
+ *
+ * The map is fixed: it is the usual picture of the classes, drawn the way most researchers expect the open
+ * questions to go (P ≠ NP, NP ≠ co-NP, and so on). From the outside in: EXPSPACE ⊇ EXPTIME ⊇ PSPACE ⊇ NP ∪ co-NP,
+ * NP ∩ co-NP ⊇ P ⊇ NL ⊇ L. NP-complete is the strip of NP farthest from P. NP-hard is a band at NP's height that
+ * starts at the NP-complete strip and runs out through every bigger class, past EXPSPACE, into the undecidable.
+ *
+ * A problem is placed in a **region** (not at a point): the layout gives each region a few fixed slots and
+ * fills them in the order the problems are listed, so a problem never moves when another one appears.
+ */
+/** The classes drawn on the map, outermost first. Their ids are also the keys of their marks. */
+const CLASS_MAP_CLASSES = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
+/**
+ * Where a problem can sit. Each region is the part of the map a problem of that kind belongs to:
+ * "np" is in NP but neither NP-complete nor in co-NP, "npconp" is in NP and co-NP but (as far as anyone knows) not in P,
+ * "pspace" is PSPACE-complete territory (in PSPACE, NP-hard, not in NP), and so on out to "undecidable".
+ */
+const CLASS_MAP_REGIONS = ["l", "nl", "p", "npconp", "np", "npc", "conp", "pspace", "exptime", "expspace", "undecidable"];
+/** Limits that keep a map readable. They are enforced by the kit's validator. */
+const CLASS_MAP_LABEL_MAX = 8;
+const CLASS_MAP_MAX_ARROWS = 6;
+const CLASS_MAP_W = 720;
+const CLASS_MAP_H = 400;
+const CLASS_MAP_CHIP_H = 20;
+/** The regions of the map, in view-box units (720 × 400). */
+function classMapBoxes() {
+    const box = function (id, label, x, y, x2, y2, dashed, anchor) {
+        return {
+            id: id,
+            label: label,
+            x: x,
+            y: y,
+            w: x2 - x,
+            h: y2 - y,
+            labelX: anchor === "end" ? x2 - 8 : x + 6,
+            labelY: y + 15,
+            anchor: anchor || "start",
+            dashed: dashed,
+        };
+    };
+    const np = box("np", "NP", 266, 84, 574, 364, false);
+    np.labelX = 356; // after the NP-complete strip, which has its own label
+    return [
+        box("expspace", "EXPSPACE", 80, 6, 712, 394, false),
+        box("exptime", "EXPTIME", 142, 32, 696, 384, false),
+        box("pspace", "PSPACE", 204, 58, 680, 374, false),
+        np,
+        box("conp", "co-NP", 410, 84, 664, 364, false, "end"),
+        box("nphard", "NP-hard", 4, 84, 346, 364, true),
+        box("npc", "NP-complete", 266, 84, 346, 364, true),
+        box("p", "P", 420, 126, 564, 356, false),
+        box("nl", "NL", 436, 196, 548, 348, false),
+        box("l", "L", 452, 266, 532, 340, false),
+    ];
+}
+/** The fixed spots each region offers, in the order they are filled. */
+function classMapSlots(region) {
+    const column = function (x) {
+        return [130, 170, 210, 250, 290, 330].map(function (y) {
+            return { x: x, y: y };
+        });
+    };
+    if (region === "undecidable")
+        return column(40);
+    if (region === "expspace")
+        return column(111);
+    if (region === "exptime")
+        return column(173);
+    if (region === "pspace")
+        return column(235);
+    if (region === "npc")
+        return column(306);
+    if (region === "np")
+        return column(378);
+    if (region === "conp")
+        return column(619);
+    if (region === "npconp")
+        return [{ x: 466, y: 108 }, { x: 528, y: 108 }];
+    if (region === "p")
+        return [{ x: 474, y: 146 }, { x: 530, y: 146 }, { x: 474, y: 174 }, { x: 530, y: 174 }];
+    if (region === "nl")
+        return [{ x: 494, y: 222 }, { x: 494, y: 248 }];
+    if (region === "l")
+        return [{ x: 492, y: 296 }, { x: 492, y: 320 }];
+    return [];
+}
+/** A chip is as wide as its label. */
+function classMapChipWidth(label) {
+    return Math.round(14 + label.length * 6.4);
+}
+/** Places every problem in the next free slot of its region. Throws when a region is full or unknown. */
+function classMapLayout(problems) {
+    const used = {};
+    const chips = problems.map(function (problem) {
+        const slots = classMapSlots(problem.region);
+        if (!slots.length)
+            throw new Error('Unknown region "' + problem.region + '" for problem "' + problem.id + '".');
+        const index = used[problem.region] || 0;
+        if (index >= slots.length)
+            throw new Error('Region "' + problem.region + '" has room for ' + slots.length + " problems at most.");
+        used[problem.region] = index + 1;
+        const spot = slots[index];
+        return { id: problem.id, label: problem.label, region: problem.region, x: spot.x, y: spot.y, w: classMapChipWidth(problem.label), h: CLASS_MAP_CHIP_H };
+    });
+    return { width: CLASS_MAP_W, height: CLASS_MAP_H, boxes: classMapBoxes(), chips: chips, beyond: { x: 10, y: 384 } };
+}
+/** How many problems a region holds. */
+function classMapCapacity(region) {
+    return classMapSlots(region).length;
+}
+/** An arrow from one chip to another (a reduction: "if you can solve the target, you can solve the source"). */
+function classMapArrow(from, to) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / length;
+    const uy = dy / length;
+    // How far along the line the edge of a chip is, from its center.
+    const edge = function (chip) {
+        const tx = ux === 0 ? Infinity : chip.w / 2 / Math.abs(ux);
+        const ty = uy === 0 ? Infinity : chip.h / 2 / Math.abs(uy);
+        return Math.min(tx, ty) + 3;
+    };
+    const start = edge(from);
+    const end = edge(to);
+    const x1 = from.x + ux * start;
+    const y1 = from.y + uy * start;
+    const tipX = to.x - ux * end;
+    const tipY = to.y - uy * end;
+    const size = 7;
+    const baseX = tipX - ux * size;
+    const baseY = tipY - uy * size;
+    const round = function (v) {
+        return Math.round(v * 10) / 10;
+    };
+    const head = [
+        [tipX, tipY],
+        [baseX - uy * size * 0.55, baseY + ux * size * 0.55],
+        [baseX + uy * size * 0.55, baseY - ux * size * 0.55],
+    ]
+        .map(function (p) {
+        return round(p[0]) + "," + round(p[1]);
+    })
+        .join(" ");
+    return { x1: round(x1), y1: round(y1), x2: round(baseX), y2: round(baseY), head: head };
 }
 
 /*
@@ -3904,6 +4175,107 @@ function createGrowth(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Class map renderer ─────────────────────────── */
+
+/**
+ * The complexity classes as nested regions, problems as chips placed in them, reductions as arrows. The map and
+ * the chips' places are fixed; a step changes which classes and problems show, their marks, and the arrows.
+ * The geometry (classMapLayout, classMapArrow) is the site's own.
+ */
+var CLASS_LABELS = { expspace: "EXPSPACE", exptime: "EXPTIME", pspace: "PSPACE", np: "NP", conp: "co-NP", nphard: "NP-hard", npc: "NP-complete", p: "P", nl: "NL", l: "L" };
+var CLASS_REGION_WORDS = { l: "in L", nl: "in NL", p: "in P", npconp: "in NP and co-NP", np: "in NP", npc: "NP-complete", conp: "in co-NP", pspace: "PSPACE-complete", exptime: "EXPTIME-complete", expspace: "EXPSPACE-complete", undecidable: "undecidable" };
+
+function createClasses(stage, sc) {
+  var layout = classMapLayout(sc.problems);
+  stage.classList.add("kit-classes-stage");
+  var wrap = el("div", "kit-classes");
+  stage.appendChild(wrap);
+  var canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-classes-map", "aria-hidden": "true" });
+  wrap.appendChild(canvas);
+
+  var boxes = {};
+  layout.boxes.forEach(function (box) {
+    var group = svg("g", { "class": "kit-cm-box" + (box.dashed ? " is-dashed" : "") });
+    group.appendChild(svg("rect", { x: box.x, y: box.y, width: box.w, height: box.h, rx: 10 }));
+    var label = svg("text", { x: box.labelX, y: box.labelY, "text-anchor": box.anchor });
+    label.textContent = box.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    boxes[box.id] = group;
+  });
+  var beyond = svg("text", { x: layout.beyond.x, y: layout.beyond.y, "class": "kit-cm-beyond" });
+  beyond.textContent = "Undecidable";
+  canvas.appendChild(beyond);
+  var arrows = svg("g", {});
+  canvas.appendChild(arrows);
+
+  var chips = {};
+  var chipNodes = {};
+  layout.chips.forEach(function (chip) {
+    chips[chip.id] = chip;
+    var group = svg("g", { "class": "kit-cm-chip" });
+    group.appendChild(svg("rect", { x: chip.x - chip.w / 2, y: chip.y - chip.h / 2, width: chip.w, height: chip.h, rx: chip.h / 2 }));
+    var label = svg("text", { x: chip.x, y: chip.y + 3.8, "text-anchor": "middle" });
+    label.textContent = chip.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    chipNodes[chip.id] = group;
+  });
+
+  function hiddenSet(step) {
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    return hidden;
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var hidden = hiddenSet(step);
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    layout.boxes.forEach(function (box) {
+      var group = boxes[box.id];
+      group.setAttribute("class", "kit-cm-box" + (box.dashed ? " is-dashed" : "") + (marks[box.id] ? " mark-" + marks[box.id] : ""));
+      group.style.opacity = hidden[box.id] ? "0" : "";
+    });
+    beyond.style.opacity = hidden.nphard ? "0" : "";
+    layout.chips.forEach(function (chip) {
+      var group = chipNodes[chip.id];
+      group.setAttribute("class", "kit-cm-chip" + (marks[chip.id] ? " mark-" + marks[chip.id] : ""));
+      group.style.opacity = hidden[chip.id] ? "0" : "";
+    });
+    arrows.textContent = "";
+    (step.arrows || []).forEach(function (a) {
+      var path = classMapArrow(chips[a.from], chips[a.to]);
+      var group = svg("g", { "class": "kit-cm-arrow" + (a.mark ? " mark-" + a.mark : "") });
+      group.appendChild(svg("line", { x1: path.x1, y1: path.y1, x2: path.x2, y2: path.y2 }));
+      group.appendChild(svg("polygon", { points: path.head }));
+      arrows.appendChild(group);
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = hiddenSet(step);
+      var label = function (id) {
+        return chips[id] ? chips[id].label : id;
+      };
+      var classes = CLASS_IDS.filter(function (id) { return !hidden[id]; }).map(function (id) { return CLASS_LABELS[id]; });
+      var shown = sc.problems.filter(function (p) { return !hidden[p.id]; }).map(function (p) { return p.label + " (" + CLASS_REGION_WORDS[p.region] + ")"; });
+      var arrowsText = (step.arrows || []).map(function (a) { return label(a.from) + " reduces to " + label(a.to); });
+      return (
+        (classes.length ? "A map of complexity classes: " + classes.join(", ") + ". " : "An empty map of complexity classes. ") +
+        (shown.length ? "Problems: " + shown.join(", ") + ". " : "") +
+        (arrowsText.length ? "Arrows: " + arrowsText.join("; ") + ". " : "") +
+        step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -3971,6 +4343,7 @@ function initVisualizer(root) {
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : sc.kind === "graph" ? createGraph(stage, sc)
     : sc.kind === "growth" ? createGrowth(stage, sc)
+    : sc.kind === "classes" ? createClasses(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

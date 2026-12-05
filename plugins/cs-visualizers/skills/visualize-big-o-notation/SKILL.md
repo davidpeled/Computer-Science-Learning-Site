@@ -1,6 +1,6 @@
 ---
 name: visualize-big-o-notation
-description: Use when the user asks to visualize, explain or prove the Big O (or little o, Theta, Omega) cost of code you wrote or changed, for example "why is this O(n log n) and not O(n)?", "show me what O(n²) means for the function you wrote", or "is my loop O(n) or o(n)?". Produces a self-contained HTML page in the CS learning site's style that counts the code's steps at a few sizes, fits them, and shows which bound holds from which n₀ on, tied to the user's real code. Use it for the notation itself (constants dropped, a bound and its n₀, tight versus loose, strict o versus O); for one specific class prefer that class's skill, such as visualize-quadratic-time.
+description: Use when the user asks to visualize, explain or prove the Big O (or little o, Theta, Omega) cost of code you wrote or changed, for example "why is this O(n log n) and not O(n)?", "show me what O(n²) means for the function you wrote", or "is my loop O(n) or o(n)?". Produces a self-contained HTML page in the CS learning site's style that counts the code's steps at a few sizes, fits them, and shows which bound holds from which n₀ on, tied to the user's real code. Use it for the notation itself (constants dropped, a bound and its n₀, tight versus loose, strict o versus O); it also covers the common growth rates from O(1) to O(n!) and the code shapes behind them. For where a problem sits among P, NP and PSPACE, use visualize-complexity-classes or that class's skill instead.
 ---
 
 # Visualize: Big O and little o (complexity)
@@ -41,6 +41,8 @@ Point `line` at the code that produces each term (the loop for the n term, the s
 - Big O is an upper bound and says nothing about the best case; best, average and worst case are separate questions, each with its own bound.
 - Little o is strict: O(n) code can be o(n²) but never o(n).
 - If the code is in a different class than the user thought, show the counts that settle it.
+- Name the code shape behind the rate, as the lesson's table does: a fixed number of steps O(1), halving O(log n), one loop O(n), split in halves with linear work per level O(n log n), two nested loops O(n²), two recursive calls per item O(2ⁿ), every order O(n!). Memory follows the same scale, counting only what the code allocates.
+- Big O describes this program. Whether the problem has a better program is a question of complexity classes (visualize-complexity-classes).
 
 ## 5. Finish
 
