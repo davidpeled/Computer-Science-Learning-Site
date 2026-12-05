@@ -8,10 +8,11 @@ import { greedyAlgorithm } from "@cs/lesson-greedy-algorithm";
 import { breadthFirstSearch } from "@cs/lesson-breadth-first-search";
 import { depthFirstSearch } from "@cs/lesson-depth-first-search";
 import { aStar } from "@cs/lesson-a-star";
+import { quickSort } from "@cs/lesson-quick-sort";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, bucketSort, binarySearch, breadthFirstSearch, depthFirstSearch, greedyAlgorithm, aStar];
+const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, quickSort, bucketSort, binarySearch, breadthFirstSearch, depthFirstSearch, greedyAlgorithm, aStar];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the

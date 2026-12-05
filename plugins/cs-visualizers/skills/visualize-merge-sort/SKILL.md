@@ -19,7 +19,7 @@ Look for all of these:
 
 It is probably something else when:
 
-- one recursive call handles a partition around a pivot and nothing is merged: that is **quicksort**,
+- one recursive call handles a partition around a pivot and nothing is merged: that is **quicksort** (use `visualize-quick-sort`),
 - the list is merged from runs found in the data, or from fixed-size runs bottom up with no recursion: that is a **natural** or **bottom-up** merge sort. Say so in the lead sentence; the merge steps are the same, the splitting is not.
 
 Note whether the comparison is `<=` (stable) or `<` (not stable), and whether merge allocates new arrays or reuses a buffer.

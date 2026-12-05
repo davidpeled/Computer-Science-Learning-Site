@@ -20,7 +20,7 @@ Look for all of these:
 It is probably something else when:
 
 - items are added and removed at the same end (`push` and `pop`): that is a **stack**, use `visualize-stack`,
-- items leave by priority or by a key, not by arrival: that is a **priority queue** or heap,
+- items leave by priority or by a key, not by arrival: that is a **priority queue** or heap (use `visualize-heap`),
 - items are removed from the middle or by index: it is a list, and only the part that uses its ends like a queue is a queue.
 
 Language forms count: a message broker topic, a task queue, an event loop's callback queue, the frontier of a breadth-first search, and a ring buffer. If the queue lives in a library or service (a broker, a job system), draw the contract the user's code relies on (items leave in the order they arrived), and say in the lead sentence that the internals are not shown.

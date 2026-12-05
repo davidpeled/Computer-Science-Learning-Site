@@ -20,7 +20,7 @@ Look for all of these:
 It is probably something else when:
 
 - items are added at one end and removed at the other (`push` and `shift`): that is a **queue**, use `visualize-queue`,
-- items leave by priority and not by arrival: that is a **priority queue** or heap,
+- items leave by priority and not by arrival: that is a **priority queue** or heap (use `visualize-heap`),
 - the code reads or removes items from the middle or by index: it is a list, and only the part that uses the end like a stack is a stack.
 
 Language forms count: the **call stack** (recursion depth), a history array that only uses `push` and `pop`, and an explicit stack replacing recursion in depth-first search. If the stack is implicit (recursion), draw each pending call as a pancake and say so in the lead sentence.

@@ -309,6 +309,15 @@ function validateScenario(sc) {
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
       }
+      if (step.labels !== undefined) {
+        if (!step.labels || typeof step.labels !== "object" || Array.isArray(step.labels)) add(where + ': "labels" must be an object of node id to text.');
+        else
+          Object.keys(step.labels).forEach(function (id) {
+            var text = step.labels[id];
+            if (!treeById[id]) add(where + ': labels refers to unknown node "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > treeLimits.label) add(where + ': the label for "' + id + '" must be 1 to ' + treeLimits.label + " characters.");
+          });
+      }
     });
   }
 

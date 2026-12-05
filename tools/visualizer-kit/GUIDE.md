@@ -186,6 +186,7 @@ Use for anything shaped like a hierarchy: folders, a menu, a parsed expression, 
 - **`marks`** colour nodes. A line between two nodes with the same mark takes that colour too, so a marked path or subtree lights up as one piece. A `dim` node fades its lines.
 - **`visited`** lists node ids in the order they were visited. It draws a row of chips under the tree and needs a top-level **`strip`** title (`"Visited"`, `"Path"`, `"Post-order"`). Chips take the colour of their node's mark. Leave both out when nothing is visited.
 - **`badges`** put 1 to 8 characters under a node: a depth, a height, a computed value (`"= 5"`). Say in the caption what the number means.
+- **`labels`** (optional) give a node different text **for that step only**, as an object of node id to text (same length limit as `label`). Use it when values move between fixed places: a heap swapping a child with its parent, or a search tree copying a successor's key into the node being deleted. The places stay put and the text changes. Chips in the strip use it too, so a heap's array can be the strip: list every slot in `visited` in index order and title the strip `"Array"`.
 - Colour meanings for a walk: `focus` the node just arrived at, `change` the node being visited or computed, `settled` already visited, `accent` still waiting (open calls, a queue) or the part the lesson is about.
 - Use about 8 to 12 steps.
 
