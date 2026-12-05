@@ -5,17 +5,17 @@ export const complexityCategories = defineCategories([
   {
     slug: "foundations",
     title: "Foundations",
-    summary: "How to measure an algorithm without a stopwatch: count steps, then keep only how they grow.",
+    summary: "How to measure an algorithm without a stopwatch, and how problems are sorted into classes by what they cost.",
   },
   {
     slug: "time",
-    title: "Time complexity",
-    summary: "The common classes of running time, from instant to hopeless, each with the code shape that causes it.",
+    title: "Time classes",
+    summary: "P, NP, co-NP, NP-complete, NP-hard and EXPTIME: which problems can be solved, or checked, in how much time.",
   },
   {
-    slug: "memory",
-    title: "Memory complexity",
-    summary: "How much extra memory code needs as its input grows, from a few variables to a whole table.",
+    slug: "space",
+    title: "Space classes",
+    summary: "L, NL, PSPACE and EXPSPACE: which problems can be solved with how much memory, and why memory goes further than time.",
   },
 ]);
 

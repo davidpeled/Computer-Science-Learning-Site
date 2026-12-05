@@ -9,6 +9,9 @@ var NODE_KINDS = ["client", "class", "interface", "object"];
 var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
 // Mirrors GROWTH_FNS in the site's growth-layout.ts; scripts/kit.test.mjs checks they agree.
 var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
+// Mirror CLASS_MAP_CLASSES, CLASS_MAP_REGIONS and the slot counts in the site's class-map-layout.ts; scripts/kit.test.mjs checks they agree.
+var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
+var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
   var errors = [];
@@ -30,8 +33,9 @@ function validateScenario(sc) {
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
   var GRAPH = sc.kind === "graph";
   var GROWTH = sc.kind === "growth";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph" or "growth".');
+  var CLASSES = sc.kind === "classes";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth" or "classes".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -448,6 +452,53 @@ function validateScenario(sc) {
           if (!cell || typeof cell !== "object" || Array.isArray(cell)) return add(at + " must be an object (use {} for an empty cell).");
           if (cell.label !== undefined && (typeof cell.label !== "string" || !cell.label || cell.label.length > 4)) add(at + ': "label" must be 1 to 4 characters.');
           if (cell.mark !== undefined && MARKS.indexOf(cell.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
+        });
+      }
+    });
+  }
+
+  if (CLASSES) {
+    // Limits mirror the site's class-map-layout.ts (CLASS_MAP_*); scripts/kit.test.mjs checks they agree.
+    var classKnown = {};
+    CLASS_IDS.forEach(function (id) {
+      classKnown[id] = "class";
+    });
+    var problems = Array.isArray(sc.problems) ? sc.problems : [];
+    var regionUse = {};
+    if (!problems.length) add('"problems" must be a non-empty array of { "id", "label", "region" }.');
+    problems.forEach(function (p, i) {
+      var where = "problems[" + i + "]";
+      if (!p || typeof p.id !== "string" || !p.id) return add(where + ': "id" is required.');
+      where += ' ("' + p.id + '")';
+      if (classKnown[p.id]) add(where + ": duplicate id (problem ids must differ from each other and from the class ids " + oneOf(CLASS_IDS) + ").");
+      classKnown[p.id] = "problem";
+      if (typeof p.label !== "string" || !p.label || p.label.length > 8) add(where + ': "label" must be 1 to 8 characters (it is drawn on a chip).');
+      if (!CLASS_REGION_ROOM[p.region]) return add(where + ': "region" must be one of ' + oneOf(Object.keys(CLASS_REGION_ROOM)) + ".");
+      regionUse[p.region] = (regionUse[p.region] || 0) + 1;
+      if (regionUse[p.region] === CLASS_REGION_ROOM[p.region] + 1) add('The region "' + p.region + '" has room for ' + CLASS_REGION_ROOM[p.region] + " problems at most.");
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!classKnown[id]) add(where + ': marks refers to unknown class or problem "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of class or problem ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!classKnown[id]) add(where + ': hidden refers to unknown class or problem "' + id + '".');
+          });
+      }
+      if (step.arrows !== undefined) {
+        if (!Array.isArray(step.arrows)) return add(where + ': "arrows" must be an array of { "from", "to" }.');
+        if (step.arrows.length > 6) add(where + ": a map has room for 6 arrows at most.");
+        step.arrows.forEach(function (a, k) {
+          var at = where + ".arrows[" + k + "]";
+          if (!a || classKnown[a.from] !== "problem" || classKnown[a.to] !== "problem") return add(at + ': "from" and "to" must be problem ids.');
+          if (a.from === a.to) add(at + ": an arrow cannot point at its own problem.");
+          if (a.mark !== undefined && MARKS.indexOf(a.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
         });
       }
     });

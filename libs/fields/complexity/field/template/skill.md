@@ -1,32 +1,28 @@
 ---
 name: visualize-__SLUG__
-description: Use when the user asks to visualize, explain or prove the cost of code you wrote or changed and it is __TITLE__, for example "show me why the __TITLE_LOWER__ you wrote scales the way it does". Produces a self-contained HTML page in the CS learning site's style that runs the user's real code on growing inputs, counts the work, and plots it against the complexity classes. TODO: add the code shapes where this class usually shows up.
+description: Use when the user asks where a problem their code solves sits among the complexity classes and it is __TITLE__, for example "show me why the problem you solved is __TITLE_LOWER__". Produces a self-contained HTML page in the CS learning site's style that runs the user's real algorithm, checker or reduction and places the problem on the class map. TODO: add the code shapes where this class usually shows up.
 ---
 
 # Visualize: __TITLE__ (complexity)
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to __TITLE__. The site's lesson ("__FIELD_TITLE__ / __TITLE__") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `__HUE__`, `{{FIELD_NAME}}` = `__FIELD_TITLE__`, `{{CONCEPT_NAME}}` = `__TITLE__`, scenario `kind` = `"growth"`.
+Page settings: `{{FIELD_HUE}}` = `__HUE__`, `{{FIELD_NAME}}` = `__FIELD_TITLE__`, `{{CONCEPT_NAME}}` = `__TITLE__`, scenario `kind` = `"classes"` (or `"graph"` / `"growth"` to run the code itself).
 
 ## 1. Confirm the class
 
-TODO: the code shapes that cause this class, and the ones that look like it but are not.
+TODO: what in the user's code shows the problem is in this class (an algorithm, a checker, a reduction), and what looks like it but is not.
 
-## 2. Choose the unit and the sizes
+## 2. Scenario outline
 
-TODO: what one cell of the grid stands for (a comparison, a call, a slot of memory) and which three or four input sizes to run.
+1. TODO: the problem in plain words, with the code line that answers it.
+2. TODO: the steps of the algorithm, checker or reduction.
+3. TODO: the problem placed on the map, the class in `accent`.
 
-## 3. Scenario outline
+## 3. Points to make
 
-1. TODO: the first run, filled cell by cell, with the code line that does the work.
-2. TODO: the bigger runs, one step each, each landing as a dot.
-3. TODO: the class curve in `accent` through the dots, with a neighbor class for contrast.
+TODO: what is proven and open, and what this means for the user's code.
 
-## 4. Cost to mention
-
-TODO: what the class means at real sizes for this code, and what would move it to a better class.
-
-## 5. Finish
+## Finish
 
 Validate the page and tell the user where it is, as the guide describes.
