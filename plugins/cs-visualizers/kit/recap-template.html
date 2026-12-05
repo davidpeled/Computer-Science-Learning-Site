@@ -1457,6 +1457,99 @@ pre {
   line-height: 1.08;
 }
 
+/* ─────────────────────────── Growth (chart + work grid) ─────────────────────────── */
+
+.kit-growth-stage {
+  display: flex;
+  align-items: center;
+}
+.kit-growth {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .kit-growth.has-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+.kit-growth-title {
+  min-height: 1.25rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.kit-growth-cells {
+  display: grid;
+  gap: 0.3rem;
+}
+.kit-growth-cell {
+  --fill: var(--color-surface);
+  --fg: var(--color-ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--fill);
+  box-shadow: var(--shadow-hairline);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--kit-ms, 0ms) ease, color var(--kit-ms, 0ms) ease;
+}
+.kit-growth-cell[class*="mark-"] { box-shadow: none; }
+.kit-growth-cell.mark-focus { --fill: var(--color-viz-focus); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-change { --fill: var(--color-viz-change); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-settled { --fill: var(--color-viz-settled); --fg: var(--color-on-viz); }
+.kit-growth-cell.mark-accent { --fill: var(--color-viz-accent); --fg: var(--color-accent-ink); }
+.kit-growth-cell.mark-dim { --fill: var(--color-viz-dim); }
+@media (min-width: 640px) {
+  .kit-growth-cells { gap: 0.375rem; }
+  .kit-growth-cell { font-size: 0.75rem; }
+}
+.kit-growth-chart {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.kit-g-gridline { stroke: var(--color-line); stroke-width: 1; }
+.kit-g-axis-line { stroke: var(--color-line-strong); stroke-width: 1; }
+.kit-g-tick { fill: var(--color-ink-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.kit-g-axis { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-threshold line { stroke: var(--color-ink-soft); stroke-width: 1; stroke-dasharray: 3 3; }
+.kit-g-threshold text { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-curve { transition: opacity var(--kit-ms, 0ms) ease; }
+.kit-g-curve path {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--kit-ms, 0ms) ease;
+}
+.kit-g-curve text { fill: var(--color-ink-soft); font-size: 10px; font-weight: 600; }
+.kit-g-curve.mark-focus path { stroke: var(--color-viz-focus); stroke-width: 2.75; }
+.kit-g-curve.mark-change path { stroke: var(--color-viz-change); stroke-width: 2.75; }
+.kit-g-curve.mark-settled path { stroke: var(--color-viz-settled); stroke-width: 2.75; }
+.kit-g-curve.mark-accent path { stroke: var(--color-viz-accent); stroke-width: 2.75; }
+.kit-g-curve.mark-dim path { stroke: color-mix(in oklch, var(--color-ink-muted) 25%, transparent); }
+.kit-g-curve.mark-dim text { fill: var(--color-ink-muted); font-weight: 400; }
+.kit-g-curve[class*="mark-"]:not(.mark-dim) text { fill: var(--color-ink); font-weight: 700; }
+.kit-g-point { fill: var(--color-ink); stroke: var(--color-surface-sunken); stroke-width: 1.5; }
+.kit-g-point.mark-focus { fill: var(--color-viz-focus); }
+.kit-g-point.mark-change { fill: var(--color-viz-change); }
+.kit-g-point.mark-settled { fill: var(--color-viz-settled); }
+.kit-g-point.mark-accent { fill: var(--color-viz-accent); }
+.kit-g-point.mark-dim { fill: color-mix(in oklch, var(--color-ink-muted) 40%, transparent); }
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: {{FIELD_HUE}}">
@@ -1611,6 +1704,8 @@ REPLACE: the real code excerpt for this concept
 var MARKS = ["focus", "change", "settled", "accent", "dim"];
 var NODE_KINDS = ["client", "class", "interface", "object"];
 var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
+// Mirrors GROWTH_FNS in the site's growth-layout.ts; scripts/kit.test.mjs checks they agree.
+var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
 
 function validateScenario(sc) {
   var errors = [];
@@ -1631,8 +1726,9 @@ function validateScenario(sc) {
   var LINEAR = sc.kind === "stack" || sc.kind === "queue";
   var TREE = sc.kind === "tree" || sc.kind === "binary-tree";
   var GRAPH = sc.kind === "graph";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree" or "graph".');
+  var GROWTH = sc.kind === "growth";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph" or "growth".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -1973,6 +2069,83 @@ function validateScenario(sc) {
             if (!graphById[id]) add(where + ': badges refers to unknown node "' + id + '".');
             if (typeof text !== "string" || !text || text.length > 8) add(where + ': the badge for "' + id + '" must be 1 to 8 characters.');
           });
+      }
+    });
+  }
+
+  if (GROWTH) {
+    // Limits mirror the site's growth-layout.ts (GROWTH_*); scripts/kit.test.mjs checks they agree.
+    var chart = sc.chart && typeof sc.chart === "object" && !Array.isArray(sc.chart) ? sc.chart : null;
+    var curveIds = {};
+    if (!chart) add('"chart" must be an object with "xLabel", "yLabel", "xMax", "yMax" and "curves".');
+    else {
+      ["xLabel", "yLabel"].forEach(function (key) {
+        if (typeof chart[key] !== "string" || !chart[key] || chart[key].length > 30) add('chart.' + key + ' must be a short axis title (1 to 30 characters), such as "n (items)".');
+      });
+      ["xMax", "yMax"].forEach(function (key) {
+        if (!isNum(chart[key]) || chart[key] <= 0) add("chart." + key + " must be a number above 0.");
+      });
+      var curves = Array.isArray(chart.curves) ? chart.curves : [];
+      if (!curves.length) add('chart.curves must be a non-empty array.');
+      if (curves.length > 8) add("A chart has room for 8 curves at most; keep the class of the code and one or two neighbors.");
+      curves.forEach(function (c, i) {
+        var where = "chart.curves[" + i + "]";
+        if (!c || typeof c.id !== "string" || !c.id) return add(where + ': "id" is required.');
+        where += ' ("' + c.id + '")';
+        if (curveIds[c.id]) add(where + ": duplicate id.");
+        curveIds[c.id] = true;
+        if (typeof c.label !== "string" || !c.label || c.label.length > 12) add(where + ': "label" must be 1 to 12 characters, such as "n²" or "3n + 8".');
+        if (!Array.isArray(c.terms) || !c.terms.length) return add(where + ': "terms" must be a non-empty array of { "fn", "coef" }.');
+        c.terms.forEach(function (t, k) {
+          if (!t || GROWTH_FUNCTIONS.indexOf(t.fn) < 0) add(where + ".terms[" + k + ']: "fn" must be one of ' + oneOf(GROWTH_FUNCTIONS.map(function (f) { return '"' + f + '"'; })) + ".");
+          if (!t || !isNum(t.coef)) add(where + ".terms[" + k + ']: "coef" must be a number.');
+        });
+      });
+    }
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      var pointIds = {};
+      if (step.points !== undefined && !Array.isArray(step.points)) add(where + ': "points" must be an array.');
+      var points = Array.isArray(step.points) ? step.points : [];
+      if (points.length > 12) add(where + ": a chart has room for 12 points at most.");
+      points.forEach(function (p, k) {
+        var at = where + ".points[" + k + "]";
+        if (!p || typeof p.id !== "string" || !p.id) return add(at + ': "id" is required.');
+        if (pointIds[p.id] || curveIds[p.id]) add(at + ': id "' + p.id + '" must be unique across curves and points.');
+        pointIds[p.id] = true;
+        if (!isNum(p.n) || p.n < 0 || (chart && isNum(chart.xMax) && p.n > chart.xMax)) add(at + ': "n" must be a number from 0 to chart.xMax.');
+        if (!isNum(p.cost) || p.cost < 0) add(at + ': "cost" must be a number of 0 or more (it is drawn at the top edge when above chart.yMax).');
+      });
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!curveIds[id] && !pointIds[id]) add(where + ': marks refers to unknown curve or point "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of curve or point ids.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!curveIds[id] && !pointIds[id]) add(where + ': hidden refers to unknown curve or point "' + id + '".');
+          });
+      }
+      if (step.threshold !== undefined) {
+        var th = step.threshold;
+        if (!th || !isNum(th.n) || th.n < 0 || (chart && isNum(chart.xMax) && th.n > chart.xMax)) add(where + ': threshold.n must be a number from 0 to chart.xMax.');
+        if (!th || typeof th.label !== "string" || !th.label || th.label.length > 12) add(where + ': threshold.label must be 1 to 12 characters, such as "n₀ = 8".');
+      }
+      if (step.grid !== undefined) {
+        var g = step.grid;
+        if (!g || typeof g !== "object" || Array.isArray(g)) return add(where + ': "grid" must be an object with "title" and "cells".');
+        if (typeof g.title !== "string" || !g.title || g.title.length > 60) add(where + ': grid.title must be 1 to 60 characters, such as "n = 8: 28 comparisons".');
+        if (g.cols !== undefined && (!isInt(g.cols) || g.cols < 1 || g.cols > 16)) add(where + ": grid.cols must be a whole number from 1 to 16.");
+        if (!Array.isArray(g.cells)) return add(where + ': grid.cells must be an array (empty when the run is too big to draw).');
+        if (g.cells.length > 64) add(where + ": a grid has room for 64 cells at most; for a bigger run, leave cells empty and say the count in the title.");
+        g.cells.forEach(function (cell, k) {
+          var at = where + ".grid.cells[" + k + "]";
+          if (!cell || typeof cell !== "object" || Array.isArray(cell)) return add(at + " must be an object (use {} for an empty cell).");
+          if (cell.label !== undefined && (typeof cell.label !== "string" || !cell.label || cell.label.length > 4)) add(at + ': "label" must be 1 to 4 characters.');
+          if (cell.mark !== undefined && MARKS.indexOf(cell.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
+        });
       }
     });
   }
@@ -2369,11 +2542,219 @@ function graphLayout(nodes, edges) {
     };
 }
 
+/**
+ * Pure geometry for the growth renderer (a chart of cost against input size, and a grid of work units).
+ * Single source of truth, like the tree and graph layouts:
+ *
+ *  - the site's GrowthChartView and WorkGrid import it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same chart.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every top-level name
+ * is prefixed (GROWTH_, growth) because the kit inlines all geometry files into one scope.
+ *
+ * A curve is a sum of terms, each a coefficient times one of the standard growth functions
+ * (`3n + 8` is `[{ fn: "n", coef: 3 }, { fn: "1", coef: 8 }]`). The chart samples it across
+ * 0..xMax and clips it where it leaves the top of the plot.
+ */
+/** The growth functions a curve can be built from, slowest first. `log n` is log base 2. */
+const GROWTH_FNS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
+/** Limits that keep a chart and its grid readable. They are enforced by the kit's validator. */
+const GROWTH_MAX_CURVES = 8;
+const GROWTH_MAX_POINTS = 12;
+const GROWTH_CURVE_LABEL_MAX = 12;
+const GROWTH_MAX_CELLS = 64;
+const GROWTH_MAX_COLS = 16;
+const GROWTH_CELL_LABEL_MAX = 4;
+const GROWTH_VIEW_W = 320;
+const GROWTH_VIEW_H = 210;
+const GROWTH_PAD_LEFT = 36;
+const GROWTH_PAD_RIGHT = 58;
+const GROWTH_PAD_TOP = 18;
+const GROWTH_PAD_BOTTOM = 30;
+const GROWTH_SAMPLES = 120;
+/** Vertical room one curve label needs, in view-box units. */
+const GROWTH_LABEL_GAP = 11;
+/** Rough width of one label character, in view-box units, to keep labels above the plot apart. */
+const GROWTH_CHAR_W = 5.4;
+function growthLog2(n) {
+    return n <= 1 ? 0 : Math.log2(n);
+}
+/** n! for whole n, and a smooth curve between whole numbers so the chart can sample it. */
+function growthFactorial(n) {
+    if (n <= 1)
+        return 1;
+    const whole = Math.floor(n);
+    let product = 1;
+    for (let k = 2; k <= whole; k++)
+        product *= k;
+    return product * Math.pow(whole + 1, n - whole);
+}
+/** The value of one growth function at n. Throws on an unknown name. */
+function growthValue(fn, n) {
+    switch (fn) {
+        case "1":
+            return 1;
+        case "log n":
+            return growthLog2(n);
+        case "n":
+            return n;
+        case "n log n":
+            return n * growthLog2(n);
+        case "n^2":
+            return n * n;
+        case "n^3":
+            return n * n * n;
+        case "2^n":
+            return Math.pow(2, n);
+        case "n!":
+            return growthFactorial(n);
+        default:
+            throw new Error('Unknown growth function "' + fn + '". Use one of: ' + GROWTH_FNS.join(", ") + ".");
+    }
+}
+/** The cost of a curve at n: the sum of its terms, never below 0. */
+function growthCost(terms, n) {
+    let total = 0;
+    terms.forEach(function (term) {
+        total += term.coef * growthValue(term.fn, n);
+    });
+    return Math.max(0, total);
+}
+/** Up to about `count` round tick values from 0 to max (steps of 1, 2 or 5 times a power of ten). */
+function growthTicks(max, count) {
+    const rough = max / Math.max(1, count);
+    const power = Math.pow(10, Math.floor(Math.log10(rough)));
+    const step = [1, 2, 5, 10].map(function (m) {
+        return m * power;
+    }).find(function (s) {
+        return s >= rough;
+    });
+    const ticks = [];
+    for (let value = 0; value <= max + step * 1e-9; value += step)
+        ticks.push(Math.round(value * 1e6) / 1e6);
+    return ticks;
+}
+/** View-box x of an input size. */
+function growthX(chart, n) {
+    const width = GROWTH_VIEW_W - GROWTH_PAD_LEFT - GROWTH_PAD_RIGHT;
+    return GROWTH_PAD_LEFT + (Math.min(Math.max(n, 0), chart.xMax) / chart.xMax) * width;
+}
+/** View-box y of a cost. Costs above yMax are pinned to the top edge of the plot. */
+function growthY(chart, cost) {
+    const height = GROWTH_VIEW_H - GROWTH_PAD_TOP - GROWTH_PAD_BOTTOM;
+    return GROWTH_VIEW_H - GROWTH_PAD_BOTTOM - (Math.min(Math.max(cost, 0), chart.yMax) / chart.yMax) * height;
+}
+function growthRound(value) {
+    return String(Math.round(value * 10) / 10);
+}
+/** Samples one curve into a path, ending where it leaves the top of the plot. */
+function growthPath(chart, curve) {
+    const parts = [];
+    let last = { n: 0, cost: growthCost(curve.terms, 0) };
+    let exited = false;
+    for (let i = 0; i <= GROWTH_SAMPLES; i++) {
+        const n = (i / GROWTH_SAMPLES) * chart.xMax;
+        const cost = growthCost(curve.terms, n);
+        if (cost > chart.yMax) {
+            // Find where the curve crosses yMax between the last sample and this one, and stop there.
+            let lo = last.n;
+            let hi = n;
+            for (let k = 0; k < 30; k++) {
+                const mid = (lo + hi) / 2;
+                if (growthCost(curve.terms, mid) > chart.yMax)
+                    hi = mid;
+                else
+                    lo = mid;
+            }
+            last = { n: lo, cost: chart.yMax };
+            parts.push((parts.length ? "L" : "M") + growthRound(growthX(chart, lo)) + " " + growthRound(growthY(chart, chart.yMax)));
+            exited = true;
+            break;
+        }
+        last = { n: n, cost: cost };
+        parts.push((parts.length ? "L" : "M") + growthRound(growthX(chart, n)) + " " + growthRound(growthY(chart, cost)));
+    }
+    return { d: parts.join(" "), endX: growthX(chart, last.n), endY: growthY(chart, last.cost), exited: exited };
+}
+/** Everything the chart draws, in view-box units (GROWTH_VIEW_W by GROWTH_VIEW_H). */
+function growthLayout(chart) {
+    const paths = chart.curves.map(function (curve) {
+        const path = growthPath(chart, curve);
+        return {
+            id: curve.id,
+            label: curve.label,
+            d: path.d,
+            labelX: path.exited ? path.endX : path.endX + 5,
+            labelY: path.exited ? GROWTH_PAD_TOP - 5 : path.endY + 3.5,
+            anchor: (path.exited ? "middle" : "start"),
+        };
+    });
+    // Labels at the right edge: keep them at least one line apart, nudging downwards.
+    const side = paths.filter(function (p) {
+        return p.anchor === "start";
+    }).sort(function (a, b) {
+        return a.labelY - b.labelY;
+    });
+    for (let i = 1; i < side.length; i++) {
+        if (side[i].labelY - side[i - 1].labelY < GROWTH_LABEL_GAP)
+            side[i].labelY = side[i - 1].labelY + GROWTH_LABEL_GAP;
+    }
+    // If that pushed the lowest one below the plot, slide the whole column up.
+    const overflow = side.length ? side[side.length - 1].labelY - (GROWTH_VIEW_H - GROWTH_PAD_BOTTOM + 3.5) : 0;
+    if (overflow > 0) {
+        side.forEach(function (p) {
+            p.labelY -= overflow;
+        });
+    }
+    // Labels above the plot: keep them apart sideways, nudging to the right.
+    const above = paths.filter(function (p) {
+        return p.anchor === "middle";
+    }).sort(function (a, b) {
+        return a.labelX - b.labelX;
+    });
+    for (let i = 1; i < above.length; i++) {
+        const prev = above[i - 1];
+        const room = ((prev.label.length + above[i].label.length) / 2) * GROWTH_CHAR_W + 4;
+        if (above[i].labelX - prev.labelX < room)
+            above[i].labelX = prev.labelX + room;
+    }
+    return {
+        width: GROWTH_VIEW_W,
+        height: GROWTH_VIEW_H,
+        left: GROWTH_PAD_LEFT,
+        right: GROWTH_VIEW_W - GROWTH_PAD_RIGHT,
+        top: GROWTH_PAD_TOP,
+        bottom: GROWTH_VIEW_H - GROWTH_PAD_BOTTOM,
+        curves: paths,
+        xTicks: growthTicks(chart.xMax, 4).map(function (value) {
+            return { value: value, at: growthX(chart, value) };
+        }),
+        yTicks: growthTicks(chart.yMax, 4).map(function (value) {
+            return { value: value, at: growthY(chart, value) };
+        }),
+    };
+}
+/** Columns of the work grid: the author's choice, or a near-square grid, never more than GROWTH_MAX_COLS. */
+function growthGridCols(count, cols) {
+    const wanted = cols === undefined ? Math.ceil(Math.sqrt(Math.max(1, count))) : cols;
+    return Math.min(Math.max(1, Math.round(wanted)), GROWTH_MAX_COLS);
+}
+/** A tick value as short text: 1200 → "1.2k", 1000000 → "1M". */
+function growthTickText(value) {
+    if (value >= 1e6)
+        return growthRound(value / 1e6) + "M";
+    if (value >= 1e4)
+        return growthRound(value / 1e3) + "k";
+    return String(value);
+}
+
 /*
  * Player and renderers for standalone concept visualizations.
  * Vanilla JS, no dependencies. Mirrors the site's visualization engine:
  *   scenario (timeline of steps) -> player (play / pause / step / scrub / speed) -> renderer
- * `validateScenario` (validate.cjs) and `endpoints` / `restPoint` (the site's geometry.ts) are inlined above this file by the build.
+ * `validateScenario` (validate.cjs) and the site's geometry files (geometry.ts, the layouts) are inlined above this file by the build.
  */
 
 var EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
@@ -3181,6 +3562,147 @@ function createGraph(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Growth renderer ─────────────────────────── */
+
+/**
+ * Cost against input size (the chart) beside the work of one run (the grid). The chart's axes and curves are
+ * fixed; a step changes which curves show and how they are marked, which runs are dots, a threshold line, and
+ * the grid. The geometry (growthLayout, growthX, growthY, growthGridCols, growthTickText) is the site's own.
+ */
+function createGrowth(stage, sc) {
+  var chart = sc.chart;
+  var layout = growthLayout(chart);
+  var withGrid = sc.steps.some(function (step) {
+    return step.grid !== undefined;
+  });
+  stage.classList.add("kit-growth-stage");
+  var wrap = el("div", "kit-growth" + (withGrid ? " has-grid" : ""));
+  stage.appendChild(wrap);
+
+  var title = null;
+  var cellsBox = null;
+  if (withGrid) {
+    var work = el("div", "kit-growth-work");
+    title = el("p", "kit-growth-title");
+    cellsBox = el("div", "kit-growth-cells");
+    work.appendChild(title);
+    work.appendChild(cellsBox);
+    wrap.appendChild(work);
+  }
+
+  var canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-growth-chart", "aria-hidden": "true" });
+  wrap.appendChild(canvas);
+  function text(x, y, value, cls, anchor) {
+    var node = svg("text", { x: x, y: y, "class": cls, "text-anchor": anchor || "start" });
+    node.textContent = value;
+    canvas.appendChild(node);
+    return node;
+  }
+  layout.yTicks.forEach(function (tick) {
+    canvas.appendChild(svg("line", { x1: layout.left, x2: layout.right, y1: tick.at, y2: tick.at, "class": "kit-g-gridline" }));
+    text(layout.left - 5, tick.at + 3, growthTickText(tick.value), "kit-g-tick", "end");
+  });
+  layout.xTicks.forEach(function (tick) {
+    text(tick.at, layout.bottom + 12, growthTickText(tick.value), "kit-g-tick", "middle");
+  });
+  canvas.appendChild(svg("line", { x1: layout.left, x2: layout.right, y1: layout.bottom, y2: layout.bottom, "class": "kit-g-axis-line" }));
+  canvas.appendChild(svg("line", { x1: layout.left, x2: layout.left, y1: layout.top, y2: layout.bottom, "class": "kit-g-axis-line" }));
+  text((layout.left + layout.right) / 2, layout.height - 3, chart.xLabel, "kit-g-axis", "middle");
+  text(4, layout.top - 6, chart.yLabel, "kit-g-axis");
+
+  var threshold = svg("g", { "class": "kit-g-threshold" });
+  var thresholdLine = svg("line", { y1: layout.top, y2: layout.bottom });
+  var thresholdText = svg("text", { y: layout.bottom - 4 });
+  threshold.appendChild(thresholdLine);
+  threshold.appendChild(thresholdText);
+  canvas.appendChild(threshold);
+
+  var curves = {};
+  layout.curves.forEach(function (c) {
+    var group = svg("g", { "class": "kit-g-curve" });
+    group.appendChild(svg("path", { d: c.d }));
+    var label = svg("text", { x: c.labelX, y: c.labelY, "text-anchor": c.anchor });
+    label.textContent = c.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    curves[c.id] = group;
+  });
+  var dots = svg("g", {});
+  canvas.appendChild(dots);
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    layout.curves.forEach(function (c) {
+      var group = curves[c.id];
+      group.setAttribute("class", "kit-g-curve" + (marks[c.id] ? " mark-" + marks[c.id] : ""));
+      group.style.opacity = hidden[c.id] ? "0" : "1";
+    });
+
+    dots.textContent = "";
+    (step.points || []).forEach(function (p) {
+      var mark = marks[p.id];
+      var dot = svg("circle", {
+        cx: growthX(chart, p.n),
+        cy: growthY(chart, p.cost),
+        r: mark && mark !== "dim" ? 4.5 : 3.5,
+        "class": "kit-g-point" + (mark ? " mark-" + mark : ""),
+      });
+      if (hidden[p.id]) dot.style.opacity = "0";
+      dots.appendChild(dot);
+    });
+
+    if (step.threshold) {
+      var x = growthX(chart, step.threshold.n);
+      thresholdLine.setAttribute("x1", x);
+      thresholdLine.setAttribute("x2", x);
+      thresholdText.setAttribute("x", x + 3);
+      thresholdText.textContent = step.threshold.label;
+      threshold.style.display = "";
+    } else threshold.style.display = "none";
+
+    if (cellsBox) {
+      var grid = step.grid;
+      title.textContent = grid ? grid.title : "\u00a0";
+      cellsBox.textContent = "";
+      if (grid) {
+        var cols = growthGridCols(grid.cells.length, grid.cols);
+        cellsBox.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+        cellsBox.style.maxWidth = cols * 2.5 + "rem";
+        grid.cells.forEach(function (cell) {
+          var node = el("span", "kit-growth-cell" + (cell.mark ? " mark-" + cell.mark : ""), cell.label || "");
+          cellsBox.appendChild(node);
+        });
+      }
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = {};
+      (step.hidden || []).forEach(function (id) {
+        hidden[id] = true;
+      });
+      var shown = chart.curves.filter(function (c) { return !hidden[c.id]; }).map(function (c) { return c.label; });
+      var dotsText = (step.points || []).filter(function (p) { return !hidden[p.id]; }).map(function (p) { return "n = " + p.n + ": " + p.cost; });
+      return (
+        "A chart of " + chart.yLabel + " against " + chart.xLabel + ", n up to " + chart.xMax + ". " +
+        (shown.length ? "Curves: " + shown.join(", ") + ". " : "") +
+        (dotsText.length ? "Measured runs: " + dotsText.join("; ") + ". " : "") +
+        (step.threshold ? "A line marks " + step.threshold.label + " at n = " + step.threshold.n + ". " : "") +
+        (step.grid ? step.grid.title + ". " : "") +
+        step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -3247,6 +3769,7 @@ function initVisualizer(root) {
     : sc.kind === "stack" || sc.kind === "queue" ? createLinear(stage, sc)
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : sc.kind === "graph" ? createGraph(stage, sc)
+    : sc.kind === "growth" ? createGrowth(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

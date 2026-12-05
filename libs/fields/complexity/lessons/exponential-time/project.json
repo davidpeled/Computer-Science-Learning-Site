@@ -1,0 +1,15 @@
+{
+  "name": "lesson-exponential-time",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/complexity/lessons/exponential-time/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:complexity"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
