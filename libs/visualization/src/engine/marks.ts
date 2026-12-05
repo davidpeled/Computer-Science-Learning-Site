@@ -22,6 +22,18 @@ export const vizMarkFill: Record<VizMark | "idle", string> = {
   dim: "bg-viz-dim",
 };
 
+/**
+ * Text classes for a label drawn on a mark's fill. Amber, coral and teal are light fills, so they take
+ * dark text (`on-viz`); the field accent is a deep fill, so it takes its own `accent-ink`. Both pass WCAG AA.
+ */
+export const vizMarkText: Record<VizMark, string> = {
+  focus: "text-on-viz",
+  change: "text-on-viz",
+  settled: "text-on-viz",
+  accent: "text-accent-ink",
+  dim: "text-on-viz",
+};
+
 /** Ring/outline classes per mark, for outlined shapes such as diagram nodes. */
 export const vizMarkRing: Record<VizMark | "idle", string> = {
   idle: "ring-line-strong",

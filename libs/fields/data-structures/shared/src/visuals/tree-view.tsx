@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, type VizMark } from "@cs/visualization";
+import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
 import { describeTree, labelOf, type TreeFrame, type TreeShape } from "../domain/tree-frame";
 import { treeEdgeMark, treeLayout } from "./tree-layout";
 
@@ -81,7 +81,7 @@ export function TreeViewStatic({
           const body = cn(
             "tabular flex size-full items-center justify-center text-xs font-semibold sm:text-sm",
             layout.round ? "rounded-full" : "rounded-control",
-            mark ? "text-on-viz" : "text-ink",
+            mark ? vizMarkText[mark] : "text-ink",
             vizMarkFill[mark ?? "idle"],
             onSelect && "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           );
@@ -147,7 +147,7 @@ export function TreeViewStatic({
                   aria-hidden
                   className={cn(
                     "tabular inline-flex h-7 min-w-7 items-center justify-center rounded-control px-2 text-sm font-semibold",
-                    mark ? "text-on-viz" : "text-ink",
+                    mark ? vizMarkText[mark] : "text-ink",
                     vizMarkFill[mark ?? "idle"],
                   )}
                   style={color}

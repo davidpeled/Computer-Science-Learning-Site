@@ -1,5 +1,5 @@
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, type VizMark } from "@cs/visualization";
+import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
 import { idsOf, itemsById, labelList, type LinearFrame } from "../domain/linear-frame";
 import { moveStyle } from "./linear-motion";
 import { PERSON_H, PERSON_W, QUEUE_STAGE_RATIO, QUEUE_TAG_H, queueLayout } from "./linear-layout";
@@ -95,7 +95,7 @@ function Person({ label, mark, ms }: { label: string; mark: VizMark | undefined;
       <span
         className={cn(
           "tabular flex w-full flex-1 items-center justify-center rounded-t-[45%] rounded-b-control text-xs font-semibold sm:text-sm",
-          mark ? "text-on-viz" : "text-ink",
+          mark ? vizMarkText[mark] : "text-ink",
           fill,
         )}
         style={color}
