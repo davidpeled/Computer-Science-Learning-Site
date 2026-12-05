@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill } from "@cs/visualization";
+import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText } from "@cs/visualization";
 import type { BucketFrame } from "../domain/bucket-frame";
 import { BUCKET_CHIP_H, BUCKET_CHIP_W, BUCKET_STAGE_RATIO, bucketLayout } from "./bucket-layout";
 
@@ -59,7 +59,7 @@ export function BucketViewStatic({ frame, className }: { frame: BucketFrame; cla
             key={item.id}
             className={cn(
               "tabular absolute top-0 left-0 flex items-center justify-center rounded-control text-xs font-semibold sm:text-sm",
-              mark ? "text-on-viz" : "text-ink",
+              mark ? vizMarkText[mark] : "text-ink",
               vizMarkFill[mark ?? "idle"],
             )}
             style={{

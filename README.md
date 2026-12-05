@@ -2,10 +2,12 @@
 
 [![CI](https://github.com/davidpeled/Computer-Science-Learning-Site/actions/workflows/ci.yml/badge.svg)](https://github.com/davidpeled/Computer-Science-Learning-Site/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/live%20site-GitHub%20Pages-2ea44f)](https://davidpeled.github.io/Computer-Science-Learning-Site/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/davidpeled/Computer-Science-Learning-Site/badge)](https://scorecard.dev/viewer/?uri=github.com/davidpeled/Computer-Science-Learning-Site)
 
 Free, visual lessons that explain computer science by playing each idea out one step at a time. It's a pure client-side React app with no backend and no accounts.
 
-**Live site: https://davidpeled.github.io/Computer-Science-Learning-Site/**
+**Live site: [davidpeled.github.io/Computer-Science-Learning-Site](https://davidpeled.github.io/Computer-Science-Learning-Site/)**
 
 ![The home page: "Watch computer science happen." next to an animated bar chart](docs/screenshots/home.png)
 
@@ -44,6 +46,7 @@ pnpm build               # static site in dist/
 pnpm preview             # serve the build locally
 pnpm check               # typecheck + lint (with architecture boundaries) + tests + build, only for projects your change affects
 pnpm check:all           # the same for every project
+pnpm e2e                 # build, then smoke + accessibility tests (axe, light and dark) on every published page
 pnpm graph               # the project graph
 
 pnpm build:kit            # regenerate the visualizer kit after changing tokens or tools/visualizer-kit
@@ -59,7 +62,7 @@ New topics start in the `drafts` list of the field lib's `src/topics.ts`. They'r
 
 ## Deploying
 
-Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. The workflow builds with the Pages base path and copies `index.html` to `404.html`, so deep links like `/algorithms/bubble-sort` load. One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**.
+The site is published at **https://davidpeled.github.io/Computer-Science-Learning-Site/**. Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. The workflow builds with the Pages base path and copies `index.html` to `404.html`, so deep links like `/algorithms/bubble-sort` load. One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**.
 
 `dist/` is a plain static single-page app, so any other static host works too (Netlify, Vercel, Cloudflare Pages, S3). Configure it to serve `index.html` for unknown paths. For example, Netlify uses `/* /index.html 200` in `_redirects`.
 

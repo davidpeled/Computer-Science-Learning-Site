@@ -23,6 +23,20 @@ export type CodeLanguage = keyof typeof loaders | "pseudo";
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
+/**
+ * github-light-default's comment gray (#6e7781) is 4.46:1 on our code surface, just under WCAG AA's 4.5:1.
+ * Swap in GitHub's darker muted gray, which keeps the look and passes (the e2e axe check holds us to it).
+ * Keep tools/visualizer-kit/components.css (--syn-c) in step.
+ */
+function readableComments<T extends { tokenColors?: { settings: { foreground?: string } }[] }>(theme: T): T {
+  return {
+    ...theme,
+    tokenColors: theme.tokenColors?.map((rule) =>
+      rule.settings.foreground?.toLowerCase() === "#6e7781" ? { ...rule, settings: { ...rule.settings, foreground: "#59636e" } } : rule,
+    ),
+  };
+}
+
 function getHighlighter() {
   highlighter ??= (async () => {
     const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
@@ -30,7 +44,7 @@ function getHighlighter() {
       import("shiki/engine/javascript"),
     ]);
     return createHighlighterCore({
-      themes: [import("shiki/themes/github-light.mjs"), import("shiki/themes/github-dark.mjs")],
+      themes: [import("shiki/themes/github-light-default.mjs").then(({ default: theme }) => readableComments(theme)), import("shiki/themes/github-dark-default.mjs")],
       langs: [],
       engine: createJavaScriptRegexEngine(),
     });
@@ -52,7 +66,7 @@ export async function highlightCode(code: string, lang: CodeLanguage): Promise<s
   const html = shiki.codeToHtml(code.trimEnd(), {
     // Pseudocode reads best as plain text with the same line treatment.
     lang: lang === "pseudo" ? "text" : lang,
-    themes: { light: "github-light", dark: "github-dark" },
+    themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
     transformers: [
       {
@@ -74,7 +88,8 @@ export function plainCodeHtml(code: string): string {
     .split("\n")
     .map((line, i) => `<span class="line" data-line="${i + 1}">${escape(line)}</span>`)
     .join("\n");
-  return `<pre class="shiki"><code>${lines}</code></pre>`;
+  // tabindex: a scrollable block must be reachable by keyboard (Shiki adds the same to its output).
+  return `<pre class="shiki" tabindex="0"><code>${lines}</code></pre>`;
 }
 
 /** Highlighted HTML for `code`; plain text first, colors once loaded. */
