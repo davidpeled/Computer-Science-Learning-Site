@@ -4,6 +4,7 @@ import { designPatterns } from "@cs/design-patterns";
 import { dataStructures } from "@cs/data-structures";
 import { softwareDesign } from "@cs/software-design";
 import { complexity } from "@cs/complexity";
+import { automata } from "@cs/automata";
 // @new-field-import
 
 /**
@@ -18,6 +19,7 @@ export const fields: readonly Field[] = [
   dataStructures,
   softwareDesign,
   complexity,
+  automata,
   // @new-field
 ];
 

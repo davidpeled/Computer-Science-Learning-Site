@@ -1,0 +1,15 @@
+{
+  "name": "automata-shared",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/automata/shared/src",
+  "projectType": "library",
+  "tags": [
+    "type:field-shared",
+    "field:automata"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

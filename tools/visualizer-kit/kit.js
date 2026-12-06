@@ -1063,6 +1063,196 @@ var ICONS = {
   pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/>',
 };
 
+function createAutomaton(stage, sc) {
+  var states = sc.states || [];
+  var transitions = sc.transitions || [];
+  var layout = automatonLayout(states, transitions);
+  stage.classList.add("kit-automaton-stage");
+  var wrap = el("div", "kit-automaton");
+  stage.appendChild(wrap);
+  var labels = {};
+  states.forEach(function (s) {
+    labels[s.id] = s.label;
+  });
+
+  var canvas = null;
+  var starts = [];
+  var edges = [];
+  var pills = [];
+  var nodes = {};
+  var badges = {};
+  if (states.length) {
+    var box = el("div", "kit-automaton-scroll");
+    canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-automaton-map", "aria-hidden": "true" });
+    box.appendChild(canvas);
+    wrap.appendChild(box);
+    layout.starts.forEach(function (start) {
+      var g = svg("g", { "class": "kit-fa-arrow" });
+      g.appendChild(svg("path", { d: start.path }));
+      g.appendChild(svg("polygon", { points: start.head }));
+      canvas.appendChild(g);
+      starts.push({ id: start.id, node: g });
+    });
+    layout.edges.forEach(function (edge) {
+      var g = svg("g", { "class": "kit-fa-arrow" });
+      g.appendChild(svg("path", { d: edge.path }));
+      g.appendChild(svg("polygon", { points: edge.head }));
+      canvas.appendChild(g);
+      edges.push({ edge: edge, node: g });
+    });
+    // Labels after every arrow, so no line crosses a label.
+    transitions.forEach(function (t, i) {
+      var edge = layout.edges[i];
+      var g = svg("g", { "class": "kit-fa-pill" });
+      g.appendChild(svg("rect", { x: edge.lx - edge.lw / 2, y: edge.ly - 9, width: edge.lw, height: 18, rx: 9 }));
+      var text = svg("text", { x: edge.lx, y: edge.ly + 4.5, "text-anchor": "middle" });
+      text.textContent = t.label;
+      g.appendChild(text);
+      canvas.appendChild(g);
+      pills.push({ edge: edge, node: g });
+    });
+    states.forEach(function (s, i) {
+      var spot = layout.states[i];
+      var g = svg("g", { "class": "kit-fa-state" });
+      g.appendChild(svg("circle", { cx: spot.cx, cy: spot.cy, r: layout.r, "class": "kit-fa-disc" }));
+      if (s.accept) g.appendChild(svg("circle", { cx: spot.cx, cy: spot.cy, r: layout.r - 4, "class": "kit-fa-ring" }));
+      var text = svg("text", { x: spot.cx, y: spot.cy + 5, "text-anchor": "middle", "class": s.label.length > 3 ? "is-long" : "" });
+      text.textContent = s.label;
+      g.appendChild(text);
+      var note = svg("g", { "class": "kit-fa-badge" });
+      note.appendChild(svg("rect", { y: spot.by - 8.5, height: 17, rx: 8.5 }));
+      var noteText = svg("text", { x: spot.bx + (spot.anchor === "start" ? 4 : spot.anchor === "end" ? -4 : 0), y: spot.by + 4, "text-anchor": spot.anchor });
+      note.appendChild(noteText);
+      g.appendChild(note);
+      canvas.appendChild(g);
+      nodes[s.id] = g;
+      badges[s.id] = { node: note, rect: note.firstChild, text: noteText, spot: spot };
+    });
+  }
+
+  var bottom = el("div", "kit-fa-bottom");
+  var tapeBox = el("div", "kit-fa-tape");
+  var result = el("span", "kit-fa-result");
+  bottom.appendChild(tapeBox);
+  bottom.appendChild(result);
+  wrap.appendChild(bottom);
+
+  function drawTape(tape) {
+    tapeBox.textContent = "";
+    if (!tape) return;
+    var cells = tape.cells || [];
+    if (tape.label) tapeBox.appendChild(el("span", "kit-fa-tape-label", tape.label));
+    var grid = el("div", "kit-fa-cells");
+    grid.style.gridTemplateColumns = "repeat(" + (cells.length + 1) + ", 2rem)";
+    if (!cells.length) {
+      var empty = el("span", "kit-fa-cell is-empty", "ε");
+      empty.style.gridColumn = "1";
+      grid.appendChild(empty);
+    }
+    cells.forEach(function (cell, i) {
+      var c = el("span", "kit-fa-cell", cell);
+      var mark = (tape.marks || {})[i];
+      if (mark) c.classList.add("mark-" + mark);
+      c.style.gridColumn = String(i + 1);
+      c.style.gridRow = "1";
+      grid.appendChild(c);
+    });
+    if (tape.head !== undefined) {
+      var done = tape.head >= cells.length;
+      var head = el("span", "kit-fa-head", done ? "end" : "▲");
+      head.style.gridColumn = String((done ? cells.length : tape.head) + 1);
+      head.style.gridRow = "2";
+      grid.appendChild(head);
+    }
+    (tape.groups || []).forEach(function (group) {
+      var g = el("span", "kit-fa-group" + (group.mark ? " mark-" + group.mark : ""), group.label);
+      g.style.gridColumn = group.from + 1 + " / " + (group.to + 2);
+      g.style.gridRow = "3";
+      grid.appendChild(g);
+    });
+    tapeBox.appendChild(grid);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var edgeMarks = step.edgeMarks || {};
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    starts.forEach(function (start) {
+      start.node.style.opacity = hidden[start.id] ? "0" : "";
+    });
+    edges.forEach(function (item, i) {
+      var e = item.edge;
+      var mark = edgeMarks[e.id];
+      var gone = hidden[e.id] || hidden[e.from] || hidden[e.to];
+      item.node.setAttribute("class", "kit-fa-arrow" + (mark ? " mark-" + mark : ""));
+      item.node.style.opacity = gone ? "0" : "";
+      pills[i].node.setAttribute("class", "kit-fa-pill" + (mark ? " mark-" + mark : ""));
+      pills[i].node.style.opacity = gone ? "0" : "";
+    });
+    states.forEach(function (s) {
+      var mark = marks[s.id];
+      nodes[s.id].setAttribute("class", "kit-fa-state" + (mark ? " mark-" + mark : ""));
+      nodes[s.id].style.opacity = hidden[s.id] ? "0" : "";
+      var text = (step.badges || {})[s.id];
+      var b = badges[s.id];
+      b.node.style.visibility = text === undefined ? "hidden" : "visible";
+      b.text.textContent = text === undefined ? "" : text;
+      var w = 8 + (text || "").length * 6.6;
+      b.rect.setAttribute("width", w);
+      b.rect.setAttribute("x", b.spot.bx - (b.spot.anchor === "start" ? 0 : b.spot.anchor === "end" ? 1 : 0.5) * w);
+    });
+    drawTape(step.tape);
+    if (step.result) {
+      result.style.display = "";
+      result.className = "kit-fa-result" + (step.result.accepted ? " is-accepted" : "");
+      result.textContent = (step.result.accepted ? "✓ " : "✕ ") + (step.result.text || (step.result.accepted ? "Accepted" : "Rejected"));
+    } else {
+      result.style.display = "none";
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = {};
+      (step.hidden || []).forEach(function (id) {
+        hidden[id] = true;
+      });
+      var parts = [];
+      var shown = states.filter(function (s) {
+        return !hidden[s.id];
+      });
+      if (shown.length) {
+        parts.push("A machine with " + shown.length + " " + (shown.length === 1 ? "state" : "states") + ".");
+        var startNames = shown.filter(function (s) { return s.start; }).map(function (s) { return s.label; });
+        if (startNames.length) parts.push("Start: " + startNames.join(", ") + ".");
+        var acc = shown.filter(function (s) { return s.accept; }).map(function (s) { return s.label; });
+        if (acc.length) parts.push("Accepting: " + acc.join(", ") + ".");
+        var arrows = transitions
+          .filter(function (t) {
+            return !hidden[t.from] && !hidden[t.to] && !hidden[automatonEdgeId(t.from, t.to)];
+          })
+          .map(function (t) {
+            return labels[t.from] + " to " + labels[t.to] + " on " + t.label;
+          });
+        if (arrows.length) parts.push("Transitions: " + arrows.join("; ") + ".");
+      }
+      if (step.tape) {
+        var cells = step.tape.cells || [];
+        parts.push((step.tape.label || "Tape") + ": " + (cells.length ? cells.join(" ") : "empty") + ".");
+        if (step.tape.head !== undefined) parts.push(step.tape.head >= cells.length ? "All of it has been read." : "Next to read: position " + (step.tape.head + 1) + ", " + cells[step.tape.head] + ".");
+      }
+      if (step.result) parts.push((step.result.text || (step.result.accepted ? "Accepted" : "Rejected")) + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -1121,6 +1311,7 @@ function initVisualizer(root) {
     : sc.kind === "graph" ? createGraph(stage, sc)
     : sc.kind === "growth" ? createGrowth(stage, sc)
     : sc.kind === "classes" ? createClasses(stage, sc)
+    : sc.kind === "automaton" ? createAutomaton(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

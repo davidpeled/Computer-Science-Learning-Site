@@ -1,0 +1,15 @@
+{
+  "name": "automata",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/automata/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:automata"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

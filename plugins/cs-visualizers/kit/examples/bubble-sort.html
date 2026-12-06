@@ -1610,6 +1610,152 @@ pre {
 .kit-cm-arrow.mark-accent line, .kit-cm-arrow.mark-accent polygon { stroke: var(--color-viz-accent); fill: var(--color-viz-accent); }
 .kit-cm-arrow.mark-dim { opacity: 0.4; }
 
+/* Automaton renderer: states, labeled arrows, a tape and a verdict (geometry from the site's automaton-layout.ts) */
+.kit-automaton-stage {
+  display: flex;
+  align-items: center;
+}
+.kit-automaton {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+.kit-automaton-scroll {
+  width: 100%;
+}
+.kit-automaton-map {
+  display: block;
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  margin: 0 auto;
+}
+.kit-fa-arrow,
+.kit-fa-pill,
+.kit-fa-state {
+  transition: opacity var(--kit-ms, 0ms) ease;
+}
+.kit-fa-arrow path { fill: none; stroke: var(--color-ink-soft); stroke-width: 1.75; stroke-linecap: round; transition: stroke var(--kit-ms, 0ms) ease; }
+.kit-fa-arrow polygon { fill: var(--color-ink-soft); stroke: var(--color-ink-soft); stroke-width: 1; stroke-linejoin: round; transition: fill var(--kit-ms, 0ms) ease, stroke var(--kit-ms, 0ms) ease; }
+.kit-fa-arrow[class*="mark-"]:not(.mark-dim) path { stroke-width: 3; }
+.kit-fa-arrow.mark-focus path, .kit-fa-arrow.mark-focus polygon { stroke: var(--color-viz-focus); fill: var(--color-viz-focus); }
+.kit-fa-arrow.mark-change path, .kit-fa-arrow.mark-change polygon { stroke: var(--color-viz-change); fill: var(--color-viz-change); }
+.kit-fa-arrow.mark-settled path, .kit-fa-arrow.mark-settled polygon { stroke: var(--color-viz-settled); fill: var(--color-viz-settled); }
+.kit-fa-arrow.mark-accent path, .kit-fa-arrow.mark-accent polygon { stroke: var(--color-viz-accent); fill: var(--color-viz-accent); }
+.kit-fa-arrow.mark-dim path, .kit-fa-arrow.mark-dim polygon { stroke: color-mix(in oklch, var(--color-ink-muted) 30%, transparent); fill: color-mix(in oklch, var(--color-ink-muted) 30%, transparent); }
+.kit-fa-arrow.mark-dim path { fill: none; }
+.kit-fa-pill rect { fill: var(--color-surface); stroke: var(--color-line); stroke-width: 1; transition: fill var(--kit-ms, 0ms) ease; }
+.kit-fa-pill text { fill: var(--color-ink); font-size: 13px; font-weight: 600; }
+.kit-fa-pill.mark-focus rect { fill: var(--color-viz-focus); stroke: var(--color-viz-focus); }
+.kit-fa-pill.mark-change rect { fill: var(--color-viz-change); stroke: var(--color-viz-change); }
+.kit-fa-pill.mark-settled rect { fill: var(--color-viz-settled); stroke: var(--color-viz-settled); }
+.kit-fa-pill.mark-accent rect { fill: var(--color-viz-accent); stroke: var(--color-viz-accent); }
+.kit-fa-pill.mark-focus text, .kit-fa-pill.mark-change text, .kit-fa-pill.mark-settled text { fill: var(--color-on-viz); }
+.kit-fa-pill.mark-accent text { fill: var(--color-accent-ink); }
+.kit-fa-pill.mark-dim text { fill: var(--color-ink-muted); }
+.kit-fa-disc { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1.75; transition: fill var(--kit-ms, 0ms) ease, stroke var(--kit-ms, 0ms) ease; }
+.kit-fa-ring { fill: none; stroke: var(--color-line-strong); stroke-width: 1.5; }
+.kit-fa-state > text { fill: var(--color-ink); font-size: 14px; font-weight: 600; }
+.kit-fa-state > text.is-long { font-size: 12px; }
+.kit-fa-state[class*="mark-"]:not(.mark-dim) .kit-fa-disc { stroke-width: 2.5; }
+.kit-fa-state.mark-focus .kit-fa-disc { fill: var(--color-viz-focus); stroke: var(--color-viz-focus); }
+.kit-fa-state.mark-change .kit-fa-disc { fill: var(--color-viz-change); stroke: var(--color-viz-change); }
+.kit-fa-state.mark-settled .kit-fa-disc { fill: var(--color-viz-settled); stroke: var(--color-viz-settled); }
+.kit-fa-state.mark-accent .kit-fa-disc { fill: var(--color-viz-accent); stroke: var(--color-viz-accent); }
+.kit-fa-state.mark-focus .kit-fa-ring, .kit-fa-state.mark-change .kit-fa-ring, .kit-fa-state.mark-settled .kit-fa-ring { stroke: color-mix(in oklch, var(--color-on-viz) 60%, transparent); }
+.kit-fa-state.mark-accent .kit-fa-ring { stroke: color-mix(in oklch, var(--color-accent-ink) 70%, transparent); }
+.kit-fa-state.mark-focus > text, .kit-fa-state.mark-change > text, .kit-fa-state.mark-settled > text { fill: var(--color-on-viz); }
+.kit-fa-state.mark-accent > text { fill: var(--color-accent-ink); }
+.kit-fa-state.mark-dim { opacity: 0.55; }
+.kit-fa-state.mark-dim .kit-fa-disc { stroke: var(--color-line); }
+.kit-fa-state.mark-dim > text { fill: var(--color-ink-muted); }
+.kit-fa-badge rect { fill: var(--color-surface-sunken); stroke: var(--color-line); stroke-width: 1; }
+.kit-fa-badge text { fill: var(--color-ink-soft); font-size: 11.5px; font-weight: 600; }
+.kit-fa-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.kit-fa-tape {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-x: auto;
+}
+.kit-fa-tape-label {
+  margin-top: 0.5rem;
+  flex-shrink: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-fa-cells {
+  display: grid;
+  gap: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+.kit-fa-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--kit-ms, 0ms) ease, color var(--kit-ms, 0ms) ease;
+}
+.kit-fa-cell.is-empty { color: var(--color-ink-muted); font-weight: 400; box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-fa-cell.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); box-shadow: none; }
+.kit-fa-cell.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); box-shadow: none; }
+.kit-fa-cell.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+.kit-fa-cell.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); box-shadow: none; }
+.kit-fa-cell.mark-dim { background: var(--color-surface-sunken); color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-fa-head {
+  display: flex;
+  justify-content: center;
+  height: 1rem;
+  color: var(--color-ink-soft);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.kit-fa-group {
+  display: flex;
+  justify-content: center;
+  margin: 0 0.125rem;
+  padding-top: 0.125rem;
+  border-top: 2px solid var(--color-ink-soft);
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-fa-group.mark-focus { border-color: var(--color-viz-focus); color: var(--color-ink); }
+.kit-fa-group.mark-change { border-color: var(--color-viz-change); color: var(--color-ink); }
+.kit-fa-group.mark-settled { border-color: var(--color-viz-settled); color: var(--color-ink); }
+.kit-fa-group.mark-accent { border-color: var(--color-viz-accent); color: var(--color-accent); }
+.kit-fa-group.mark-dim { border-color: var(--color-line); color: var(--color-ink-muted); }
+.kit-fa-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-fa-result.is-accepted { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 262">
@@ -1950,8 +2096,9 @@ function validateScenario(sc) {
   var GRAPH = sc.kind === "graph";
   var GROWTH = sc.kind === "growth";
   var CLASSES = sc.kind === "classes";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth" or "classes".');
+  var AUTOMATON = sc.kind === "automaton";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes" or "automaton".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -2417,6 +2564,94 @@ function validateScenario(sc) {
           if (a.mark !== undefined && MARKS.indexOf(a.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
         });
       }
+    });
+  }
+
+  if (AUTOMATON) {
+    // Limits mirror the site's automaton-layout.ts (AUTOMATON_*); scripts/kit.test.mjs checks they agree.
+    var faStates = Array.isArray(sc.states) ? sc.states : [];
+    var faTransitions = Array.isArray(sc.transitions) ? sc.transitions : [];
+    var faById = {};
+    var faEdges = {};
+    var SIDES = ["above", "below", "left", "right"];
+    if (sc.states !== undefined && !Array.isArray(sc.states)) add('"states" must be an array (empty for a page that only shows strings on a tape).');
+    if (faStates.length > 12) add("An automaton page has room for 12 states at most; draw the part that matters.");
+    if (faTransitions.length > 22) add("An automaton page has room for 22 transitions at most; put every symbol between two states on one arrow.");
+    faStates.forEach(function (s, i) {
+      var where = "states[" + i + "]";
+      if (!s || typeof s.id !== "string" || !/^[A-Za-z0-9_]+$/.test(s.id)) return add(where + ': "id" is required: letters, digits and underscores.');
+      where += ' ("' + s.id + '")';
+      if (faById[s.id]) add(where + ": duplicate id.");
+      faById[s.id] = s;
+      if (typeof s.label !== "string" || !s.label || s.label.length > 4) add(where + ': "label" must be 1 to 4 characters (it is drawn inside the state).');
+      if (!isNum(s.x) || !isNum(s.y) || s.x < 9 || s.x > 94 || s.y < 14 || s.y > 86) add(where + ': "x" must be 9 to 94 and "y" 14 to 86 (percent of the stage).');
+      if (s.accept !== undefined && typeof s.accept !== "boolean") add(where + ': "accept" must be true or false.');
+      if (s.start !== undefined && typeof s.start !== "boolean") add(where + ': "start" must be true or false.');
+      if (s.badge !== undefined && SIDES.indexOf(s.badge) < 0) add(where + ': "badge" must be one of ' + oneOf(SIDES) + ".");
+    });
+    faTransitions.forEach(function (t, i) {
+      var where = "transitions[" + i + "]";
+      if (!t || typeof t.from !== "string" || typeof t.to !== "string") return add(where + ': "from" and "to" must be state ids.');
+      if (!faById[t.from] || !faById[t.to]) return add(where + ": names a state that does not exist.");
+      var key = t.from + ">" + t.to;
+      if (faEdges[key]) add(where + ': the arrow "' + key + '" is listed twice: put every symbol on one arrow ("a, b").');
+      faEdges[key] = t;
+      if (typeof t.label !== "string" || !t.label || t.label.length > 7) add(where + ': "label" must be 1 to 7 characters, such as "a", "0, 1" or "ε".');
+      if (t.bend !== undefined && (!isNum(t.bend) || Math.abs(t.bend) > 45)) add(where + ': "bend" must be a number from -45 to 45.');
+      if (t.loop !== undefined && (t.from !== t.to || SIDES.indexOf(t.loop) < 0)) add(where + ': "loop" is only for an arrow from a state to itself, and must be one of ' + oneOf(SIDES) + ".");
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!faById[id]) add(where + ': marks refers to unknown state "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.edgeMarks || {}).forEach(function (id) {
+        if (!faEdges[id]) add(where + ': edgeMarks refers to unknown transition "' + id + '" (write it as "from>to").');
+        if (MARKS.indexOf(step.edgeMarks[id]) < 0) add(where + ': mark for transition "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of state ids and "from>to" transitions.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!faById[id] && !faEdges[id]) add(where + ': hidden refers to "' + id + '", which is not a state or a transition.');
+          });
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of state id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!faById[id]) add(where + ': badges refers to unknown state "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 10) add(where + ': the badge for "' + id + '" must be 1 to 10 characters.');
+          });
+      }
+      var tape = step.tape;
+      if (tape !== undefined) {
+        if (!tape || typeof tape !== "object" || !Array.isArray(tape.cells)) return add(where + ': "tape" must be an object with "cells", an array of symbols.');
+        if (tape.cells.length > 16) add(where + ": the tape has room for 16 cells at most.");
+        tape.cells.forEach(function (cell, n) {
+          if (typeof cell !== "string" || !cell || cell.length > 3) add(where + ": tape cell " + n + " must be 1 to 3 characters.");
+        });
+        if (tape.label !== undefined && (typeof tape.label !== "string" || tape.label.length > 12)) add(where + ': the tape "label" must be a short word such as "Input".');
+        if (tape.head !== undefined && (!isInt(tape.head) || tape.head < 0 || tape.head > tape.cells.length)) add(where + ': "head" must be a cell index, or the number of cells once everything is read.');
+        Object.keys(tape.marks || {}).forEach(function (key) {
+          var n = Number(key);
+          if (!isInt(n) || n < 0 || n >= tape.cells.length) add(where + ": the tape marks a cell " + key + " that does not exist.");
+          if (MARKS.indexOf(tape.marks[key]) < 0) add(where + ": mark for tape cell " + key + " must be one of " + oneOf(MARKS) + ".");
+        });
+        (Array.isArray(tape.groups) ? tape.groups : []).forEach(function (g, n) {
+          if (!g || !isInt(g.from) || !isInt(g.to) || g.from < 0 || g.to < g.from || g.to >= tape.cells.length) add(where + ": tape group " + n + ' must cover cells "from" to "to" that exist.');
+          if (!g || typeof g.label !== "string" || !g.label || g.label.length > 8) add(where + ": tape group " + n + ' needs a "label" of 1 to 8 characters, such as "x".');
+          if (g && g.mark !== undefined && MARKS.indexOf(g.mark) < 0) add(where + ": the mark of tape group " + n + " must be one of " + oneOf(MARKS) + ".");
+        });
+      }
+      if (step.result !== undefined) {
+        if (!step.result || typeof step.result.accepted !== "boolean") add(where + ': "result" must be { "accepted": true or false }, with an optional "text".');
+        else if (step.result.text !== undefined && (typeof step.result.text !== "string" || !step.result.text || step.result.text.length > 20)) add(where + ': the result "text" must be a short phrase such as "Not in L".');
+      }
+      if (!faStates.length && !step.tape) add(where + ": a page without states must show a tape in every step.");
     });
   }
 
@@ -3175,6 +3410,187 @@ function classMapArrow(from, to) {
     })
         .join(" ");
     return { x1: round(x1), y1: round(y1), x2: round(baseX), y2: round(baseY), head: head };
+}
+
+/**
+ * Pure geometry for the automaton renderer: states as circles (a double ring for an accepting state, a short
+ * arrow into the start state) and transitions as arrows with their symbols on them. Single source of truth,
+ * like the graph and class map layouts:
+ *
+ *  - the site's AutomatonView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same machine.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export interface` /
+ * `export const` declarations (the build strips the `export` keywords). Every top-level name
+ * is prefixed (AUTOMATON_, automaton) because the kit inlines all geometry files into one scope.
+ *
+ * The author places each state (x and y in percent of the stage), as for a graph. A transition is a straight
+ * arrow unless it has a `bend`, or its reverse is also drawn (then both bow apart). A transition from a state
+ * to itself is a loop on the side the author picks.
+ */
+/** Limits that keep a machine readable. They are enforced by the kit's validator. */
+const AUTOMATON_MAX_STATES = 12;
+const AUTOMATON_MAX_TRANSITIONS = 22;
+const AUTOMATON_STATE_LABEL_MAX = 4;
+const AUTOMATON_SYMBOL_LABEL_MAX = 7;
+const AUTOMATON_BADGE_MAX = 10;
+const AUTOMATON_MAX_BEND = 45;
+/** Where a state may sit, in percent of the stage, so it (and the start arrow, and a loop) stays inside. */
+const AUTOMATON_X_MIN = 9;
+const AUTOMATON_X_MAX = 94;
+const AUTOMATON_Y_MIN = 14;
+const AUTOMATON_Y_MAX = 86;
+/** Limits of the tape under the machine. */
+const AUTOMATON_TAPE_MAX = 16;
+const AUTOMATON_CELL_MAX = 3;
+const AUTOMATON_GROUP_LABEL_MAX = 8;
+const AUTOMATON_W = 480;
+const AUTOMATON_H = 270;
+const AUTOMATON_R = 18;
+const AUTOMATON_RING_GAP = 4;
+const AUTOMATON_HEAD_LEN = 9;
+const AUTOMATON_HEAD_HALF = 4.5;
+const AUTOMATON_LABEL_CHAR = 7;
+const AUTOMATON_LABEL_PAD = 10;
+/** Two arrows between the same pair of states bow apart by this much (percent of the stage height). */
+const AUTOMATON_PAIR_BEND = 6;
+/** The id of a transition, which is also the key of its mark in a step: "a>b" for an arrow from a to b. */
+function automatonEdgeId(from, to) {
+    return from + ">" + to;
+}
+function automatonRound(n) {
+    return Math.round(n * 10) / 10;
+}
+function automatonPoint(x, y) {
+    return automatonRound(x) + "," + automatonRound(y);
+}
+/** An arrowhead with its tip at (tx, ty), pointing along (dx, dy) (a unit vector). Returns the polygon and the base. */
+function automatonHead(tx, ty, dx, dy) {
+    const bx = tx - dx * AUTOMATON_HEAD_LEN;
+    const by = ty - dy * AUTOMATON_HEAD_LEN;
+    const px = -dy * AUTOMATON_HEAD_HALF;
+    const py = dx * AUTOMATON_HEAD_HALF;
+    return {
+        head: [automatonPoint(tx, ty), automatonPoint(bx + px, by + py), automatonPoint(bx - px, by - py)].join(" "),
+        bx: bx,
+        by: by,
+    };
+}
+/** The width of a label pill for `text`. */
+function automatonLabelWidth(text) {
+    return automatonRound(AUTOMATON_LABEL_PAD + text.length * AUTOMATON_LABEL_CHAR);
+}
+const AUTOMATON_LOOP_ANGLE = { above: -90, below: 90, left: 180, right: 0 };
+function automatonLayout(states, transitions) {
+    const W = AUTOMATON_W;
+    const H = AUTOMATON_H;
+    const r = AUTOMATON_R;
+    const spots = {};
+    const below = {};
+    transitions.forEach(function (t) {
+        if (t.from === t.to && t.loop === "below")
+            below[t.from] = true;
+    });
+    const placed = states.map(function (state) {
+        const cx = automatonRound((state.x / 100) * W);
+        const cy = automatonRound((state.y / 100) * H);
+        const side = state.badge || (below[state.id] ? "above" : "below");
+        const spot = {
+            id: state.id,
+            cx: cx,
+            cy: cy,
+            bx: side === "left" ? cx - r - 6 : side === "right" ? cx + r + 6 : cx,
+            by: side === "above" ? cy - r - 14 : side === "below" ? cy + r + 13 : cy,
+            anchor: side === "left" ? "end" : side === "right" ? "start" : "middle",
+        };
+        spots[state.id] = spot;
+        return spot;
+    });
+    const pairs = {};
+    transitions.forEach(function (t) {
+        pairs[automatonEdgeId(t.from, t.to)] = true;
+    });
+    const edges = transitions.map(function (t) {
+        var _a;
+        const a = spots[t.from];
+        const b = spots[t.to];
+        const id = automatonEdgeId(t.from, t.to);
+        const lw = automatonLabelWidth(t.label);
+        if (t.from === t.to) {
+            // A loop: a cubic curve leaving and entering the circle 35 degrees either side of the chosen direction.
+            const center = (((_a = AUTOMATON_LOOP_ANGLE[t.loop || "above"]) !== null && _a !== void 0 ? _a : -90) * Math.PI) / 180;
+            const spread = (35 * Math.PI) / 180;
+            const reach = r + 30;
+            const a0 = center - spread;
+            const a1 = center + spread;
+            const p0x = a.cx + Math.cos(a0) * r;
+            const p0y = a.cy + Math.sin(a0) * r;
+            const c1x = a.cx + Math.cos(a0) * reach;
+            const c1y = a.cy + Math.sin(a0) * reach;
+            const c2x = a.cx + Math.cos(a1) * reach;
+            const c2y = a.cy + Math.sin(a1) * reach;
+            const tipX = a.cx + Math.cos(a1) * r;
+            const tipY = a.cy + Math.sin(a1) * r;
+            const len = Math.hypot(tipX - c2x, tipY - c2y);
+            const arrow = automatonHead(tipX, tipY, (tipX - c2x) / len, (tipY - c2y) / len);
+            // The top of the loop is the curve's midpoint; the label sits just beyond it.
+            const mx = (p0x + 3 * c1x + 3 * c2x + tipX) / 8;
+            const my = (p0y + 3 * c1y + 3 * c2y + tipY) / 8;
+            const side = t.loop === "left" || t.loop === "right" ? lw / 2 + 2 : 11;
+            return {
+                id: id,
+                from: t.from,
+                to: t.to,
+                path: "M" + automatonPoint(p0x, p0y) + " C" + automatonPoint(c1x, c1y) + " " + automatonPoint(c2x, c2y) + " " + automatonPoint(arrow.bx, arrow.by),
+                head: arrow.head,
+                lx: automatonRound(mx + Math.cos(center) * side),
+                ly: automatonRound(my + Math.sin(center) * side),
+                lw: lw,
+            };
+        }
+        const dx = b.cx - a.cx;
+        const dy = b.cy - a.cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        // Left of the direction of travel, on a screen whose y grows downwards.
+        const nx = uy;
+        const ny = -ux;
+        const bend = t.bend !== undefined ? t.bend : pairs[automatonEdgeId(t.to, t.from)] ? AUTOMATON_PAIR_BEND : 0;
+        const peak = (bend / 100) * H;
+        // A quadratic curve peaks halfway to its control point.
+        const cx = (a.cx + b.cx) / 2 + nx * peak * 2;
+        const cy = (a.cy + b.cy) / 2 + ny * peak * 2;
+        const toStart = Math.hypot(cx - a.cx, cy - a.cy) || 1;
+        const p0x = a.cx + ((cx - a.cx) / toStart) * r;
+        const p0y = a.cy + ((cy - a.cy) / toStart) * r;
+        const toEnd = Math.hypot(cx - b.cx, cy - b.cy) || 1;
+        const tipX = b.cx + ((cx - b.cx) / toEnd) * r;
+        const tipY = b.cy + ((cy - b.cy) / toEnd) * r;
+        const len = Math.hypot(tipX - cx, tipY - cy) || 1;
+        const arrow = automatonHead(tipX, tipY, (tipX - cx) / len, (tipY - cy) / len);
+        return {
+            id: id,
+            from: t.from,
+            to: t.to,
+            path: "M" + automatonPoint(p0x, p0y) + " Q" + automatonPoint(cx, cy) + " " + automatonPoint(arrow.bx, arrow.by),
+            head: arrow.head,
+            lx: automatonRound(0.25 * p0x + 0.5 * cx + 0.25 * tipX),
+            ly: automatonRound(0.25 * p0y + 0.5 * cy + 0.25 * tipY),
+            lw: lw,
+        };
+    });
+    const starts = states
+        .filter(function (state) {
+        return state.start;
+    })
+        .map(function (state) {
+        const s = spots[state.id];
+        const arrow = automatonHead(s.cx - r, s.cy, 1, 0);
+        return { id: state.id, path: "M" + automatonPoint(s.cx - r - 26, s.cy) + " L" + automatonPoint(arrow.bx, arrow.by), head: arrow.head };
+    });
+    return { width: W, height: H, r: r, states: placed, edges: edges, starts: starts };
 }
 
 /*
@@ -4242,6 +4658,196 @@ var ICONS = {
   pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/>',
 };
 
+function createAutomaton(stage, sc) {
+  var states = sc.states || [];
+  var transitions = sc.transitions || [];
+  var layout = automatonLayout(states, transitions);
+  stage.classList.add("kit-automaton-stage");
+  var wrap = el("div", "kit-automaton");
+  stage.appendChild(wrap);
+  var labels = {};
+  states.forEach(function (s) {
+    labels[s.id] = s.label;
+  });
+
+  var canvas = null;
+  var starts = [];
+  var edges = [];
+  var pills = [];
+  var nodes = {};
+  var badges = {};
+  if (states.length) {
+    var box = el("div", "kit-automaton-scroll");
+    canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-automaton-map", "aria-hidden": "true" });
+    box.appendChild(canvas);
+    wrap.appendChild(box);
+    layout.starts.forEach(function (start) {
+      var g = svg("g", { "class": "kit-fa-arrow" });
+      g.appendChild(svg("path", { d: start.path }));
+      g.appendChild(svg("polygon", { points: start.head }));
+      canvas.appendChild(g);
+      starts.push({ id: start.id, node: g });
+    });
+    layout.edges.forEach(function (edge) {
+      var g = svg("g", { "class": "kit-fa-arrow" });
+      g.appendChild(svg("path", { d: edge.path }));
+      g.appendChild(svg("polygon", { points: edge.head }));
+      canvas.appendChild(g);
+      edges.push({ edge: edge, node: g });
+    });
+    // Labels after every arrow, so no line crosses a label.
+    transitions.forEach(function (t, i) {
+      var edge = layout.edges[i];
+      var g = svg("g", { "class": "kit-fa-pill" });
+      g.appendChild(svg("rect", { x: edge.lx - edge.lw / 2, y: edge.ly - 9, width: edge.lw, height: 18, rx: 9 }));
+      var text = svg("text", { x: edge.lx, y: edge.ly + 4.5, "text-anchor": "middle" });
+      text.textContent = t.label;
+      g.appendChild(text);
+      canvas.appendChild(g);
+      pills.push({ edge: edge, node: g });
+    });
+    states.forEach(function (s, i) {
+      var spot = layout.states[i];
+      var g = svg("g", { "class": "kit-fa-state" });
+      g.appendChild(svg("circle", { cx: spot.cx, cy: spot.cy, r: layout.r, "class": "kit-fa-disc" }));
+      if (s.accept) g.appendChild(svg("circle", { cx: spot.cx, cy: spot.cy, r: layout.r - 4, "class": "kit-fa-ring" }));
+      var text = svg("text", { x: spot.cx, y: spot.cy + 5, "text-anchor": "middle", "class": s.label.length > 3 ? "is-long" : "" });
+      text.textContent = s.label;
+      g.appendChild(text);
+      var note = svg("g", { "class": "kit-fa-badge" });
+      note.appendChild(svg("rect", { y: spot.by - 8.5, height: 17, rx: 8.5 }));
+      var noteText = svg("text", { x: spot.bx + (spot.anchor === "start" ? 4 : spot.anchor === "end" ? -4 : 0), y: spot.by + 4, "text-anchor": spot.anchor });
+      note.appendChild(noteText);
+      g.appendChild(note);
+      canvas.appendChild(g);
+      nodes[s.id] = g;
+      badges[s.id] = { node: note, rect: note.firstChild, text: noteText, spot: spot };
+    });
+  }
+
+  var bottom = el("div", "kit-fa-bottom");
+  var tapeBox = el("div", "kit-fa-tape");
+  var result = el("span", "kit-fa-result");
+  bottom.appendChild(tapeBox);
+  bottom.appendChild(result);
+  wrap.appendChild(bottom);
+
+  function drawTape(tape) {
+    tapeBox.textContent = "";
+    if (!tape) return;
+    var cells = tape.cells || [];
+    if (tape.label) tapeBox.appendChild(el("span", "kit-fa-tape-label", tape.label));
+    var grid = el("div", "kit-fa-cells");
+    grid.style.gridTemplateColumns = "repeat(" + (cells.length + 1) + ", 2rem)";
+    if (!cells.length) {
+      var empty = el("span", "kit-fa-cell is-empty", "ε");
+      empty.style.gridColumn = "1";
+      grid.appendChild(empty);
+    }
+    cells.forEach(function (cell, i) {
+      var c = el("span", "kit-fa-cell", cell);
+      var mark = (tape.marks || {})[i];
+      if (mark) c.classList.add("mark-" + mark);
+      c.style.gridColumn = String(i + 1);
+      c.style.gridRow = "1";
+      grid.appendChild(c);
+    });
+    if (tape.head !== undefined) {
+      var done = tape.head >= cells.length;
+      var head = el("span", "kit-fa-head", done ? "end" : "▲");
+      head.style.gridColumn = String((done ? cells.length : tape.head) + 1);
+      head.style.gridRow = "2";
+      grid.appendChild(head);
+    }
+    (tape.groups || []).forEach(function (group) {
+      var g = el("span", "kit-fa-group" + (group.mark ? " mark-" + group.mark : ""), group.label);
+      g.style.gridColumn = group.from + 1 + " / " + (group.to + 2);
+      g.style.gridRow = "3";
+      grid.appendChild(g);
+    });
+    tapeBox.appendChild(grid);
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var edgeMarks = step.edgeMarks || {};
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    starts.forEach(function (start) {
+      start.node.style.opacity = hidden[start.id] ? "0" : "";
+    });
+    edges.forEach(function (item, i) {
+      var e = item.edge;
+      var mark = edgeMarks[e.id];
+      var gone = hidden[e.id] || hidden[e.from] || hidden[e.to];
+      item.node.setAttribute("class", "kit-fa-arrow" + (mark ? " mark-" + mark : ""));
+      item.node.style.opacity = gone ? "0" : "";
+      pills[i].node.setAttribute("class", "kit-fa-pill" + (mark ? " mark-" + mark : ""));
+      pills[i].node.style.opacity = gone ? "0" : "";
+    });
+    states.forEach(function (s) {
+      var mark = marks[s.id];
+      nodes[s.id].setAttribute("class", "kit-fa-state" + (mark ? " mark-" + mark : ""));
+      nodes[s.id].style.opacity = hidden[s.id] ? "0" : "";
+      var text = (step.badges || {})[s.id];
+      var b = badges[s.id];
+      b.node.style.visibility = text === undefined ? "hidden" : "visible";
+      b.text.textContent = text === undefined ? "" : text;
+      var w = 8 + (text || "").length * 6.6;
+      b.rect.setAttribute("width", w);
+      b.rect.setAttribute("x", b.spot.bx - (b.spot.anchor === "start" ? 0 : b.spot.anchor === "end" ? 1 : 0.5) * w);
+    });
+    drawTape(step.tape);
+    if (step.result) {
+      result.style.display = "";
+      result.className = "kit-fa-result" + (step.result.accepted ? " is-accepted" : "");
+      result.textContent = (step.result.accepted ? "✓ " : "✕ ") + (step.result.text || (step.result.accepted ? "Accepted" : "Rejected"));
+    } else {
+      result.style.display = "none";
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = {};
+      (step.hidden || []).forEach(function (id) {
+        hidden[id] = true;
+      });
+      var parts = [];
+      var shown = states.filter(function (s) {
+        return !hidden[s.id];
+      });
+      if (shown.length) {
+        parts.push("A machine with " + shown.length + " " + (shown.length === 1 ? "state" : "states") + ".");
+        var startNames = shown.filter(function (s) { return s.start; }).map(function (s) { return s.label; });
+        if (startNames.length) parts.push("Start: " + startNames.join(", ") + ".");
+        var acc = shown.filter(function (s) { return s.accept; }).map(function (s) { return s.label; });
+        if (acc.length) parts.push("Accepting: " + acc.join(", ") + ".");
+        var arrows = transitions
+          .filter(function (t) {
+            return !hidden[t.from] && !hidden[t.to] && !hidden[automatonEdgeId(t.from, t.to)];
+          })
+          .map(function (t) {
+            return labels[t.from] + " to " + labels[t.to] + " on " + t.label;
+          });
+        if (arrows.length) parts.push("Transitions: " + arrows.join("; ") + ".");
+      }
+      if (step.tape) {
+        var cells = step.tape.cells || [];
+        parts.push((step.tape.label || "Tape") + ": " + (cells.length ? cells.join(" ") : "empty") + ".");
+        if (step.tape.head !== undefined) parts.push(step.tape.head >= cells.length ? "All of it has been read." : "Next to read: position " + (step.tape.head + 1) + ", " + cells[step.tape.head] + ".");
+      }
+      if (step.result) parts.push((step.result.text || (step.result.accepted ? "Accepted" : "Rejected")) + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -4300,6 +4906,7 @@ function initVisualizer(root) {
     : sc.kind === "graph" ? createGraph(stage, sc)
     : sc.kind === "growth" ? createGrowth(stage, sc)
     : sc.kind === "classes" ? createClasses(stage, sc)
+    : sc.kind === "automaton" ? createAutomaton(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

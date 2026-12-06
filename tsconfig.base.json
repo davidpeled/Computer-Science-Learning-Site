@@ -283,6 +283,33 @@
       ],
       "@cs/lesson-interpreter": [
         "libs/fields/design-patterns/lessons/interpreter/src/index.ts"
+      ],
+      "@cs/automata-shared": [
+        "libs/fields/automata/shared/src/index.ts"
+      ],
+      "@cs/automata": [
+        "libs/fields/automata/field/src/index.ts"
+      ],
+      "@cs/lesson-formal-languages": [
+        "libs/fields/automata/lessons/formal-languages/src/index.ts"
+      ],
+      "@cs/lesson-dfa": [
+        "libs/fields/automata/lessons/dfa/src/index.ts"
+      ],
+      "@cs/lesson-nfa": [
+        "libs/fields/automata/lessons/nfa/src/index.ts"
+      ],
+      "@cs/lesson-subset-construction": [
+        "libs/fields/automata/lessons/subset-construction/src/index.ts"
+      ],
+      "@cs/lesson-dfa-minimization": [
+        "libs/fields/automata/lessons/dfa-minimization/src/index.ts"
+      ],
+      "@cs/lesson-thompson-construction": [
+        "libs/fields/automata/lessons/thompson-construction/src/index.ts"
+      ],
+      "@cs/lesson-pumping-lemma": [
+        "libs/fields/automata/lessons/pumping-lemma/src/index.ts"
       ]
     }
   }

@@ -43,8 +43,9 @@ function validateScenario(sc) {
   var GRAPH = sc.kind === "graph";
   var GROWTH = sc.kind === "growth";
   var CLASSES = sc.kind === "classes";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth" or "classes".');
+  var AUTOMATON = sc.kind === "automaton";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes" or "automaton".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -510,6 +511,94 @@ function validateScenario(sc) {
           if (a.mark !== undefined && MARKS.indexOf(a.mark) < 0) add(at + ': "mark" must be one of ' + oneOf(MARKS) + ".");
         });
       }
+    });
+  }
+
+  if (AUTOMATON) {
+    // Limits mirror the site's automaton-layout.ts (AUTOMATON_*); scripts/kit.test.mjs checks they agree.
+    var faStates = Array.isArray(sc.states) ? sc.states : [];
+    var faTransitions = Array.isArray(sc.transitions) ? sc.transitions : [];
+    var faById = {};
+    var faEdges = {};
+    var SIDES = ["above", "below", "left", "right"];
+    if (sc.states !== undefined && !Array.isArray(sc.states)) add('"states" must be an array (empty for a page that only shows strings on a tape).');
+    if (faStates.length > 12) add("An automaton page has room for 12 states at most; draw the part that matters.");
+    if (faTransitions.length > 22) add("An automaton page has room for 22 transitions at most; put every symbol between two states on one arrow.");
+    faStates.forEach(function (s, i) {
+      var where = "states[" + i + "]";
+      if (!s || typeof s.id !== "string" || !/^[A-Za-z0-9_]+$/.test(s.id)) return add(where + ': "id" is required: letters, digits and underscores.');
+      where += ' ("' + s.id + '")';
+      if (faById[s.id]) add(where + ": duplicate id.");
+      faById[s.id] = s;
+      if (typeof s.label !== "string" || !s.label || s.label.length > 4) add(where + ': "label" must be 1 to 4 characters (it is drawn inside the state).');
+      if (!isNum(s.x) || !isNum(s.y) || s.x < 9 || s.x > 94 || s.y < 14 || s.y > 86) add(where + ': "x" must be 9 to 94 and "y" 14 to 86 (percent of the stage).');
+      if (s.accept !== undefined && typeof s.accept !== "boolean") add(where + ': "accept" must be true or false.');
+      if (s.start !== undefined && typeof s.start !== "boolean") add(where + ': "start" must be true or false.');
+      if (s.badge !== undefined && SIDES.indexOf(s.badge) < 0) add(where + ': "badge" must be one of ' + oneOf(SIDES) + ".");
+    });
+    faTransitions.forEach(function (t, i) {
+      var where = "transitions[" + i + "]";
+      if (!t || typeof t.from !== "string" || typeof t.to !== "string") return add(where + ': "from" and "to" must be state ids.');
+      if (!faById[t.from] || !faById[t.to]) return add(where + ": names a state that does not exist.");
+      var key = t.from + ">" + t.to;
+      if (faEdges[key]) add(where + ': the arrow "' + key + '" is listed twice: put every symbol on one arrow ("a, b").');
+      faEdges[key] = t;
+      if (typeof t.label !== "string" || !t.label || t.label.length > 7) add(where + ': "label" must be 1 to 7 characters, such as "a", "0, 1" or "ε".');
+      if (t.bend !== undefined && (!isNum(t.bend) || Math.abs(t.bend) > 45)) add(where + ': "bend" must be a number from -45 to 45.');
+      if (t.loop !== undefined && (t.from !== t.to || SIDES.indexOf(t.loop) < 0)) add(where + ': "loop" is only for an arrow from a state to itself, and must be one of ' + oneOf(SIDES) + ".");
+    });
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      Object.keys(step.marks || {}).forEach(function (id) {
+        if (!faById[id]) add(where + ': marks refers to unknown state "' + id + '".');
+        if (MARKS.indexOf(step.marks[id]) < 0) add(where + ': mark for "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.edgeMarks || {}).forEach(function (id) {
+        if (!faEdges[id]) add(where + ': edgeMarks refers to unknown transition "' + id + '" (write it as "from>to").');
+        if (MARKS.indexOf(step.edgeMarks[id]) < 0) add(where + ': mark for transition "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hidden !== undefined) {
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of state ids and "from>to" transitions.');
+        else
+          step.hidden.forEach(function (id) {
+            if (!faById[id] && !faEdges[id]) add(where + ': hidden refers to "' + id + '", which is not a state or a transition.');
+          });
+      }
+      if (step.badges !== undefined) {
+        if (!step.badges || typeof step.badges !== "object" || Array.isArray(step.badges)) add(where + ': "badges" must be an object of state id to text.');
+        else
+          Object.keys(step.badges).forEach(function (id) {
+            var text = step.badges[id];
+            if (!faById[id]) add(where + ': badges refers to unknown state "' + id + '".');
+            if (typeof text !== "string" || !text || text.length > 10) add(where + ': the badge for "' + id + '" must be 1 to 10 characters.');
+          });
+      }
+      var tape = step.tape;
+      if (tape !== undefined) {
+        if (!tape || typeof tape !== "object" || !Array.isArray(tape.cells)) return add(where + ': "tape" must be an object with "cells", an array of symbols.');
+        if (tape.cells.length > 16) add(where + ": the tape has room for 16 cells at most.");
+        tape.cells.forEach(function (cell, n) {
+          if (typeof cell !== "string" || !cell || cell.length > 3) add(where + ": tape cell " + n + " must be 1 to 3 characters.");
+        });
+        if (tape.label !== undefined && (typeof tape.label !== "string" || tape.label.length > 12)) add(where + ': the tape "label" must be a short word such as "Input".');
+        if (tape.head !== undefined && (!isInt(tape.head) || tape.head < 0 || tape.head > tape.cells.length)) add(where + ': "head" must be a cell index, or the number of cells once everything is read.');
+        Object.keys(tape.marks || {}).forEach(function (key) {
+          var n = Number(key);
+          if (!isInt(n) || n < 0 || n >= tape.cells.length) add(where + ": the tape marks a cell " + key + " that does not exist.");
+          if (MARKS.indexOf(tape.marks[key]) < 0) add(where + ": mark for tape cell " + key + " must be one of " + oneOf(MARKS) + ".");
+        });
+        (Array.isArray(tape.groups) ? tape.groups : []).forEach(function (g, n) {
+          if (!g || !isInt(g.from) || !isInt(g.to) || g.from < 0 || g.to < g.from || g.to >= tape.cells.length) add(where + ": tape group " + n + ' must cover cells "from" to "to" that exist.');
+          if (!g || typeof g.label !== "string" || !g.label || g.label.length > 8) add(where + ": tape group " + n + ' needs a "label" of 1 to 8 characters, such as "x".');
+          if (g && g.mark !== undefined && MARKS.indexOf(g.mark) < 0) add(where + ": the mark of tape group " + n + " must be one of " + oneOf(MARKS) + ".");
+        });
+      }
+      if (step.result !== undefined) {
+        if (!step.result || typeof step.result.accepted !== "boolean") add(where + ': "result" must be { "accepted": true or false }, with an optional "text".');
+        else if (step.result.text !== undefined && (typeof step.result.text !== "string" || !step.result.text || step.result.text.length > 20)) add(where + ': the result "text" must be a short phrase such as "Not in L".');
+      }
+      if (!faStates.length && !step.tape) add(where + ": a page without states must show a tape in every step.");
     });
   }
 
