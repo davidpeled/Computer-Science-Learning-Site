@@ -14,6 +14,7 @@ Files in this kit (the folder this guide is in):
 | `examples/dijkstra.html` | A finished page for the `graph` kind, with weighted roads. |
 | `examples/bfs.html`, `examples/dfs.html` | Finished pages for the `graph` kind without weights. |
 | `examples/growth.html` | A finished page for the `growth` kind: the cost of a duplicate check, counted and plotted. |
+| `examples/classes.html` | A finished page for the `classes` kind: a shift planner shown to be NP-complete by a reduction from 3-coloring. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -264,6 +265,39 @@ Use for the cost of code: how its running time or its memory grows with the inpu
 - **`threshold`** draws a dashed vertical line, for an n₀ from which a bound holds.
 - **Count, do not guess.** Every `cost` must be what the user's code really does at that n: trace it, or count the loop rounds exactly. Say which case you are counting (worst, best, a typical input) in the lead sentence, and which unit (comparisons, calls, stack frames, slots).
 - Use about 10 to 16 steps: one to set up, one per unit of work for the first small run, one per bigger run, then the curves.
+
+## Scenario: `"kind": "classes"`
+
+Use for **where a problem sits among the complexity classes** (P, NP, NP-complete, NP-hard, PSPACE and the rest) and for **reductions**: the code translates one problem into another, or the user's problem turns out to be a known hard one in disguise. The map is fixed: the classes nested the usual way (L in NL in P, P in NP and co-NP, those in PSPACE, then EXPTIME and EXPSPACE), with NP-complete as a dashed strip at the far side of NP and NP-hard as a dashed band from that strip out through every bigger class to the undecidable. You place **problems** on it as chips, and steps draw **arrows** between them.
+
+```json
+{
+  "kind": "classes",
+  "problems": [
+    { "id": "threeCol", "label": "3-COL", "region": "npc" },
+    { "id": "shifts", "label": "Shifts", "region": "npc" },
+    { "id": "twoCol", "label": "2-COL", "region": "p" }
+  ],
+  "steps": [
+    {
+      "caption": "planShifts turns every 3-coloring question into a shift question, so Shifts is at least as hard as 3-COL.",
+      "line": [12, 13],
+      "marks": { "npc": "accent", "threeCol": "focus", "shifts": "change" },
+      "hidden": ["expspace", "exptime"],
+      "arrows": [{ "from": "threeCol", "to": "shifts", "mark": "change" }]
+    }
+  ]
+}
+```
+
+- **Class ids** (for `marks` and `hidden`): `l`, `nl`, `p`, `np`, `conp`, `npc` (the NP-complete strip), `nphard` (the band; hiding it also hides the "Undecidable" note), `pspace`, `exptime`, `expspace`.
+- **`problems`** are listed once. `label` is 1 to 8 characters. `region` says where the chip sits, which is a claim, so be exact: `l`, `nl`, `p`, `npconp` (in NP and co-NP, not known to be in P, like factoring), `np` (in NP, not known to be in P or NP-complete), `npc` (proven NP-complete), `conp` (in co-NP, such as tautology), `pspace`, `exptime`, `expspace` (complete for that class, so also NP-hard), `undecidable`. Chips fill fixed slots in the order listed, so they never move. Room: 2 each in `l`, `nl` and `npconp`, 4 in `p`, 6 in every other region.
+- **Ids** of problems must differ from each other and from the class ids.
+- **`arrows`** are reductions, at most 6 per step: an arrow from A to B means "a fast solver for B would solve A", so B is at least as hard as A. Hardness flows along the arrow. Each step is independent: list the arrows again in every step.
+- **`hidden`** builds the map up: list classes and problems that are not part of the story yet.
+- Colour meanings: `accent` the class the page is about, `focus` the known problem being compared, `change` the user's problem or the reduction being built, `settled` a fact that is proven (a class membership, a finished reduction), `dim` classes that do not matter here.
+- **Truth first, again.** Put the user's problem in `npc` only if the page shows both halves: a reduction **from** a known NP-complete problem, and a polynomial-time checker that puts it in NP. With only the reduction it is NP-hard, but its exact class is not shown: place it in the smallest class you can justify (most search problems that store one candidate at a time are in `pspace`) and say in the lead sentence what is proven and what is not.
+- Use about 6 to 10 steps: the known problem, the user's problem, the translation in the code (one step per part of the reduction, with `line`), and the conclusion.
 
 ## Recap decks (a whole PR as slides)
 

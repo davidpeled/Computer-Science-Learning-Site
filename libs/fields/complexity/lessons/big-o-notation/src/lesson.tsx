@@ -1,5 +1,5 @@
 import { Callout, CodeBlock, Figure, KeyIdea, LessonSection, Prose } from "@cs/design-system";
-import { ALL_CLASSES, GrowthTable, GrowthViewStatic, GrowthVisualizer, growthFrame } from "@cs/complexity-shared";
+import { ALL_CLASSES, GrowthTable, GrowthViewStatic, GrowthVisualizer, ProblemTable, growthFrame } from "@cs/complexity-shared";
 import { BIG_O_CHART, LADDER_CHART, LITTLE_O_CHART, recordBigO, recordLittleO } from "./timeline";
 
 /** Recorded once when the lesson module loads, not on every render. */
@@ -14,6 +14,25 @@ const COUNTING = `function average(scores: number[]): number {
   }
   return total / scores.length;  // 1 step
 }                                // about n + 2 steps: O(n)`;
+
+/** Each growth rate, the code shape that usually causes it, and an example. */
+const SHAPES: [string, string, string][] = [
+  ["O(1)", "No loop over the input, or a loop with a fixed bound", "Read an array slot, push onto a stack, look up a hash map"],
+  ["O(log n)", "Halve (or divide) what is left each round", "Binary search, walking down a balanced tree"],
+  ["O(n)", "One loop over the input", "Sum a list, find the maximum, one pass of a scan"],
+  ["O(n log n)", "Split in halves, do linear work per level", "Merge sort, heap sort, sorting in general"],
+  ["O(n²)", "Two nested loops over the input", "Compare every pair, bubble sort, a naive duplicate check"],
+  ["O(2ⁿ)", "Two recursive calls per item, no caching", "Try every subset, naive recursive Fibonacci"],
+  ["O(n!)", "Try every order", "Every permutation, brute-force traveling salesperson"],
+];
+
+/** Memory follows the same scale, counting the extra cells the code allocates. */
+const MEMORY: [string, string, string][] = [
+  ["O(1)", "A fixed number of variables", "Running total, two pointers, in-place reversal"],
+  ["O(log n)", "Recursion that halves", "Call stack of binary search or of a balanced quicksort"],
+  ["O(n)", "A copy, a set or a stack as big as the input", "A visited set, memoizing one value per item, merge sort's buffer"],
+  ["O(n²)", "A table indexed by two positions", "Adjacency matrix, the table of edit distance"],
+];
 
 /** The five notations, from the strictest upper bound to the strictest lower bound. */
 const NOTATIONS: [string, string, string][] = [
@@ -129,22 +148,32 @@ export default function Lesson() {
         </Callout>
       </LessonSection>
 
-      <LessonSection id="classes" step={5} title="The classes you will meet">
+      <LessonSection id="classes" step={5} title="The growth rates you will meet">
         <Prose>
           <p>
-            A handful of growth rates cover most real code. Each has its own lesson in this section, for time and for
-            memory. On one chart, the slow growers hug the floor and the fast ones shoot off the top before n reaches 10.
+            A handful of growth rates cover most real code. On one chart, the slow growers hug the floor and the fast
+            ones shoot off the top before n reaches 10.
           </p>
         </Prose>
-        <Figure className="mt-6" caption="Every common class on one chart, n up to 16. Most leave the chart early.">
+        <Figure className="mt-6" caption="Every common growth rate on one chart, n up to 16. Most leave the chart early.">
           <div className="rounded-stage bg-surface-sunken p-5 sm:p-8">
             <GrowthViewStatic chart={LADDER_CHART} frame={LADDER} />
           </div>
         </Figure>
         <GrowthTable className="mt-6" rows={ALL_CLASSES} sizes={[10, 100, 1000, 1_000_000]} />
-        <Callout kind="note" className="mt-6">
-          Memory is measured the same way. "O(1) space" means a fixed number of extra variables; "O(n) space" means extra
-          memory in proportion to the input. The input itself is usually not counted.
+        <Prose className="mt-6">
+          <p>Each rate has a code shape that gives it away. Spotting the shape is usually all it takes to estimate the cost of a function.</p>
+        </Prose>
+        <ProblemTable className="mt-6" head={["Time", "The code shape", "Examples"]} rows={SHAPES} />
+        <Prose className="mt-6">
+          <p>
+            Memory is measured the same way, counting only the extra memory the code allocates, not the input itself.
+          </p>
+        </Prose>
+        <ProblemTable className="mt-6" head={["Memory", "The code shape", "Examples"]} rows={MEMORY} />
+        <Callout kind="note" className="mt-6" title="From code to problems">
+          Big O describes one program. The next lesson asks a bigger question: what is the best <em>any</em> program could
+          do on a problem? That is what complexity classes such as P, NP and PSPACE are about.
         </Callout>
       </LessonSection>
     </>

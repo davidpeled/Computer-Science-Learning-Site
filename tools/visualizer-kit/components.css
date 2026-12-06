@@ -1352,3 +1352,66 @@ pre {
 .kit-g-point.mark-settled { fill: var(--color-viz-settled); }
 .kit-g-point.mark-accent { fill: var(--color-viz-accent); }
 .kit-g-point.mark-dim { fill: color-mix(in oklch, var(--color-ink-muted) 40%, transparent); }
+
+/* ─────────────────────────── Class map (complexity classes) ─────────────────────────── */
+
+.kit-classes-stage {
+  display: flex;
+  align-items: center;
+}
+.kit-classes {
+  width: 100%;
+  overflow-x: auto;
+}
+.kit-classes-map {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  max-width: 48rem;
+  height: auto;
+  margin: 0 auto;
+}
+.kit-cm-box,
+.kit-cm-chip,
+.kit-cm-beyond,
+.kit-cm-arrow {
+  transition: opacity var(--kit-ms, 0ms) ease;
+}
+.kit-cm-box rect {
+  fill: color-mix(in oklch, var(--color-surface) 40%, transparent);
+  stroke: var(--color-line-strong);
+  stroke-width: 1.25;
+  transition: fill var(--kit-ms, 0ms) ease, stroke var(--kit-ms, 0ms) ease;
+}
+.kit-cm-box.is-dashed rect { fill: transparent; stroke-dasharray: 6 4; }
+.kit-cm-box text { fill: var(--color-ink-soft); font-size: 11px; font-weight: 600; }
+.kit-cm-box[class*="mark-"]:not(.mark-dim) rect { stroke-width: 2.5; }
+.kit-cm-box[class*="mark-"]:not(.mark-dim) text { fill: var(--color-ink); }
+.kit-cm-box.mark-focus rect { fill: color-mix(in oklch, var(--color-viz-focus) 15%, transparent); stroke: var(--color-viz-focus); }
+.kit-cm-box.mark-change rect { fill: color-mix(in oklch, var(--color-viz-change) 15%, transparent); stroke: var(--color-viz-change); }
+.kit-cm-box.mark-settled rect { fill: color-mix(in oklch, var(--color-viz-settled) 15%, transparent); stroke: var(--color-viz-settled); }
+.kit-cm-box.mark-accent rect { fill: color-mix(in oklch, var(--color-viz-accent) 15%, transparent); stroke: var(--color-viz-accent); }
+.kit-cm-box.mark-accent text { fill: var(--color-accent); }
+.kit-cm-box.mark-dim { opacity: 0.45; }
+.kit-cm-box.mark-dim rect { fill: transparent; stroke: var(--color-line); }
+.kit-cm-box.mark-dim text { fill: var(--color-ink-muted); }
+.kit-cm-beyond { fill: var(--color-ink-muted); font-size: 10px; font-weight: 600; }
+.kit-cm-chip rect { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1.25; transition: fill var(--kit-ms, 0ms) ease; }
+.kit-cm-chip text { fill: var(--color-ink); font-size: 11px; font-weight: 600; }
+.kit-cm-chip.mark-focus rect { fill: var(--color-viz-focus); stroke: var(--color-viz-focus); }
+.kit-cm-chip.mark-change rect { fill: var(--color-viz-change); stroke: var(--color-viz-change); }
+.kit-cm-chip.mark-settled rect { fill: var(--color-viz-settled); stroke: var(--color-viz-settled); }
+.kit-cm-chip.mark-accent rect { fill: var(--color-viz-accent); stroke: var(--color-viz-accent); }
+.kit-cm-chip.mark-focus text,
+.kit-cm-chip.mark-change text,
+.kit-cm-chip.mark-settled text { fill: var(--color-on-viz); }
+.kit-cm-chip.mark-accent text { fill: var(--color-accent-ink); }
+.kit-cm-chip.mark-dim rect { stroke: var(--color-line); }
+.kit-cm-chip.mark-dim text { fill: var(--color-ink-muted); }
+.kit-cm-arrow line { stroke: var(--color-ink-soft); stroke-width: 2; stroke-linecap: round; }
+.kit-cm-arrow polygon { fill: var(--color-ink-soft); stroke: var(--color-ink-soft); stroke-linejoin: round; }
+.kit-cm-arrow.mark-focus line, .kit-cm-arrow.mark-focus polygon { stroke: var(--color-viz-focus); fill: var(--color-viz-focus); }
+.kit-cm-arrow.mark-change line, .kit-cm-arrow.mark-change polygon { stroke: var(--color-viz-change); fill: var(--color-viz-change); }
+.kit-cm-arrow.mark-settled line, .kit-cm-arrow.mark-settled polygon { stroke: var(--color-viz-settled); fill: var(--color-viz-settled); }
+.kit-cm-arrow.mark-accent line, .kit-cm-arrow.mark-accent polygon { stroke: var(--color-viz-accent); fill: var(--color-viz-accent); }
+.kit-cm-arrow.mark-dim { opacity: 0.4; }

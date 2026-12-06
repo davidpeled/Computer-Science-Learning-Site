@@ -1,0 +1,15 @@
+{
+  "name": "lesson-class-l",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/complexity/lessons/class-l/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:complexity"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
