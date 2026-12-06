@@ -1,0 +1,15 @@
+{
+  "name": "lesson-red-black-tree",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/data-structures/lessons/red-black-tree/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:data-structures"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

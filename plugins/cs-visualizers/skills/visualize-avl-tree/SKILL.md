@@ -20,7 +20,7 @@ Look for all of these:
 
 It is probably something else when:
 
-- nodes have a **color** and the fix recolors before it rotates: that is a red-black tree; the same picture works (show the color in the badge instead of the balance), but say so and use the code's own cases,
+- nodes have a **color** and the fix recolors before it rotates: that is a red-black tree (use `visualize-red-black-tree`),
 - there are no rotations and nothing tracks height: that is a plain binary search tree (use `visualize-binary-search-tree`),
 - nodes hold many keys and split when full: that is a B-tree,
 - the code only calls a library sorted map: draw the idea once and say the balancing is the library's.
