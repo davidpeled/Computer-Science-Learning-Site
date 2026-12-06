@@ -952,6 +952,107 @@ function createGrowth(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Class map renderer ─────────────────────────── */
+
+/**
+ * The complexity classes as nested regions, problems as chips placed in them, reductions as arrows. The map and
+ * the chips' places are fixed; a step changes which classes and problems show, their marks, and the arrows.
+ * The geometry (classMapLayout, classMapArrow) is the site's own.
+ */
+var CLASS_LABELS = { expspace: "EXPSPACE", exptime: "EXPTIME", pspace: "PSPACE", np: "NP", conp: "co-NP", nphard: "NP-hard", npc: "NP-complete", p: "P", nl: "NL", l: "L" };
+var CLASS_REGION_WORDS = { l: "in L", nl: "in NL", p: "in P", npconp: "in NP and co-NP", np: "in NP", npc: "NP-complete", conp: "in co-NP", pspace: "PSPACE-complete", exptime: "EXPTIME-complete", expspace: "EXPSPACE-complete", undecidable: "undecidable" };
+
+function createClasses(stage, sc) {
+  var layout = classMapLayout(sc.problems);
+  stage.classList.add("kit-classes-stage");
+  var wrap = el("div", "kit-classes");
+  stage.appendChild(wrap);
+  var canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-classes-map", "aria-hidden": "true" });
+  wrap.appendChild(canvas);
+
+  var boxes = {};
+  layout.boxes.forEach(function (box) {
+    var group = svg("g", { "class": "kit-cm-box" + (box.dashed ? " is-dashed" : "") });
+    group.appendChild(svg("rect", { x: box.x, y: box.y, width: box.w, height: box.h, rx: 10 }));
+    var label = svg("text", { x: box.labelX, y: box.labelY, "text-anchor": box.anchor });
+    label.textContent = box.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    boxes[box.id] = group;
+  });
+  var beyond = svg("text", { x: layout.beyond.x, y: layout.beyond.y, "class": "kit-cm-beyond" });
+  beyond.textContent = "Undecidable";
+  canvas.appendChild(beyond);
+  var arrows = svg("g", {});
+  canvas.appendChild(arrows);
+
+  var chips = {};
+  var chipNodes = {};
+  layout.chips.forEach(function (chip) {
+    chips[chip.id] = chip;
+    var group = svg("g", { "class": "kit-cm-chip" });
+    group.appendChild(svg("rect", { x: chip.x - chip.w / 2, y: chip.y - chip.h / 2, width: chip.w, height: chip.h, rx: chip.h / 2 }));
+    var label = svg("text", { x: chip.x, y: chip.y + 3.8, "text-anchor": "middle" });
+    label.textContent = chip.label;
+    group.appendChild(label);
+    canvas.appendChild(group);
+    chipNodes[chip.id] = group;
+  });
+
+  function hiddenSet(step) {
+    var hidden = {};
+    (step.hidden || []).forEach(function (id) {
+      hidden[id] = true;
+    });
+    return hidden;
+  }
+
+  function update(step, ms) {
+    var marks = step.marks || {};
+    var hidden = hiddenSet(step);
+    wrap.style.setProperty("--kit-ms", ms + "ms");
+    layout.boxes.forEach(function (box) {
+      var group = boxes[box.id];
+      group.setAttribute("class", "kit-cm-box" + (box.dashed ? " is-dashed" : "") + (marks[box.id] ? " mark-" + marks[box.id] : ""));
+      group.style.opacity = hidden[box.id] ? "0" : "";
+    });
+    beyond.style.opacity = hidden.nphard ? "0" : "";
+    layout.chips.forEach(function (chip) {
+      var group = chipNodes[chip.id];
+      group.setAttribute("class", "kit-cm-chip" + (marks[chip.id] ? " mark-" + marks[chip.id] : ""));
+      group.style.opacity = hidden[chip.id] ? "0" : "";
+    });
+    arrows.textContent = "";
+    (step.arrows || []).forEach(function (a) {
+      var path = classMapArrow(chips[a.from], chips[a.to]);
+      var group = svg("g", { "class": "kit-cm-arrow" + (a.mark ? " mark-" + a.mark : "") });
+      group.appendChild(svg("line", { x1: path.x1, y1: path.y1, x2: path.x2, y2: path.y2 }));
+      group.appendChild(svg("polygon", { points: path.head }));
+      arrows.appendChild(group);
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hidden = hiddenSet(step);
+      var label = function (id) {
+        return chips[id] ? chips[id].label : id;
+      };
+      var classes = CLASS_IDS.filter(function (id) { return !hidden[id]; }).map(function (id) { return CLASS_LABELS[id]; });
+      var shown = sc.problems.filter(function (p) { return !hidden[p.id]; }).map(function (p) { return p.label + " (" + CLASS_REGION_WORDS[p.region] + ")"; });
+      var arrowsText = (step.arrows || []).map(function (a) { return label(a.from) + " reduces to " + label(a.to); });
+      return (
+        (classes.length ? "A map of complexity classes: " + classes.join(", ") + ". " : "An empty map of complexity classes. ") +
+        (shown.length ? "Problems: " + shown.join(", ") + ". " : "") +
+        (arrowsText.length ? "Arrows: " + arrowsText.join("; ") + ". " : "") +
+        step.caption
+      );
+    },
+  };
+}
+
 /* ───────────────────────────── Player ───────────────────────────── */
 
 var ICONS = {
@@ -1019,6 +1120,7 @@ function initVisualizer(root) {
     : sc.kind === "tree" || sc.kind === "binary-tree" ? createTree(stage, sc)
     : sc.kind === "graph" ? createGraph(stage, sc)
     : sc.kind === "growth" ? createGrowth(stage, sc)
+    : sc.kind === "classes" ? createClasses(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

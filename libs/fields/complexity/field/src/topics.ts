@@ -1,33 +1,33 @@
 import type { Topic } from "@cs/kernel";
 import type { ComplexityCategory } from "@cs/complexity-shared";
 import { bigONotation } from "@cs/lesson-big-o-notation";
-import { constantTime } from "@cs/lesson-constant-time";
-import { logarithmicTime } from "@cs/lesson-logarithmic-time";
-import { linearTime } from "@cs/lesson-linear-time";
-import { linearithmicTime } from "@cs/lesson-linearithmic-time";
-import { quadraticTime } from "@cs/lesson-quadratic-time";
-import { exponentialTime } from "@cs/lesson-exponential-time";
-import { factorialTime } from "@cs/lesson-factorial-time";
-import { constantSpace } from "@cs/lesson-constant-space";
-import { logarithmicSpace } from "@cs/lesson-logarithmic-space";
-import { linearSpace } from "@cs/lesson-linear-space";
-import { quadraticSpace } from "@cs/lesson-quadratic-space";
+import { complexityClasses } from "@cs/lesson-complexity-classes";
+import { classP } from "@cs/lesson-class-p";
+import { classNp } from "@cs/lesson-class-np";
+import { classCoNp } from "@cs/lesson-class-co-np";
+import { npComplete } from "@cs/lesson-np-complete";
+import { npHard } from "@cs/lesson-np-hard";
+import { classExptime } from "@cs/lesson-class-exptime";
+import { classL } from "@cs/lesson-class-l";
+import { classNl } from "@cs/lesson-class-nl";
+import { classPspace } from "@cs/lesson-class-pspace";
+import { classExpspace } from "@cs/lesson-class-expspace";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
 const published: Topic<ComplexityCategory>[] = [
   bigONotation,
-  constantTime,
-  logarithmicTime,
-  linearTime,
-  linearithmicTime,
-  quadraticTime,
-  exponentialTime,
-  factorialTime,
-  constantSpace,
-  logarithmicSpace,
-  linearSpace,
-  quadraticSpace,
+  complexityClasses,
+  classP,
+  classNp,
+  classCoNp,
+  npComplete,
+  npHard,
+  classExptime,
+  classL,
+  classNl,
+  classPspace,
+  classExpspace,
 ];
 
 /**

@@ -26,6 +26,13 @@ import {
   GROWTH_MAX_CURVES,
   GROWTH_MAX_POINTS,
 } from "../libs/fields/complexity/shared/src/visuals/growth-layout";
+import {
+  CLASS_MAP_CLASSES,
+  CLASS_MAP_LABEL_MAX,
+  CLASS_MAP_MAX_ARROWS,
+  CLASS_MAP_REGIONS,
+  classMapCapacity,
+} from "../libs/fields/complexity/shared/src/visuals/class-map-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -75,6 +82,7 @@ describe("kit build", () => {
     expect(template.match(/function treeEdgeMark\(/g)).toHaveLength(1);
     expect(template.match(/function graphLayout\(/g)).toHaveLength(1);
     expect(template.match(/function growthLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function classMapLayout\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -336,6 +344,37 @@ describe("validateScenario", () => {
     expect(errors(grid({ cells: [{ label: "x".repeat(GROWTH_CELL_LABEL_MAX + 1) }] }))).toContain(`1 to ${GROWTH_CELL_LABEL_MAX} characters`);
     expect(errors({ ...ok, chart: { ...chart, curves: [curve("a", "n", "x".repeat(GROWTH_CURVE_LABEL_MAX))] }, steps: [step()] })).toBe("");
     expect(errors({ ...ok, chart: { ...chart, curves: [curve("a", "n", "x".repeat(GROWTH_CURVE_LABEL_MAX + 1))] } })).toContain(`1 to ${GROWTH_CURVE_LABEL_MAX} characters`);
+  });
+
+  it("checks classes scenarios: known classes and regions, room in each region and the same limits as the site's class-map-layout.ts", () => {
+    const step = (extra = {}) => ({ caption: "Place it.", ...extra });
+    const problems = [
+      { id: "sat", label: "SAT", region: "npc" },
+      { id: "mine", label: "Shifts", region: "npc" },
+    ];
+    const ok = { kind: "classes", problems, steps: [step({ marks: { np: "accent", mine: "change" }, hidden: ["expspace"], arrows: [{ from: "sat", to: "mine", mark: "change" }] })] };
+    expect(validateScenario(ok)).toEqual([]);
+    const errors = (sc) => validateScenario(sc).join("\n");
+
+    expect(errors({ ...ok, problems: [{ id: "x", label: "X", region: "middle" }] })).toContain('"region" must be one of');
+    expect(errors({ ...ok, problems: [...problems, { id: "np", label: "NP", region: "np" }] })).toContain("duplicate id");
+    expect(errors({ ...ok, steps: [step({ marks: { ghost: "focus" } })] })).toContain('unknown class or problem "ghost"');
+    expect(errors({ ...ok, steps: [step({ hidden: ["ghost"] })] })).toContain('unknown class or problem "ghost"');
+    expect(errors({ ...ok, steps: [step({ arrows: [{ from: "sat", to: "np" }] })] })).toContain("must be problem ids");
+    expect(errors({ ...ok, steps: [step({ arrows: [{ from: "sat", to: "sat" }] })] })).toContain("its own problem");
+
+    // The class ids, regions and limits are the site's own.
+    expect(errors({ ...ok, steps: [step({ marks: Object.fromEntries(CLASS_MAP_CLASSES.map((id) => [id, "dim"])) })] })).toBe("");
+    for (const region of CLASS_MAP_REGIONS) {
+      const fill = (count) => ({ ...ok, problems: Array.from({ length: count }, (_, i) => ({ id: `p${i}`, label: "P", region })), steps: [step()] });
+      expect(errors(fill(classMapCapacity(region))), region).toBe("");
+      expect(errors(fill(classMapCapacity(region) + 1)), region).toContain(`room for ${classMapCapacity(region)} problems`);
+    }
+    expect(errors({ ...ok, problems: [{ id: "a", label: "x".repeat(CLASS_MAP_LABEL_MAX), region: "p" }], steps: [step()] })).toBe("");
+    expect(errors({ ...ok, problems: [{ id: "a", label: "x".repeat(CLASS_MAP_LABEL_MAX + 1), region: "p" }], steps: [step()] })).toContain(`1 to ${CLASS_MAP_LABEL_MAX} characters`);
+    const arrows = (count) => ({ ...ok, steps: [step({ arrows: Array.from({ length: count }, () => ({ from: "sat", to: "mine" })) })] });
+    expect(errors(arrows(CLASS_MAP_MAX_ARROWS))).toBe("");
+    expect(errors(arrows(CLASS_MAP_MAX_ARROWS + 1))).toContain(`${CLASS_MAP_MAX_ARROWS} arrows at most`);
   });
 
   it("rejects non-objects and empty step lists", () => {

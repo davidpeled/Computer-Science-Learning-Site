@@ -176,39 +176,6 @@
       "@cs/lesson-big-o-notation": [
         "libs/fields/complexity/lessons/big-o-notation/src/index.ts"
       ],
-      "@cs/lesson-constant-time": [
-        "libs/fields/complexity/lessons/constant-time/src/index.ts"
-      ],
-      "@cs/lesson-logarithmic-time": [
-        "libs/fields/complexity/lessons/logarithmic-time/src/index.ts"
-      ],
-      "@cs/lesson-linear-time": [
-        "libs/fields/complexity/lessons/linear-time/src/index.ts"
-      ],
-      "@cs/lesson-linearithmic-time": [
-        "libs/fields/complexity/lessons/linearithmic-time/src/index.ts"
-      ],
-      "@cs/lesson-quadratic-time": [
-        "libs/fields/complexity/lessons/quadratic-time/src/index.ts"
-      ],
-      "@cs/lesson-exponential-time": [
-        "libs/fields/complexity/lessons/exponential-time/src/index.ts"
-      ],
-      "@cs/lesson-factorial-time": [
-        "libs/fields/complexity/lessons/factorial-time/src/index.ts"
-      ],
-      "@cs/lesson-constant-space": [
-        "libs/fields/complexity/lessons/constant-space/src/index.ts"
-      ],
-      "@cs/lesson-logarithmic-space": [
-        "libs/fields/complexity/lessons/logarithmic-space/src/index.ts"
-      ],
-      "@cs/lesson-linear-space": [
-        "libs/fields/complexity/lessons/linear-space/src/index.ts"
-      ],
-      "@cs/lesson-quadratic-space": [
-        "libs/fields/complexity/lessons/quadratic-space/src/index.ts"
-      ],
       "@cs/lesson-graph": [
         "libs/fields/data-structures/lessons/graph/src/index.ts"
       ],
@@ -232,6 +199,39 @@
       ],
       "@cs/lesson-dynamic-programming": [
         "libs/fields/algorithms/lessons/dynamic-programming/src/index.ts"
+      ],
+      "@cs/lesson-complexity-classes": [
+        "libs/fields/complexity/lessons/complexity-classes/src/index.ts"
+      ],
+      "@cs/lesson-class-p": [
+        "libs/fields/complexity/lessons/class-p/src/index.ts"
+      ],
+      "@cs/lesson-class-np": [
+        "libs/fields/complexity/lessons/class-np/src/index.ts"
+      ],
+      "@cs/lesson-class-co-np": [
+        "libs/fields/complexity/lessons/class-co-np/src/index.ts"
+      ],
+      "@cs/lesson-np-complete": [
+        "libs/fields/complexity/lessons/np-complete/src/index.ts"
+      ],
+      "@cs/lesson-np-hard": [
+        "libs/fields/complexity/lessons/np-hard/src/index.ts"
+      ],
+      "@cs/lesson-class-exptime": [
+        "libs/fields/complexity/lessons/class-exptime/src/index.ts"
+      ],
+      "@cs/lesson-class-l": [
+        "libs/fields/complexity/lessons/class-l/src/index.ts"
+      ],
+      "@cs/lesson-class-nl": [
+        "libs/fields/complexity/lessons/class-nl/src/index.ts"
+      ],
+      "@cs/lesson-class-pspace": [
+        "libs/fields/complexity/lessons/class-pspace/src/index.ts"
+      ],
+      "@cs/lesson-class-expspace": [
+        "libs/fields/complexity/lessons/class-expspace/src/index.ts"
       ],
       "@cs/e2e-kit": [
         "libs/e2e-kit/src/index.ts"

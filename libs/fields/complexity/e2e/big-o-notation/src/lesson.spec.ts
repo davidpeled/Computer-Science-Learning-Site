@@ -15,7 +15,7 @@ describeLesson({
     "Big O: an upper bound",
     "Little o: strictly slower",
     "The whole family",
-    "The classes you will meet",
+    "The growth rates you will meet",
   ],
   players: [
     { label: "Big O, step by step", steps: 7 },
