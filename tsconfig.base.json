@@ -244,6 +244,12 @@
       ],
       "@cs/lesson-avl-tree": [
         "libs/fields/data-structures/lessons/avl-tree/src/index.ts"
+      ],
+      "@cs/lesson-red-black-tree": [
+        "libs/fields/data-structures/lessons/red-black-tree/src/index.ts"
+      ],
+      "@cs/lesson-graph-coloring": [
+        "libs/fields/algorithms/lessons/graph-coloring/src/index.ts"
       ]
     }
   }

@@ -10,10 +10,11 @@ import { depthFirstSearch } from "@cs/lesson-depth-first-search";
 import { aStar } from "@cs/lesson-a-star";
 import { quickSort } from "@cs/lesson-quick-sort";
 import { dynamicProgramming } from "@cs/lesson-dynamic-programming";
+import { graphColoring } from "@cs/lesson-graph-coloring";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, quickSort, bucketSort, binarySearch, breadthFirstSearch, depthFirstSearch, greedyAlgorithm, dynamicProgramming, aStar];
+const published: Topic<AlgorithmCategory>[] = [bubbleSort, mergeSort, quickSort, bucketSort, binarySearch, breadthFirstSearch, depthFirstSearch, greedyAlgorithm, graphColoring, dynamicProgramming, aStar];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the
