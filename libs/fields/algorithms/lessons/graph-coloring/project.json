@@ -1,0 +1,15 @@
+{
+  "name": "lesson-graph-coloring",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/algorithms/lessons/graph-coloring/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:algorithms"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
