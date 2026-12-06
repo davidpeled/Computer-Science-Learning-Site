@@ -15,6 +15,7 @@ Files in this kit (the folder this guide is in):
 | `examples/bfs.html`, `examples/dfs.html` | Finished pages for the `graph` kind without weights. |
 | `examples/growth.html` | A finished page for the `growth` kind: the cost of a duplicate check, counted and plotted. |
 | `examples/classes.html` | A finished page for the `classes` kind: a shift planner shown to be NP-complete by a reduction from 3-coloring. |
+| `examples/automaton.html` | A finished page for the `automaton` kind: a number tokenizer read as a four-state DFA. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -298,6 +299,53 @@ Use for **where a problem sits among the complexity classes** (P, NP, NP-complet
 - Colour meanings: `accent` the class the page is about, `focus` the known problem being compared, `change` the user's problem or the reduction being built, `settled` a fact that is proven (a class membership, a finished reduction), `dim` classes that do not matter here.
 - **Truth first, again.** Put the user's problem in `npc` only if the page shows both halves: a reduction **from** a known NP-complete problem, and a polynomial-time checker that puts it in NP. With only the reduction it is NP-hard, but its exact class is not shown: place it in the smallest class you can justify (most search problems that store one candidate at a time are in `pspace`) and say in the lead sentence what is proven and what is not.
 - Use about 6 to 10 steps: the known problem, the user's problem, the translation in the code (one step per part of the reduction, with `line`), and the conclusion.
+
+## Scenario: `"kind": "automaton"`
+
+Use for **state machines that read input one symbol at a time**: DFAs and NFAs, regexes and the automata they compile to, tokenizers and lexers, protocol or UI state machines, and constructions that build one machine from another (subset construction, minimization, Thompson's construction). States are circles, transitions are arrows with their symbols on them, and an optional **tape** under the machine shows the input with the reading head.
+
+```json
+{
+  "kind": "automaton",
+  "states": [
+    { "id": "q0", "label": "q0", "x": 20, "y": 56, "start": true },
+    { "id": "q1", "label": "q1", "x": 50, "y": 56 },
+    { "id": "q2", "label": "q2", "x": 80, "y": 56, "accept": true, "badge": "above" }
+  ],
+  "transitions": [
+    { "from": "q0", "to": "q0", "label": "a, b" },
+    { "from": "q0", "to": "q1", "label": "a" },
+    { "from": "q1", "to": "q2", "label": "b" }
+  ],
+  "steps": [
+    {
+      "caption": "Read a: q0 stays and also guesses this a starts the ending. Now in {q0, q1}.",
+      "line": [12, 13],
+      "marks": { "q0": "focus", "q1": "focus" },
+      "edgeMarks": { "q0>q0": "focus", "q0>q1": "focus" },
+      "badges": { "q1": "guess" },
+      "tape": { "label": "Input", "cells": ["a", "b"], "head": 1, "marks": { "0": "focus" } }
+    },
+    {
+      "caption": "The input is used up and q2 is accepting: ab is accepted.",
+      "marks": { "q2": "settled" },
+      "tape": { "label": "Input", "cells": ["a", "b"], "head": 2, "marks": { "0": "dim", "1": "dim" } },
+      "result": { "accepted": true }
+    }
+  ]
+}
+```
+
+- **`states`** are listed once. **You place every state** with `x` (9 to 94) and `y` (14 to 86), in percent of the stage. `label` is 1 to 4 characters, drawn in the circle. `accept: true` draws the double ring, `start: true` the arrow in from the left (one start per machine; leave room on its left). `badge` (`"above"`, `"below"`, `"left"`, `"right"`) picks the side of the state its badge sits on, to keep it off the arrows; by default it is below (above when a loop hangs below).
+- **`transitions`**: one arrow per ordered pair of states, with every symbol that takes it in `label` (1 to 7 characters: `"a"`, `"0, 1"`, `"0-9"`, `"ε"`). An arrow from a state to itself is a loop; `loop` picks its side (above by default). Two arrows between the same states in opposite directions bow apart on their own. `bend` (-45 to 45, percent of the stage height) bows a long arrow around the states in its way: positive bows to the left of the direction of travel (up, for an arrow going right). An arrow's id is `"from>to"`.
+- **Limits:** at most 12 states and 22 transitions. Draw the part of the machine that matters and say in the lead sentence what you left out (often the dead state: leave it out and say "missing arrows reject").
+- **Steps only change what is shown, never the shape.** Each step is independent: list every mark again.
+- **`marks`** colour states and **`edgeMarks`** colour arrows (and their labels). **`hidden`** lists states and `"from>to"` arrows not drawn yet, so a construction can build the machine up; a hidden state hides its arrows. **`badges`** put 1 to 10 characters by a state: the set of NFA states a DFA state stands for (`"{q0,q1}"`), a group name, a count.
+- **`tape`**: `cells` (at most 16, each 1 to 3 characters; an empty array is the empty string ε), an optional `label` (`"Input"`, `"Regex"`), `head` (the next cell to read; the number of cells once everything is read), `marks` by cell index, and `groups`: brackets under runs of cells (`{ "from": 1, "to": 2, "label": "y", "mark": "focus" }`), for splits such as the pumping lemma's x, y, z.
+- **`result`** says the verdict **in words**: `{ "accepted": true }` shows "Accepted", `false` shows "Rejected", and `text` replaces the words (`"In L"`, `"Not in L"`). Never let colour alone say accept or reject.
+- **`states` may be empty** for a page about strings alone (listing a language, the pumping game); then every step must show a tape.
+- Colour meanings: `focus` the current state (every state of the current set, for an NFA) and the arrow just taken, and the symbol just read; `change` what this step adds (a new DFA state, a split-off group, a state reached by ε-moves); `settled` an accepting end, or a finished part; `accent` the machine's loop, when the page is about it; `dim` symbols already read, states out of play.
+- Use about 6 to 14 steps: the machine and the input, one step per symbol read (or per piece built), and the verdict.
 
 ## Recap decks (a whole PR as slides)
 

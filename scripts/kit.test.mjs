@@ -33,6 +33,21 @@ import {
   CLASS_MAP_REGIONS,
   classMapCapacity,
 } from "../libs/fields/complexity/shared/src/visuals/class-map-layout";
+import {
+  AUTOMATON_BADGE_MAX,
+  AUTOMATON_CELL_MAX,
+  AUTOMATON_GROUP_LABEL_MAX,
+  AUTOMATON_MAX_BEND,
+  AUTOMATON_MAX_STATES,
+  AUTOMATON_MAX_TRANSITIONS,
+  AUTOMATON_STATE_LABEL_MAX,
+  AUTOMATON_SYMBOL_LABEL_MAX,
+  AUTOMATON_TAPE_MAX,
+  AUTOMATON_X_MAX,
+  AUTOMATON_X_MIN,
+  AUTOMATON_Y_MAX,
+  AUTOMATON_Y_MIN,
+} from "../libs/fields/automata/shared/src/visuals/automaton-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -83,6 +98,7 @@ describe("kit build", () => {
     expect(template.match(/function graphLayout\(/g)).toHaveLength(1);
     expect(template.match(/function growthLayout\(/g)).toHaveLength(1);
     expect(template.match(/function classMapLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function automatonLayout\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -382,6 +398,61 @@ describe("validateScenario", () => {
     const arrows = (count) => ({ ...ok, steps: [step({ arrows: Array.from({ length: count }, () => ({ from: "sat", to: "mine" })) })] });
     expect(errors(arrows(CLASS_MAP_MAX_ARROWS))).toBe("");
     expect(errors(arrows(CLASS_MAP_MAX_ARROWS + 1))).toContain(`${CLASS_MAP_MAX_ARROWS} arrows at most`);
+  });
+
+  it("checks automaton scenarios: placed states, real arrows, a tape that fits, and the same limits as the site's automaton-layout.ts", () => {
+    const state = (id, x = 20, extra = {}) => ({ id, label: id, x, y: 50, ...extra });
+    const tape = { label: "Input", cells: ["a", "b"], head: 1, marks: { 0: "focus" }, groups: [{ from: 0, to: 1, label: "y", mark: "focus" }] };
+    const steps = [{ caption: "Read a.", marks: { q0: "focus" }, edgeMarks: { "q0>q1": "focus" }, hidden: ["q1>q1"], badges: { q0: "{q0,q1}" }, tape, result: { accepted: true, text: "In L" } }];
+    const ok = {
+      kind: "automaton",
+      states: [state("q0", 20, { start: true }), state("q1", 60, { accept: true, badge: "above" })],
+      transitions: [{ from: "q0", to: "q1", label: "a" }, { from: "q1", to: "q1", label: "a, b", loop: "below" }, { from: "q1", to: "q0", label: "ε", bend: 10 }],
+      steps,
+    };
+    expect(validateScenario(ok)).toEqual([]);
+    const errors = (patch) => validateScenario({ ...ok, ...patch }).join("\n");
+    const step = (extra) => ({ steps: [{ caption: "Look.", ...extra }] });
+
+    expect(errors({ transitions: [{ from: "q0", to: "zzz", label: "a" }] })).toMatch(/state that does not exist/);
+    expect(errors({ transitions: [{ from: "q0", to: "q1", label: "a" }, { from: "q0", to: "q1", label: "b" }] })).toMatch(/listed twice/);
+    expect(errors({ transitions: [{ from: "q0", to: "q1", label: "a", loop: "above" }] })).toMatch(/"loop" is only for/);
+    expect(errors(step({ edgeMarks: { "q1>q0x": "focus" } }))).toMatch(/unknown transition "q1>q0x"/);
+    expect(errors(step({ hidden: ["ghost"] }))).toMatch(/not a state or a transition/);
+    expect(errors(step({ marks: { ghost: "focus" } }))).toMatch(/unknown state "ghost"/);
+    expect(errors(step({ tape: { cells: ["a"], head: 3 } }))).toMatch(/"head" must be/);
+    expect(errors(step({ tape: { cells: ["a"], groups: [{ from: 0, to: 2, label: "y" }] } }))).toMatch(/tape group 0 must cover/);
+    expect(errors(step({ result: { text: "Yes" } }))).toMatch(/"result" must be/);
+    expect(errors({ states: [], transitions: [], ...step({}) })).toMatch(/must show a tape/);
+    expect(errors({ states: [], transitions: [], ...step({ tape: { cells: [] } }) })).toBe("");
+
+    // The limits are the site's own.
+    const many = (count) => Array.from({ length: count }, (_, i) => state(`s${i}`, 20 + (i % 6) * 10));
+    expect(errors({ states: many(AUTOMATON_MAX_STATES), transitions: [], steps: [{ caption: "Look." }] })).toBe("");
+    expect(errors({ states: many(AUTOMATON_MAX_STATES + 1), transitions: [], steps: [{ caption: "Look." }] })).toContain(`${AUTOMATON_MAX_STATES} states at most`);
+    const loops = (count) => ({ states: many(AUTOMATON_MAX_STATES), transitions: Array.from({ length: count }, (_, i) => ({ from: `s${i % AUTOMATON_MAX_STATES}`, to: `s${(i + 1 + Math.floor(i / AUTOMATON_MAX_STATES)) % AUTOMATON_MAX_STATES}`, label: "a" })), steps: [{ caption: "Look." }] });
+    expect(errors(loops(AUTOMATON_MAX_TRANSITIONS))).toBe("");
+    expect(errors(loops(AUTOMATON_MAX_TRANSITIONS + 1))).toContain(`${AUTOMATON_MAX_TRANSITIONS} transitions at most`);
+    const at = (x, y) => errors({ states: [{ id: "a", label: "a", x, y }], transitions: [], steps: [{ caption: "Look." }] });
+    expect(at(AUTOMATON_X_MIN, AUTOMATON_Y_MIN)).toBe("");
+    expect(at(AUTOMATON_X_MAX, AUTOMATON_Y_MAX)).toBe("");
+    for (const [x, y] of [[AUTOMATON_X_MIN - 1, 50], [AUTOMATON_X_MAX + 1, 50], [50, AUTOMATON_Y_MIN - 1], [50, AUTOMATON_Y_MAX + 1]]) expect(at(x, y)).toMatch(/"x" must be/);
+    const label = (n) => errors({ states: [{ id: "a", label: "x".repeat(n), x: 50, y: 50 }], transitions: [], steps: [{ caption: "Look." }] });
+    expect(label(AUTOMATON_STATE_LABEL_MAX)).toBe("");
+    expect(label(AUTOMATON_STATE_LABEL_MAX + 1)).toContain(`1 to ${AUTOMATON_STATE_LABEL_MAX} characters`);
+    const symbol = (n, bend) => errors({ transitions: [{ from: "q0", to: "q1", label: "x".repeat(n), bend }], steps: [{ caption: "Look." }] });
+    expect(symbol(AUTOMATON_SYMBOL_LABEL_MAX, AUTOMATON_MAX_BEND)).toBe("");
+    expect(symbol(AUTOMATON_SYMBOL_LABEL_MAX + 1)).toContain(`1 to ${AUTOMATON_SYMBOL_LABEL_MAX} characters`);
+    expect(symbol(1, -AUTOMATON_MAX_BEND - 1)).toContain(`from -${AUTOMATON_MAX_BEND} to ${AUTOMATON_MAX_BEND}`);
+    expect(errors(step({ badges: { q0: "x".repeat(AUTOMATON_BADGE_MAX) } }))).toBe("");
+    expect(errors(step({ badges: { q0: "x".repeat(AUTOMATON_BADGE_MAX + 1) } }))).toContain(`1 to ${AUTOMATON_BADGE_MAX} characters`);
+    const cells = (count, size = 1) => errors(step({ tape: { cells: Array.from({ length: count }, () => "x".repeat(size)) } }));
+    expect(cells(AUTOMATON_TAPE_MAX, AUTOMATON_CELL_MAX)).toBe("");
+    expect(cells(AUTOMATON_TAPE_MAX + 1)).toContain(`${AUTOMATON_TAPE_MAX} cells at most`);
+    expect(cells(1, AUTOMATON_CELL_MAX + 1)).toContain(`1 to ${AUTOMATON_CELL_MAX} characters`);
+    const group = (n) => errors(step({ tape: { cells: ["a"], groups: [{ from: 0, to: 0, label: "x".repeat(n) }] } }));
+    expect(group(AUTOMATON_GROUP_LABEL_MAX)).toBe("");
+    expect(group(AUTOMATON_GROUP_LABEL_MAX + 1)).toContain(`1 to ${AUTOMATON_GROUP_LABEL_MAX} characters`);
   });
 
   it("rejects non-objects and empty step lists", () => {
