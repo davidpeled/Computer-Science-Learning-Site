@@ -235,6 +235,15 @@
       ],
       "@cs/e2e-kit": [
         "libs/e2e-kit/src/index.ts"
+      ],
+      "@cs/lesson-halting-problem": [
+        "libs/fields/complexity/lessons/halting-problem/src/index.ts"
+      ],
+      "@cs/lesson-union-find": [
+        "libs/fields/data-structures/lessons/union-find/src/index.ts"
+      ],
+      "@cs/lesson-avl-tree": [
+        "libs/fields/data-structures/lessons/avl-tree/src/index.ts"
       ]
     }
   }

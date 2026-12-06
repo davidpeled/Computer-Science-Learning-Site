@@ -10,10 +10,12 @@ import { heap } from "@cs/lesson-heap";
 import { binarySearchTree } from "@cs/lesson-binary-search-tree";
 import { graph } from "@cs/lesson-graph";
 import { trie } from "@cs/lesson-trie";
+import { unionFind } from "@cs/lesson-union-find";
+import { avlTree } from "@cs/lesson-avl-tree";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<DataStructuresCategory>[] = [stack, queue, tree, binaryTree, binarySearchTree, heap, trie, linkedList, hashMap, graph];
+const published: Topic<DataStructuresCategory>[] = [stack, queue, tree, binaryTree, binarySearchTree, avlTree, heap, trie, linkedList, hashMap, graph, unionFind];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the

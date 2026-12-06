@@ -109,10 +109,10 @@ function validateScenario(sc) {
         }
       }
       if (step.hidden !== undefined) {
-        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of node ids.');
+        if (!Array.isArray(step.hidden)) add(where + ': "hidden" must be an array of node or edge ids.');
         else
           step.hidden.forEach(function (id) {
-            if (!nodeIds[id]) add(where + ': hidden refers to unknown node "' + id + '".');
+            if (!nodeIds[id] && !edgeIds[id]) add(where + ': hidden refers to unknown node or edge "' + id + '".');
           });
       }
       if (step.message !== undefined) {

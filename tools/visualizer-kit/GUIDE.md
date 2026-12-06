@@ -70,7 +70,7 @@ Use for patterns, architecture, and anything where objects talk to each other.
 - **`x`, `y`** are percents of the stage, 0 to 100. Put things in the order they call each other, left to right. Keep nodes at least 20 apart horizontally and 25 vertically. Use 8 nodes at most. A chain of 5 or more nodes fits on a phone when you zigzag it: alternate `y` between about 25 and 75 while `x` steps 20 apart.
 - **`line`** is one line number, or an array that lists **every** line to highlight (`[20, 21, 22]`; it is not a from-to range). Numbers are 1-based and refer to the pasted excerpt.
 - **`members`** are 1 to 3 short lines of the node's real API.
-- **`marks`** colour nodes and edges for that step only. `hidden` lists nodes that do not exist yet in that step.
+- **`marks`** colour nodes and edges for that step only. `hidden` lists nodes that do not exist yet in that step (their edges hide with them), and may also list edge ids: hide an edge on its own when a link appears later or moves, like a pointer that is redirected.
 - **`message`** sends a pill along an edge: a call, or with `"reverse": true` a return value.
 - Each step is **independent**: say again what is marked or hidden in every step.
 
