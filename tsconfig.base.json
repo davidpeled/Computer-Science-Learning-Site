@@ -250,6 +250,39 @@
       ],
       "@cs/lesson-graph-coloring": [
         "libs/fields/algorithms/lessons/graph-coloring/src/index.ts"
+      ],
+      "@cs/lesson-abstract-factory": [
+        "libs/fields/design-patterns/lessons/abstract-factory/src/index.ts"
+      ],
+      "@cs/lesson-prototype": [
+        "libs/fields/design-patterns/lessons/prototype/src/index.ts"
+      ],
+      "@cs/lesson-composite": [
+        "libs/fields/design-patterns/lessons/composite/src/index.ts"
+      ],
+      "@cs/lesson-proxy": [
+        "libs/fields/design-patterns/lessons/proxy/src/index.ts"
+      ],
+      "@cs/lesson-bridge": [
+        "libs/fields/design-patterns/lessons/bridge/src/index.ts"
+      ],
+      "@cs/lesson-flyweight": [
+        "libs/fields/design-patterns/lessons/flyweight/src/index.ts"
+      ],
+      "@cs/lesson-iterator": [
+        "libs/fields/design-patterns/lessons/iterator/src/index.ts"
+      ],
+      "@cs/lesson-template-method": [
+        "libs/fields/design-patterns/lessons/template-method/src/index.ts"
+      ],
+      "@cs/lesson-mediator": [
+        "libs/fields/design-patterns/lessons/mediator/src/index.ts"
+      ],
+      "@cs/lesson-memento": [
+        "libs/fields/design-patterns/lessons/memento/src/index.ts"
+      ],
+      "@cs/lesson-interpreter": [
+        "libs/fields/design-patterns/lessons/interpreter/src/index.ts"
       ]
     }
   }

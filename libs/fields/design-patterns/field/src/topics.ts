@@ -13,13 +13,28 @@ import { facade } from "@cs/lesson-facade";
 import { command } from "@cs/lesson-command";
 import { state } from "@cs/lesson-state";
 import { singleton } from "@cs/lesson-singleton";
+import { abstractFactory } from "@cs/lesson-abstract-factory";
+import { prototype } from "@cs/lesson-prototype";
+import { composite } from "@cs/lesson-composite";
+import { proxy } from "@cs/lesson-proxy";
+import { bridge } from "@cs/lesson-bridge";
+import { flyweight } from "@cs/lesson-flyweight";
+import { iterator } from "@cs/lesson-iterator";
+import { templateMethod } from "@cs/lesson-template-method";
+import { mediator } from "@cs/lesson-mediator";
+import { memento } from "@cs/lesson-memento";
+import { interpreter } from "@cs/lesson-interpreter";
 // @new-topic-import
 
 /**
  * Lessons readers can see. Move a topic here from `drafts` when it is ready.
- * The order is reading order within each category (strategy before decorator, observer before pub-sub, pub-sub before visitor, factory method before builder).
+ * The order is reading order within each category (strategy before template method, observer before mediator and pub-sub, composite before decorator and proxy, factory method before abstract factory and builder).
  */
-const published: Topic<PatternCategory>[] = [strategy, state, chainOfResponsibility, command, observer, pubSub, visitor, adapter, decorator, facade, factoryMethod, builder, singleton];
+const published: Topic<PatternCategory>[] = [
+  strategy, templateMethod, state, chainOfResponsibility, command, memento, iterator, observer, mediator, pubSub, visitor, interpreter,
+  adapter, bridge, composite, decorator, proxy, facade, flyweight,
+  factoryMethod, abstractFactory, builder, prototype, singleton,
+];
 
 /**
  * Work in progress, in `pnpm dev` only. Production builds drop this list and the
