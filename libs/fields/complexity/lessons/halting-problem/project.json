@@ -1,0 +1,15 @@
+{
+  "name": "lesson-halting-problem",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/complexity/lessons/halting-problem/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:complexity"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

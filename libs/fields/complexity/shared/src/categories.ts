@@ -17,6 +17,11 @@ export const complexityCategories = defineCategories([
     title: "Space classes",
     summary: "L, NL, PSPACE and EXPSPACE: which problems can be solved with how much memory, and why memory goes further than time.",
   },
+  {
+    slug: "decidability",
+    title: "Decidability",
+    summary: "Problems no program can solve, with any amount of time or memory, starting with the halting problem.",
+  },
 ]);
 
 export type ComplexityCategory = CategorySlugOf<typeof complexityCategories>;

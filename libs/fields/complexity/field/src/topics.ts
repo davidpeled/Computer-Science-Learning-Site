@@ -12,6 +12,7 @@ import { classL } from "@cs/lesson-class-l";
 import { classNl } from "@cs/lesson-class-nl";
 import { classPspace } from "@cs/lesson-class-pspace";
 import { classExpspace } from "@cs/lesson-class-expspace";
+import { haltingProblem } from "@cs/lesson-halting-problem";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -28,6 +29,7 @@ const published: Topic<ComplexityCategory>[] = [
   classNl,
   classPspace,
   classExpspace,
+  haltingProblem,
 ];
 
 /**
