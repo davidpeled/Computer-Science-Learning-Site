@@ -43,7 +43,10 @@ export interface DiagramFrame {
   marks: Record<string, VizMark>;
   /** A call in flight during this step. */
   message?: DiagramMessage;
-  /** Nodes not yet present in this step (e.g. before creation). */
+  /**
+   * Nodes or edges not present in this step (e.g. before creation). A hidden node hides its edges too. Hide an
+   * edge alone when a link appears or moves, as a parent pointer does in a union-find forest.
+   */
   hidden?: string[];
 }
 

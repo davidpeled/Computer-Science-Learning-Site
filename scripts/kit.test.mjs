@@ -136,7 +136,14 @@ describe("validateScenario", () => {
     sc.steps[0].message.edge = "nope";
     sc.steps[0].marks = { ghost: "focus" };
     sc.steps[0].hidden = ["ghost"];
-    expect(validateScenario(sc).join("\n")).toMatch(/unknown id "ghost"[\s\S]*unknown node "ghost"[\s\S]*message "edge"/);
+    expect(validateScenario(sc).join("\n")).toMatch(/unknown id "ghost"[\s\S]*unknown node or edge "ghost"[\s\S]*message "edge"/);
+  });
+
+  it("lets a diagram step hide an edge on its own", () => {
+    const sc = diagram();
+    delete sc.steps[0].message;
+    sc.steps[0].hidden = [sc.edges[0].id];
+    expect(validateScenario(sc)).toEqual([]);
   });
 
   it("catches bad marks, positions, empty captions and bad line numbers", () => {

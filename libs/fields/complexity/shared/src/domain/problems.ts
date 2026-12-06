@@ -46,4 +46,7 @@ export const PROBLEMS = {
   go: problem("go", "Go", "exptime", "Go (Japanese rules) on an n × n board", "From this position, can Black force a win?"),
   regexEq: problem("regexEq", "RegexEq", "expspace", "Regular expressions with squaring", "Do these two regular expressions, which may square a part, match the same strings?"),
   halting: problem("halting", "Halting", "undecidable", "The halting problem", "Does this program stop on this input?"),
+  progEq: problem("progEq", "ProgEq", "undecidable", "Program equivalence", "Do these two programs give the same output on every input?"),
+  tiling: problem("tiling", "Tiling", "undecidable", "Wang tiling", "Can copies of these square tiles, matching edge colors, cover the whole plane?"),
+  dioph: problem("dioph", "Dioph.", "undecidable", "Hilbert's tenth problem", "Does this polynomial equation have a solution in whole numbers?"),
 } satisfies Record<string, KnownProblem>;
