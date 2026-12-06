@@ -78,7 +78,7 @@ export function ParticipantDiagram({ className }: { className?: string }) {
           const points = endpoints(edge, boxes);
           if (!points) return null;
           const mark = frame.marks[edge.id] ?? "idle";
-          const isHidden = hidden.has(edge.from) || hidden.has(edge.to);
+          const isHidden = hidden.has(edge.id) || hidden.has(edge.from) || hidden.has(edge.to);
           return (
             <g key={edge.id} style={{ opacity: isHidden ? 0 : 1, transition: `opacity ${ms}ms ease` }}>
               <line

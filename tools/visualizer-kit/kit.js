@@ -235,7 +235,7 @@ function createDiagram(stage, sc) {
         ed.text.setAttribute("y", (pts.y1 + pts.y2) / 2 - 8);
       }
       ed.g.style.transitionDuration = duration;
-      ed.g.classList.toggle("is-hidden", !!(hidden[ed.data.from] || hidden[ed.data.to]));
+      ed.g.classList.toggle("is-hidden", !!(hidden[eid] || hidden[ed.data.from] || hidden[ed.data.to]));
       setMark(ed.g, marks[eid], "mark-");
     }
 
