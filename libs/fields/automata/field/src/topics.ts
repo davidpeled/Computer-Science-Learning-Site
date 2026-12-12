@@ -7,6 +7,10 @@ import { subsetConstruction } from "@cs/lesson-subset-construction";
 import { dfaMinimization } from "@cs/lesson-dfa-minimization";
 import { thompsonConstruction } from "@cs/lesson-thompson-construction";
 import { pumpingLemma } from "@cs/lesson-pumping-lemma";
+import { turingMachine } from "@cs/lesson-turing-machine";
+import { decidableLanguages } from "@cs/lesson-decidable-languages";
+import { reductions } from "@cs/lesson-reductions";
+import { ricesTheorem } from "@cs/lesson-rices-theorem";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -18,6 +22,10 @@ const published: Topic<AutomataCategory>[] = [
   dfaMinimization,
   thompsonConstruction,
   pumpingLemma,
+  turingMachine,
+  decidableLanguages,
+  reductions,
+  ricesTheorem,
 ];
 
 /**

@@ -1,0 +1,15 @@
+{
+  "name": "lesson-rices-theorem",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/automata/lessons/rices-theorem/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:automata"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

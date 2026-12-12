@@ -5,6 +5,7 @@ export { automataCategories, type AutomataCategory } from "./categories";
 export { defineTopic } from "./define";
 export * from "./domain/automaton-frame";
 export * from "./domain/machines";
+export * from "./domain/turing";
 export { lineOf } from "./domain/source-lines";
 export { AutomatonView, AutomatonViewStatic, AutomatonVisualizer, type AutomatonViewProps, type AutomatonVisualizerProps } from "./visuals/automaton-view";
 export {

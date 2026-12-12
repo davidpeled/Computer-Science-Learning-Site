@@ -310,6 +310,18 @@
       ],
       "@cs/lesson-pumping-lemma": [
         "libs/fields/automata/lessons/pumping-lemma/src/index.ts"
+      ],
+      "@cs/lesson-turing-machine": [
+        "libs/fields/automata/lessons/turing-machine/src/index.ts"
+      ],
+      "@cs/lesson-decidable-languages": [
+        "libs/fields/automata/lessons/decidable-languages/src/index.ts"
+      ],
+      "@cs/lesson-reductions": [
+        "libs/fields/automata/lessons/reductions/src/index.ts"
+      ],
+      "@cs/lesson-rices-theorem": [
+        "libs/fields/automata/lessons/rices-theorem/src/index.ts"
       ]
     }
   }
