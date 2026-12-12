@@ -598,7 +598,50 @@ function validateScenario(sc) {
         if (!step.result || typeof step.result.accepted !== "boolean") add(where + ': "result" must be { "accepted": true or false }, with an optional "text".');
         else if (step.result.text !== undefined && (typeof step.result.text !== "string" || !step.result.text || step.result.text.length > 20)) add(where + ': the result "text" must be a short phrase such as "Not in L".');
       }
-      if (!faStates.length && !step.tape) add(where + ": a page without states must show a tape in every step.");
+      var stack = step.stack;
+      if (stack !== undefined) {
+        if (!stack || typeof stack !== "object" || !Array.isArray(stack.cells)) add(where + ': "stack" must be an object with "cells", bottom first.');
+        else {
+          if (stack.cells.length > 8) add(where + ": the stack has room for 8 cells at most.");
+          stack.cells.forEach(function (cell, n) {
+            if (typeof cell !== "string" || !cell || cell.length > 3) add(where + ": stack cell " + n + " must be 1 to 3 characters.");
+          });
+          if (stack.label !== undefined && (typeof stack.label !== "string" || !stack.label || stack.label.length > 12)) add(where + ': the stack "label" must be a short word such as "Stack".');
+          Object.keys(stack.marks || {}).forEach(function (key) {
+            var n = Number(key);
+            if (!isInt(n) || n < 0 || n >= stack.cells.length) add(where + ": the stack marks a cell " + key + " that does not exist (0 is the bottom).");
+            if (MARKS.indexOf(stack.marks[key]) < 0) add(where + ": mark for stack cell " + key + " must be one of " + oneOf(MARKS) + ".");
+          });
+        }
+      }
+      var chart = step.chart;
+      if (chart !== undefined) {
+        if (!chart || typeof chart !== "object" || !Array.isArray(chart.word) || !Array.isArray(chart.rows)) add(where + ': "chart" must be an object with "word" (the symbols) and "rows".');
+        else {
+          var cn = chart.word.length;
+          if (cn < 1 || cn > 8) add(where + ': the chart\'s "word" must have 1 to 8 symbols.');
+          chart.word.forEach(function (cell, n) {
+            if (typeof cell !== "string" || !cell || cell.length > 3) add(where + ": chart symbol " + n + " must be 1 to 3 characters.");
+          });
+          if (chart.label !== undefined && (typeof chart.label !== "string" || !chart.label || chart.label.length > 12)) add(where + ': the chart "label" must be a short word such as "Table".');
+          if (chart.rows.length > cn) add(where + ": the chart has " + cn + " rows at most, one per substring length.");
+          chart.rows.forEach(function (row, r) {
+            if (!Array.isArray(row) || row.length !== cn - r) return add(where + ": chart row " + (r + 1) + " must have " + (cn - r) + " cells (null for one not filled yet).");
+            row.forEach(function (cell, n) {
+              if (cell !== null && (typeof cell !== "string" || cell.length > 7)) add(where + ": chart row " + (r + 1) + " cell " + n + ' must be null, "" (filled with nothing) or at most 7 characters.');
+            });
+          });
+          Object.keys(chart.marks || {}).forEach(function (key) {
+            var parts = key.split(":");
+            var len = Number(parts[0]);
+            var start = Number(parts[1]);
+            var row = chart.rows[len - 1];
+            if (parts.length !== 2 || !isInt(len) || !isInt(start) || !Array.isArray(row) || start < 0 || start >= row.length) add(where + ': the chart marks a cell "' + key + '" that does not exist (write it as "length:start").');
+            if (MARKS.indexOf(chart.marks[key]) < 0) add(where + ': mark for chart cell "' + key + '" must be one of ' + oneOf(MARKS) + ".");
+          });
+        }
+      }
+      if (!faStates.length && !step.tape && !step.chart) add(where + ": a page without states must show a tape or a chart in every step.");
     });
   }
 

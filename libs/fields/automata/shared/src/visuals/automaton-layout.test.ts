@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTOMATON_H, AUTOMATON_R, AUTOMATON_W, automatonEdgeId, automatonLayout } from "./automaton-layout";
+import { AUTOMATON_H, AUTOMATON_R, AUTOMATON_W, automatonChartSpot, automatonEdgeId, automatonLayout } from "./automaton-layout";
 
 const nums = (path: string) => [...path.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
 
@@ -54,5 +54,15 @@ describe("automatonLayout", () => {
     expect(moved!.by).toBeLessThan(135);
     const [right] = automatonLayout([{ id: "a", x: 50, y: 50, badge: "right" }], []).states;
     expect(right).toMatchObject({ bx: 240 + AUTOMATON_R + 6, by: 135, anchor: "start" });
+  });
+});
+
+describe("automatonChartSpot", () => {
+  it("centres each CYK cell over the symbols it covers, the whole word on top and the word itself underneath", () => {
+    expect(automatonChartSpot(4, 1, 0)).toEqual({ column: 1, span: 2, row: 4 });
+    expect(automatonChartSpot(4, 1, 3)).toEqual({ column: 7, span: 2, row: 4 });
+    expect(automatonChartSpot(4, 2, 1)).toEqual({ column: 4, span: 2, row: 3 });
+    expect(automatonChartSpot(4, 4, 0)).toEqual({ column: 4, span: 2, row: 1 });
+    expect(automatonChartSpot(4, 0, 2)).toEqual({ column: 5, span: 2, row: 5 });
   });
 });

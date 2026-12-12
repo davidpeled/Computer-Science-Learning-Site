@@ -36,10 +36,13 @@ import {
 import {
   AUTOMATON_BADGE_MAX,
   AUTOMATON_CELL_MAX,
+  AUTOMATON_CHART_CELL_MAX,
+  AUTOMATON_CHART_MAX,
   AUTOMATON_GROUP_LABEL_MAX,
   AUTOMATON_MAX_BEND,
   AUTOMATON_MAX_STATES,
   AUTOMATON_MAX_TRANSITIONS,
+  AUTOMATON_STACK_MAX,
   AUTOMATON_STATE_LABEL_MAX,
   AUTOMATON_SYMBOL_LABEL_MAX,
   AUTOMATON_TAPE_MAX,
@@ -453,6 +456,34 @@ describe("validateScenario", () => {
     const group = (n) => errors(step({ tape: { cells: ["a"], groups: [{ from: 0, to: 0, label: "x".repeat(n) }] } }));
     expect(group(AUTOMATON_GROUP_LABEL_MAX)).toBe("");
     expect(group(AUTOMATON_GROUP_LABEL_MAX + 1)).toContain(`1 to ${AUTOMATON_GROUP_LABEL_MAX} characters`);
+  });
+
+  it("checks a pushdown automaton's stack and a CYK chart, with the same limits as the site's automaton-layout.ts", () => {
+    const ok = (step) => ({ kind: "automaton", states: [], transitions: [], steps: [{ caption: "Look.", ...step }] });
+    const errors = (step) => validateScenario(ok(step)).join("\n");
+    const word = (n) => Array.from({ length: n }, () => "a");
+    const rows = (n, fill = null) => Array.from({ length: n }, (_, r) => Array.from({ length: n - r }, () => fill));
+
+    // A stack: bottom first, short cells, marks on cells that exist.
+    const stack = (cells, marks) => ({ tape: { cells: [] }, stack: { cells, marks } });
+    expect(errors(stack(["$", "A"], { 1: "change" }))).toBe("");
+    expect(errors(stack([]))).toBe("");
+    expect(errors(stack(Array.from({ length: AUTOMATON_STACK_MAX }, () => "A")))).toBe("");
+    expect(errors(stack(Array.from({ length: AUTOMATON_STACK_MAX + 1 }, () => "A")))).toContain(`${AUTOMATON_STACK_MAX} cells at most`);
+    expect(errors(stack(["x".repeat(AUTOMATON_CELL_MAX + 1)]))).toContain(`1 to ${AUTOMATON_CELL_MAX} characters`);
+    expect(errors(stack(["$"], { 1: "focus" }))).toMatch(/stack marks a cell 1/);
+    expect(errors({ tape: { cells: [] }, stack: { top: "A" } })).toMatch(/"stack" must be/);
+
+    // A chart: one row per length, the right number of cells, marks by "len:start".
+    const chart = (n, extra = {}) => ({ chart: { word: word(n), rows: rows(n), ...extra } });
+    expect(errors(chart(3, { rows: [["A", "B", ""], ["S", null], [null]], marks: { "2:1": "focus", "1:0": "accent" } }))).toBe("");
+    expect(errors(chart(AUTOMATON_CHART_MAX))).toBe("");
+    expect(errors(chart(AUTOMATON_CHART_MAX + 1))).toContain(`1 to ${AUTOMATON_CHART_MAX} symbols`);
+    expect(errors(chart(2, { rows: [["A"]] }))).toMatch(/row 1 must have 2 cells/);
+    expect(errors(chart(1, { rows: [["x".repeat(AUTOMATON_CHART_CELL_MAX)]] }))).toBe("");
+    expect(errors(chart(1, { rows: [["x".repeat(AUTOMATON_CHART_CELL_MAX + 1)]] }))).toContain(`at most ${AUTOMATON_CHART_CELL_MAX} characters`);
+    expect(errors(chart(2, { marks: { "2:1": "focus" } }))).toMatch(/marks a cell "2:1"/);
+    expect(errors(chart(2, { rows: rows(3).slice(0, 2).map((r) => r.slice(1)).concat([[null]]) }))).toMatch(/2 rows at most/);
   });
 
   it("rejects non-objects and empty step lists", () => {

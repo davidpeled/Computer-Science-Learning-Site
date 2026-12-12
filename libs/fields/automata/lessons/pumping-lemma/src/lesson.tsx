@@ -1,11 +1,14 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
-import { AutomatonVisualizer, FactTable } from "@cs/automata-shared";
-import { NO_MACHINE, SHAPE, recordGame, recordLoop } from "./timeline";
-import { YourTurn } from "./your-turn";
+import { AutomatonVisualizer, FactTable, PumpingGame } from "@cs/automata-shared";
+import { isAnBn } from "./pumping";
+import { GAME_P, GAME_S, NO_MACHINE, SHAPE, recordGame, recordLoop } from "./timeline";
 
 /** Recorded once when the lesson module loads, not on every render. */
 const LOOP = recordLoop();
 const GAME = recordGame();
+
+/** The reader's pumped string, counted: what pumping a's alone unbalances. */
+const countAB = (s: string) => `${[...s].filter((c) => c === "a").length} a's and ${[...s].filter((c) => c === "b").length} b's`;
 
 const MOVES: [string, string, string][] = [
   ["1. Opponent", "Picks the pumping length p", "Any p at all: you must win for every one"],
@@ -69,7 +72,7 @@ export default function Lesson() {
           </p>
         </Prose>
         <div className="mt-6">
-          <YourTurn />
+          <PumpingGame kind="regular" word={GAME_S} p={GAME_P} inLanguage={isAnBn} count={countAB} />
         </div>
       </LessonSection>
 

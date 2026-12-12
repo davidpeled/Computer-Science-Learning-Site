@@ -1,0 +1,15 @@
+{
+  "name": "lesson-cfl-pumping-lemma",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/automata/lessons/cfl-pumping-lemma/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:automata"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

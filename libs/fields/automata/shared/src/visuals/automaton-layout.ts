@@ -96,6 +96,28 @@ export const AUTOMATON_Y_MAX = 86;
 export const AUTOMATON_TAPE_MAX = 16;
 export const AUTOMATON_CELL_MAX = 3;
 export const AUTOMATON_GROUP_LABEL_MAX = 8;
+/** Limits of the stack beside a pushdown automaton (its cells are as short as tape cells). */
+export const AUTOMATON_STACK_MAX = 8;
+/** Limits of the CYK chart: the length of the word it parses, and the text in one cell (a set of variables, "S, T"). */
+export const AUTOMATON_CHART_MAX = 8;
+export const AUTOMATON_CHART_CELL_MAX = 7;
+
+export interface AutomatonChartSpot {
+  /** 1-based CSS grid line where the cell starts, and how many columns it spans. */
+  column: number;
+  span: number;
+  /** 1-based CSS grid row: the whole word's cell on top, the word itself in row n + 1. */
+  row: number;
+}
+
+/**
+ * Where a CYK chart cell sits in a grid of 2n half-columns: the cell for the `len` symbols from `start` is
+ * centred over them, so the chart is a pyramid with the word under it. `len` 0 is the word's own row.
+ */
+export function automatonChartSpot(n: number, len: number, start: number): AutomatonChartSpot {
+  const size = Math.max(len, 1);
+  return { column: 2 * start + size, span: 2, row: len === 0 ? n + 1 : n - len + 1 };
+}
 
 export const AUTOMATON_W = 480;
 export const AUTOMATON_H = 270;
