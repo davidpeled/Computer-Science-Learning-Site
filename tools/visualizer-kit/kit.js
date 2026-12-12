@@ -1081,11 +1081,15 @@ function createAutomaton(stage, sc) {
   var pills = [];
   var nodes = {};
   var badges = {};
+  // The machine and, for a pushdown automaton, its stack beside it.
+  var top = el("div", "kit-fa-top");
+  var stackBox = el("div", "kit-fa-stack");
+  wrap.appendChild(top);
   if (states.length) {
     var box = el("div", "kit-automaton-scroll");
     canvas = svg("svg", { viewBox: "0 0 " + layout.width + " " + layout.height, "class": "kit-automaton-map", "aria-hidden": "true" });
     box.appendChild(canvas);
-    wrap.appendChild(box);
+    top.appendChild(box);
     layout.starts.forEach(function (start) {
       var g = svg("g", { "class": "kit-fa-arrow" });
       g.appendChild(svg("path", { d: start.path }));
@@ -1130,12 +1134,66 @@ function createAutomaton(stage, sc) {
     });
   }
 
+  top.appendChild(stackBox);
   var bottom = el("div", "kit-fa-bottom");
   var tapeBox = el("div", "kit-fa-tape");
   var result = el("span", "kit-fa-result");
   bottom.appendChild(tapeBox);
   bottom.appendChild(result);
   wrap.appendChild(bottom);
+  var chartRow = el("div", "kit-fa-bottom kit-fa-chart-row");
+  var chartBox = el("div", "kit-fa-chart");
+  chartRow.appendChild(chartBox);
+  wrap.appendChild(chartRow);
+
+  function drawStack(stack) {
+    stackBox.textContent = "";
+    stackBox.style.display = stack ? "" : "none";
+    top.style.display = stack || states.length ? "" : "none";
+    if (!stack) return;
+    var cells = stack.cells || [];
+    stackBox.appendChild(el("span", "kit-fa-tape-label", stack.label || "Stack"));
+    var column = el("div", "kit-fa-stack-cells");
+    if (!cells.length) column.appendChild(el("span", "kit-fa-cell is-empty", "empty"));
+    cells.forEach(function (cell, i) {
+      var c = el("span", "kit-fa-cell", cell);
+      var mark = (stack.marks || {})[i];
+      if (mark) c.classList.add("mark-" + mark);
+      column.appendChild(c);
+    });
+    stackBox.appendChild(column);
+  }
+
+  function drawChart(chart) {
+    chartBox.textContent = "";
+    if (!chart) return;
+    var word = chart.word || [];
+    var n = word.length;
+    if (chart.label) chartBox.appendChild(el("span", "kit-fa-tape-label", chart.label));
+    var grid = el("div", "kit-fa-chart-cells");
+    grid.style.gridTemplateColumns = "repeat(" + 2 * n + ", 1.75rem)";
+    (chart.rows || []).forEach(function (row, r) {
+      row.forEach(function (cell, start) {
+        var spot = automatonChartSpot(n, r + 1, start);
+        var c = el("span", "kit-fa-cell kit-fa-chart-cell", cell === null ? "" : cell === "" ? "∅" : cell);
+        var mark = (chart.marks || {})[r + 1 + ":" + start];
+        if (cell === null) c.classList.add("is-pending");
+        else if (mark) c.classList.add("mark-" + mark);
+        else if (cell === "") c.classList.add("is-empty");
+        c.style.gridColumn = spot.column + " / span " + spot.span;
+        c.style.gridRow = String(spot.row);
+        grid.appendChild(c);
+      });
+    });
+    word.forEach(function (symbol, start) {
+      var spot = automatonChartSpot(n, 0, start);
+      var w = el("span", "kit-fa-chart-word", symbol);
+      w.style.gridColumn = spot.column + " / span " + spot.span;
+      w.style.gridRow = String(spot.row);
+      grid.appendChild(w);
+    });
+    chartBox.appendChild(grid);
+  }
 
   function drawTape(tape) {
     tapeBox.textContent = "";
@@ -1206,6 +1264,13 @@ function createAutomaton(stage, sc) {
       b.rect.setAttribute("x", b.spot.bx - (b.spot.anchor === "start" ? 0 : b.spot.anchor === "end" ? 1 : 0.5) * w);
     });
     drawTape(step.tape);
+    drawStack(step.stack);
+    drawChart(step.chart);
+    chartRow.style.display = step.chart ? "" : "none";
+    // With a chart and no tape, the verdict sits beside the chart.
+    var resultBeside = step.chart && !step.tape;
+    (resultBeside ? chartRow : bottom).appendChild(result);
+    bottom.style.display = step.tape || (step.result && !resultBeside) ? "" : "none";
     if (step.result) {
       result.style.display = "";
       result.className = "kit-fa-result" + (step.result.accepted ? " is-accepted" : "");
@@ -1246,6 +1311,20 @@ function createAutomaton(stage, sc) {
         var cells = step.tape.cells || [];
         parts.push((step.tape.label || "Tape") + ": " + (cells.length ? cells.join(" ") : "empty") + ".");
         if (step.tape.head !== undefined) parts.push(step.tape.head >= cells.length ? "All of it has been read." : "Next to read: position " + (step.tape.head + 1) + ", " + cells[step.tape.head] + ".");
+      }
+      if (step.stack) {
+        var stackCells = (step.stack.cells || []).slice().reverse();
+        parts.push((step.stack.label || "Stack") + ", top first: " + (stackCells.length ? stackCells.join(" ") : "empty") + ".");
+      }
+      if (step.chart) {
+        var word = step.chart.word || [];
+        var filled = [];
+        (step.chart.rows || []).forEach(function (row, r) {
+          row.forEach(function (cell, start) {
+            if (cell !== null) filled.push(word.slice(start, start + r + 1).join("") + ": " + (cell === "" ? "∅" : cell));
+          });
+        });
+        parts.push((step.chart.label || "Table") + " for " + word.join(" ") + ". " + (filled.length ? filled.join("; ") : "Nothing filled yet") + ".");
       }
       if (step.result) parts.push((step.result.text || (step.result.accepted ? "Accepted" : "Rejected")) + ".");
       return parts.join(" ") + " " + step.caption;

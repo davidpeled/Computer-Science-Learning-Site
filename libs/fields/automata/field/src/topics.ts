@@ -7,6 +7,9 @@ import { subsetConstruction } from "@cs/lesson-subset-construction";
 import { dfaMinimization } from "@cs/lesson-dfa-minimization";
 import { thompsonConstruction } from "@cs/lesson-thompson-construction";
 import { pumpingLemma } from "@cs/lesson-pumping-lemma";
+import { pushdownAutomata } from "@cs/lesson-pushdown-automata";
+import { cykParsing } from "@cs/lesson-cyk-parsing";
+import { cflPumpingLemma } from "@cs/lesson-cfl-pumping-lemma";
 import { turingMachine } from "@cs/lesson-turing-machine";
 import { decidableLanguages } from "@cs/lesson-decidable-languages";
 import { reductions } from "@cs/lesson-reductions";
@@ -22,6 +25,9 @@ const published: Topic<AutomataCategory>[] = [
   dfaMinimization,
   thompsonConstruction,
   pumpingLemma,
+  pushdownAutomata,
+  cykParsing,
+  cflPumpingLemma,
   turingMachine,
   decidableLanguages,
   reductions,

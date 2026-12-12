@@ -311,6 +311,15 @@
       "@cs/lesson-pumping-lemma": [
         "libs/fields/automata/lessons/pumping-lemma/src/index.ts"
       ],
+      "@cs/lesson-pushdown-automata": [
+        "libs/fields/automata/lessons/pushdown-automata/src/index.ts"
+      ],
+      "@cs/lesson-cyk-parsing": [
+        "libs/fields/automata/lessons/cyk-parsing/src/index.ts"
+      ],
+      "@cs/lesson-cfl-pumping-lemma": [
+        "libs/fields/automata/lessons/cfl-pumping-lemma/src/index.ts"
+      ],
       "@cs/lesson-turing-machine": [
         "libs/fields/automata/lessons/turing-machine/src/index.ts"
       ],

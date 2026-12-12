@@ -13,8 +13,20 @@ import {
   type Timeline,
   type VizMark,
 } from "@cs/visualization";
-import { describeAutomaton, resultText, transitionKey, type AutomatonFrame, type AutomatonShape, type TapeFrame } from "../domain/automaton-frame";
-import { AUTOMATON_RING_GAP, automatonLayout } from "./automaton-layout";
+import {
+  chartCellText,
+  chartKey,
+  describeAutomaton,
+  resultText,
+  transitionKey,
+  type AutomatonFrame,
+  type AutomatonResult,
+  type AutomatonShape,
+  type ChartFrame,
+  type StackFrame,
+  type TapeFrame,
+} from "../domain/automaton-frame";
+import { AUTOMATON_RING_GAP, automatonChartSpot, automatonLayout } from "./automaton-layout";
 
 /** Tailwind needs literal class names, so every mark's classes are spelled out. */
 const STATE: Record<VizMark | "idle", string> = {
@@ -102,114 +114,207 @@ export function AutomatonViewStatic({ shape, frame, className }: AutomatonViewPr
 
   return (
     <div className={cn("flex w-full flex-col gap-5", className)}>
-      {shape.states.length > 0 && (
-        // The machine scales with the stage, so it never needs a scrollbar (a scrollable region would need a tab stop).
-        <div className="w-full">
-          <svg
-            role="img"
-            aria-label={describeAutomaton(shape, frame)}
-            viewBox={`0 0 ${layout.width} ${layout.height}`}
-            className="mx-auto h-auto w-full max-w-3xl"
-          >
-            {layout.starts.map((start) => (
-              <g key={start.id} className={ARROW.idle} style={{ ...fade, opacity: hidden.has(start.id) ? 0 : 1 }}>
-                <path d={start.path} fill="none" strokeWidth={2} strokeLinecap="round" />
-                <polygon points={start.head} strokeWidth={1} strokeLinejoin="round" />
-              </g>
-            ))}
+      {(shape.states.length > 0 || frame.stack) && (
+        <div className="flex w-full items-end gap-5">
+          {shape.states.length > 0 && (
+            // The machine scales with the stage, so it never needs a scrollbar (a scrollable region would need a tab stop).
+            <div className="min-w-0 flex-1">
+              <svg
+                role="img"
+                aria-label={describeAutomaton(shape, frame)}
+                viewBox={`0 0 ${layout.width} ${layout.height}`}
+                className="mx-auto h-auto w-full max-w-3xl"
+              >
+                {layout.starts.map((start) => (
+                  <g key={start.id} className={ARROW.idle} style={{ ...fade, opacity: hidden.has(start.id) ? 0 : 1 }}>
+                    <path d={start.path} fill="none" strokeWidth={2} strokeLinecap="round" />
+                    <polygon points={start.head} strokeWidth={1} strokeLinejoin="round" />
+                  </g>
+                ))}
 
-            {layout.edges.map((edge) => {
-              const mark = frame.edgeMarks[edge.id];
-              const gone = hidden.has(edge.id) || hidden.has(edge.from) || hidden.has(edge.to);
-              return (
-                <g key={edge.id} className={ARROW[mark ?? "idle"]} style={{ ...fade, opacity: gone ? 0 : 1 }}>
-                  <path d={edge.path} fill="none" strokeWidth={mark && mark !== "dim" ? 3 : 1.75} strokeLinecap="round" style={fade} />
-                  <polygon points={edge.head} strokeWidth={1} strokeLinejoin="round" style={fade} />
-                </g>
-              );
-            })}
+                {layout.edges.map((edge) => {
+                  const mark = frame.edgeMarks[edge.id];
+                  const gone = hidden.has(edge.id) || hidden.has(edge.from) || hidden.has(edge.to);
+                  return (
+                    <g key={edge.id} className={ARROW[mark ?? "idle"]} style={{ ...fade, opacity: gone ? 0 : 1 }}>
+                      <path d={edge.path} fill="none" strokeWidth={mark && mark !== "dim" ? 3 : 1.75} strokeLinecap="round" style={fade} />
+                      <polygon points={edge.head} strokeWidth={1} strokeLinejoin="round" style={fade} />
+                    </g>
+                  );
+                })}
 
-            {/* Labels after every arrow, so no line crosses a label. */}
-            {shape.transitions.map((t, index) => {
-              const edge = layout.edges[index]!;
-              const mark = frame.edgeMarks[transitionKey(t.from, t.to)];
-              const gone = hidden.has(edge.id) || hidden.has(edge.from) || hidden.has(edge.to);
-              return (
-                <g key={edge.id} aria-hidden style={{ ...fade, opacity: gone ? 0 : 1 }}>
-                  <rect
-                    x={edge.lx - edge.lw / 2}
-                    y={edge.ly - 9}
-                    width={edge.lw}
-                    height={18}
-                    rx={9}
-                    className={PILL[mark ?? "idle"]}
-                    strokeWidth={1}
-                    style={fade}
-                  />
-                  <text x={edge.lx} y={edge.ly + 4.5} textAnchor="middle" className={cn("text-[13px] font-semibold", PILL_TEXT[mark ?? "idle"])} style={fade}>
-                    {t.label}
-                  </text>
-                </g>
-              );
-            })}
-
-            {shape.states.map((state, index) => {
-              const spot = layout.states[index]!;
-              const mark = frame.marks[state.id];
-              const badge = frame.badges[state.id];
-              return (
-                <g key={state.id} aria-hidden style={{ ...fade, opacity: hidden.has(state.id) ? 0 : mark === "dim" ? 0.55 : 1 }}>
-                  <circle cx={spot.cx} cy={spot.cy} r={layout.r} className={STATE[mark ?? "idle"]} strokeWidth={mark && mark !== "dim" ? 2.5 : 1.75} style={fade} />
-                  {state.accept && (
-                    <circle cx={spot.cx} cy={spot.cy} r={layout.r - AUTOMATON_RING_GAP} fill="none" className={RING[mark ?? "idle"]} strokeWidth={1.5} style={fade} />
-                  )}
-                  <text x={spot.cx} y={spot.cy + 5} textAnchor="middle" className={cn(state.label.length > 3 ? "text-[12px]" : "text-[14px]", "font-semibold", STATE_TEXT[mark ?? "idle"])} style={fade}>
-                    {state.label}
-                  </text>
-                  {badge !== undefined && (
-                    <g>
+                {/* Labels after every arrow, so no line crosses a label. */}
+                {shape.transitions.map((t, index) => {
+                  const edge = layout.edges[index]!;
+                  const mark = frame.edgeMarks[transitionKey(t.from, t.to)];
+                  const gone = hidden.has(edge.id) || hidden.has(edge.from) || hidden.has(edge.to);
+                  return (
+                    <g key={edge.id} aria-hidden style={{ ...fade, opacity: gone ? 0 : 1 }}>
                       <rect
-                        x={spot.bx - (spot.anchor === "start" ? 0 : spot.anchor === "end" ? 1 : 0.5) * (8 + badge.length * 6.6)}
-                        y={spot.by - 8.5}
-                        width={8 + badge.length * 6.6}
-                        height={17}
-                        rx={8.5}
-                        className="fill-surface-sunken stroke-line"
+                        x={edge.lx - edge.lw / 2}
+                        y={edge.ly - 9}
+                        width={edge.lw}
+                        height={18}
+                        rx={9}
+                        className={PILL[mark ?? "idle"]}
                         strokeWidth={1}
+                        style={fade}
                       />
-                      <text
-                        x={spot.bx + (spot.anchor === "start" ? 4 : spot.anchor === "end" ? -4 : 0)}
-                        y={spot.by + 4}
-                        textAnchor={spot.anchor}
-                        className="fill-ink-soft text-[11.5px] font-semibold"
-                      >
-                        {badge}
+                      <text x={edge.lx} y={edge.ly + 4.5} textAnchor="middle" className={cn("text-[13px] font-semibold", PILL_TEXT[mark ?? "idle"])} style={fade}>
+                        {t.label}
                       </text>
                     </g>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
+                  );
+                })}
+
+                {shape.states.map((state, index) => {
+                  const spot = layout.states[index]!;
+                  const mark = frame.marks[state.id];
+                  const badge = frame.badges[state.id];
+                  return (
+                    <g key={state.id} aria-hidden style={{ ...fade, opacity: hidden.has(state.id) ? 0 : mark === "dim" ? 0.55 : 1 }}>
+                      <circle cx={spot.cx} cy={spot.cy} r={layout.r} className={STATE[mark ?? "idle"]} strokeWidth={mark && mark !== "dim" ? 2.5 : 1.75} style={fade} />
+                      {state.accept && (
+                        <circle cx={spot.cx} cy={spot.cy} r={layout.r - AUTOMATON_RING_GAP} fill="none" className={RING[mark ?? "idle"]} strokeWidth={1.5} style={fade} />
+                      )}
+                      <text x={spot.cx} y={spot.cy + 5} textAnchor="middle" className={cn(state.label.length > 3 ? "text-[12px]" : "text-[14px]", "font-semibold", STATE_TEXT[mark ?? "idle"])} style={fade}>
+                        {state.label}
+                      </text>
+                      {badge !== undefined && (
+                        <g>
+                          <rect
+                            x={spot.bx - (spot.anchor === "start" ? 0 : spot.anchor === "end" ? 1 : 0.5) * (8 + badge.length * 6.6)}
+                            y={spot.by - 8.5}
+                            width={8 + badge.length * 6.6}
+                            height={17}
+                            rx={8.5}
+                            className="fill-surface-sunken stroke-line"
+                            strokeWidth={1}
+                          />
+                          <text
+                            x={spot.bx + (spot.anchor === "start" ? 4 : spot.anchor === "end" ? -4 : 0)}
+                            y={spot.by + 4}
+                            textAnchor={spot.anchor}
+                            className="fill-ink-soft text-[11.5px] font-semibold"
+                          >
+                            {badge}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+          )}
+          {frame.stack && <Stack stack={frame.stack} ms={ms} />}
         </div>
       )}
 
-      {(frame.tape || frame.result) && (
+      {(frame.tape || (frame.result && !frame.chart)) && (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {frame.tape ? <Tape tape={frame.tape} ms={ms} /> : <span />}
-          {frame.result && (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1",
-                frame.result.accepted ? "bg-viz-settled text-on-viz ring-viz-settled" : "bg-surface text-ink ring-line-strong",
-              )}
-            >
-              {frame.result.accepted ? <Check aria-hidden className="size-4" /> : <X aria-hidden className="size-4" />}
-              {resultText(frame.result)}
-            </span>
-          )}
+          {frame.result && <Verdict result={frame.result} />}
         </div>
       )}
+
+      {frame.chart && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Chart chart={frame.chart} ms={ms} />
+          {frame.result && !frame.tape && <Verdict result={frame.result} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The machine's answer, in words and with an icon: color alone never says accept or reject. */
+function Verdict({ result }: { result: AutomatonResult }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1",
+        result.accepted ? "bg-viz-settled text-on-viz ring-viz-settled" : "bg-surface text-ink ring-line-strong",
+      )}
+    >
+      {result.accepted ? <Check aria-hidden className="size-4" /> : <X aria-hidden className="size-4" />}
+      {resultText(result)}
+    </span>
+  );
+}
+
+/** A pushdown automaton's stack: a column of cells, the top at the top, and a floor under the bottom one. */
+function Stack({ stack, ms }: { stack: StackFrame; ms: number }) {
+  const color = { transition: `background-color ${ms}ms ease, color ${ms}ms ease, box-shadow ${ms}ms ease` };
+  const top = stack.cells.length - 1;
+  return (
+    <div className="flex shrink-0 flex-col items-center gap-1.5" role="group" aria-label={stack.label ?? "Stack"}>
+      <span className="text-xs font-semibold text-ink-soft">{stack.label ?? "Stack"}</span>
+      <div className="flex w-12 flex-col-reverse gap-1 border-b-2 border-ink-soft pb-1">
+        {stack.cells.length === 0 && (
+          <span className="flex h-8 items-center justify-center rounded-control text-sm text-ink-muted ring-1 ring-line ring-inset">empty</span>
+        )}
+        {stack.cells.map((cell, index) => {
+          const mark = stack.marks?.[index];
+          return (
+            <span
+              key={index}
+              className={cn("tabular flex h-8 items-center justify-center rounded-control text-sm font-semibold ring-1 ring-inset", CELL[mark ?? "idle"])}
+              style={color}
+            >
+              {cell}
+              {index === top && <span className="sr-only"> (top)</span>}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** The CYK table as a pyramid over the word: each cell sits over the symbols it covers. */
+function Chart({ chart, ms }: { chart: ChartFrame; ms: number }) {
+  const color = { transition: `background-color ${ms}ms ease, color ${ms}ms ease, box-shadow ${ms}ms ease` };
+  const n = chart.word.length;
+  return (
+    <div className="flex min-w-0 items-start gap-3" role="group" aria-label={chart.label ?? "Table"}>
+      {chart.label && <span className="mt-2 shrink-0 text-xs font-semibold text-ink-soft">{chart.label}</span>}
+      <div className="overflow-x-auto pb-1">
+        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${2 * n}, 1.75rem)` }}>
+          {chart.rows.flatMap((row, index) =>
+            row.map((cell, start) => {
+              const len = index + 1;
+              const spot = automatonChartSpot(n, len, start);
+              const mark = chart.marks?.[chartKey(len, start)];
+              return (
+                <span
+                  key={chartKey(len, start)}
+                  className={cn(
+                    "tabular flex h-8 items-center justify-center rounded-control px-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset",
+                    cell === null ? "bg-surface-sunken ring-line" : CELL[mark ?? "idle"],
+                    cell === "" && !mark && "font-normal text-ink-muted",
+                  )}
+                  style={{ ...color, gridColumn: `${spot.column} / span ${spot.span}`, gridRow: spot.row }}
+                >
+                  {cell === null ? <span className="sr-only">{chartCellText(cell)}</span> : chartCellText(cell)}
+                </span>
+              );
+            }),
+          )}
+          {chart.word.map((symbol, start) => {
+            const spot = automatonChartSpot(n, 0, start);
+            return (
+              <span
+                key={`word-${start}`}
+                className="flex h-6 items-center justify-center text-sm font-semibold text-ink-soft"
+                style={{ gridColumn: `${spot.column} / span ${spot.span}`, gridRow: spot.row }}
+              >
+                {symbol}
+              </span>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

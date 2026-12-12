@@ -1,0 +1,15 @@
+{
+  "name": "lesson-cyk-parsing",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/automata/lessons/cyk-parsing/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:automata"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

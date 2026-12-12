@@ -2,10 +2,13 @@ import type { VizMark } from "@cs/visualization";
 import {
   AUTOMATON_BADGE_MAX,
   AUTOMATON_CELL_MAX,
+  AUTOMATON_CHART_CELL_MAX,
+  AUTOMATON_CHART_MAX,
   AUTOMATON_GROUP_LABEL_MAX,
   AUTOMATON_MAX_BEND,
   AUTOMATON_MAX_STATES,
   AUTOMATON_MAX_TRANSITIONS,
+  AUTOMATON_STACK_MAX,
   AUTOMATON_STATE_LABEL_MAX,
   AUTOMATON_SYMBOL_LABEL_MAX,
   AUTOMATON_TAPE_MAX,
@@ -77,6 +80,43 @@ export interface TapeFrame {
   groups?: TapeGroup[];
 }
 
+/**
+ * The stack of a pushdown automaton, drawn as a column beside the machine with the top at the top.
+ * `cells` lists it bottom first, so the last cell is the top. Empty for an empty stack.
+ */
+export interface StackFrame {
+  /** Shown above the column. Defaults to "Stack". */
+  label?: string;
+  /** Bottom first (at most 8, each 1 to 3 characters). */
+  cells: string[];
+  /** Marks per cell index (0 is the bottom). */
+  marks?: Partial<Record<number, VizMark>>;
+}
+
+/**
+ * The CYK table: one cell for every substring of `word`, drawn as a pyramid over the word. Row `len` (1 to n)
+ * holds the substrings of that length, by where they start; the whole word's cell is on top.
+ */
+export interface ChartFrame {
+  /** Shown before the chart, such as "CYK table". */
+  label?: string;
+  /** The symbols under the chart (at most 8, each 1 to 3 characters). */
+  word: string[];
+  /**
+   * `rows[len - 1][start]` is the text of the cell for the `len` symbols from `start` (at most 7 characters, such as
+   * "S, T"); "" is a cell filled with no variable, drawn ∅, and null a cell not filled yet. Row `len` has
+   * `word.length - len + 1` cells; leave out rows not started yet.
+   */
+  rows: (string | null)[][];
+  /** Marks per cell, keyed `chartKey(len, start)`: "2:1" is the cell for the 2 symbols from position 1. */
+  marks?: Partial<Record<string, VizMark>>;
+}
+
+/** The key of a chart cell in `ChartFrame.marks`. */
+export function chartKey(len: number, start: number): string {
+  return `${len}:${start}`;
+}
+
 /** The machine's answer, written in words: color alone never says accept or reject. */
 export interface AutomatonResult {
   accepted: boolean;
@@ -94,6 +134,10 @@ export interface AutomatonFrame {
   /** A few characters under a state, such as the set of NFA states it stands for. */
   badges: Partial<Record<string, string>>;
   tape?: TapeFrame;
+  /** A pushdown automaton's stack. */
+  stack?: StackFrame;
+  /** A CYK table, drawn under the tape. */
+  chart?: ChartFrame;
   result?: AutomatonResult;
 }
 
@@ -155,6 +199,32 @@ export function checkAutomatonFrame(shape: AutomatonShape, frame: AutomatonFrame
       if (!group.label || group.label.length > AUTOMATON_GROUP_LABEL_MAX) throw new Error(`Tape group label "${group.label}" must be 1 to ${AUTOMATON_GROUP_LABEL_MAX} characters.`);
     }
   }
+  const stack = frame.stack;
+  if (stack) {
+    if (stack.cells.length > AUTOMATON_STACK_MAX) throw new Error(`The stack has room for ${AUTOMATON_STACK_MAX} cells at most.`);
+    for (const cell of stack.cells) if (!cell || cell.length > AUTOMATON_CELL_MAX) throw new Error(`Stack cell "${cell}" must be 1 to ${AUTOMATON_CELL_MAX} characters.`);
+    for (const key of Object.keys(stack.marks ?? {})) if (Number(key) < 0 || Number(key) >= stack.cells.length) throw new Error(`Mark on stack cell ${key}, which does not exist.`);
+  }
+  const chart = frame.chart;
+  if (chart) {
+    const n = chart.word.length;
+    if (n < 1 || n > AUTOMATON_CHART_MAX) throw new Error(`The chart's word must have 1 to ${AUTOMATON_CHART_MAX} symbols.`);
+    for (const cell of chart.word) if (!cell || cell.length > AUTOMATON_CELL_MAX) throw new Error(`Chart symbol "${cell}" must be 1 to ${AUTOMATON_CELL_MAX} characters.`);
+    if (chart.rows.length > n) throw new Error(`The chart has ${n} rows at most.`);
+    chart.rows.forEach((row, index) => {
+      if (row.length !== n - index) throw new Error(`Chart row ${index + 1} must have ${n - index} cells.`);
+      for (const cell of row) if (cell !== null && cell.length > AUTOMATON_CHART_CELL_MAX) throw new Error(`Chart cell "${cell}" must be at most ${AUTOMATON_CHART_CELL_MAX} characters.`);
+    });
+    for (const key of Object.keys(chart.marks ?? {})) {
+      const [len, start] = key.split(":").map(Number);
+      if (!chart.rows[len! - 1] || chart.rows[len! - 1]![start!] === undefined) throw new Error(`Mark on chart cell "${key}", which does not exist.`);
+    }
+  }
+}
+
+/** The words for a chart cell: "∅" for a cell filled with nothing, "not filled" for one not reached yet. */
+export function chartCellText(cell: string | null): string {
+  return cell === null ? "not filled" : cell === "" ? "∅" : cell;
 }
 
 /** The words for a verdict. */
@@ -188,6 +258,17 @@ export function describeAutomaton(shape: AutomatonShape, frame: AutomatonFrame):
     parts.push(`${frame.tape.label ?? "Tape"}: ${cells.length ? cells.join(" ") : "empty"}.`);
     if (head !== undefined) parts.push(head >= cells.length ? "All of it has been read." : `Next to read: position ${head + 1}, ${cells[head]}.`);
     for (const group of frame.tape.groups ?? []) parts.push(`${group.label} is positions ${group.from + 1} to ${group.to + 1}.`);
+  }
+  if (frame.stack) {
+    const { cells, label } = frame.stack;
+    parts.push(`${label ?? "Stack"}, top first: ${cells.length ? [...cells].reverse().join(" ") : "empty"}.`);
+  }
+  if (frame.chart) {
+    const { word, rows, label } = frame.chart;
+    const filled = rows.flatMap((row, index) =>
+      row.flatMap((cell, start) => (cell === null ? [] : [`${word.slice(start, start + index + 1).join("")}: ${chartCellText(cell)}`])),
+    );
+    parts.push(`${label ?? "Table"} for ${word.join(" ")}. ${filled.length ? filled.join("; ") : "Nothing filled yet"}.`);
   }
   if (frame.result) parts.push(`${resultText(frame.result)}.`);
   return parts.join(" ");
