@@ -10,6 +10,10 @@ import { pumpingLemma } from "@cs/lesson-pumping-lemma";
 import { pushdownAutomata } from "@cs/lesson-pushdown-automata";
 import { cykParsing } from "@cs/lesson-cyk-parsing";
 import { cflPumpingLemma } from "@cs/lesson-cfl-pumping-lemma";
+import { turingMachine } from "@cs/lesson-turing-machine";
+import { decidableLanguages } from "@cs/lesson-decidable-languages";
+import { reductions } from "@cs/lesson-reductions";
+import { ricesTheorem } from "@cs/lesson-rices-theorem";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -24,6 +28,10 @@ const published: Topic<AutomataCategory>[] = [
   pushdownAutomata,
   cykParsing,
   cflPumpingLemma,
+  turingMachine,
+  decidableLanguages,
+  reductions,
+  ricesTheorem,
 ];
 
 /**

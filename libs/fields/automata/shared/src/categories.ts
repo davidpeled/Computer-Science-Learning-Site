@@ -22,6 +22,11 @@ export const automataCategories = defineCategories([
     title: "Turing machines",
     summary: "A tape, a head and a few states: the machine that defines what any computer can compute.",
   },
+  {
+    slug: "computability",
+    title: "Computability",
+    summary: "Decidable and recognizable languages, reductions and Rice's theorem: what no program can ever compute, and how to prove it.",
+  },
 ]);
 
 export type AutomataCategory = CategorySlugOf<typeof automataCategories>;
