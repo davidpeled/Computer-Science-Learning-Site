@@ -7,6 +7,9 @@ import { subsetConstruction } from "@cs/lesson-subset-construction";
 import { dfaMinimization } from "@cs/lesson-dfa-minimization";
 import { thompsonConstruction } from "@cs/lesson-thompson-construction";
 import { pumpingLemma } from "@cs/lesson-pumping-lemma";
+import { pushdownAutomata } from "@cs/lesson-pushdown-automata";
+import { cykParsing } from "@cs/lesson-cyk-parsing";
+import { cflPumpingLemma } from "@cs/lesson-cfl-pumping-lemma";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -18,6 +21,9 @@ const published: Topic<AutomataCategory>[] = [
   dfaMinimization,
   thompsonConstruction,
   pumpingLemma,
+  pushdownAutomata,
+  cykParsing,
+  cflPumpingLemma,
 ];
 
 /**

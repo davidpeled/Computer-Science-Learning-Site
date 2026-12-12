@@ -11,6 +11,11 @@ export {
   AUTOMATON_MAX_STATES,
   AUTOMATON_MAX_TRANSITIONS,
   AUTOMATON_TAPE_MAX,
+  AUTOMATON_STACK_MAX,
+  AUTOMATON_CHART_MAX,
+  AUTOMATON_CHART_CELL_MAX,
   automatonLayout,
 } from "./visuals/automaton-layout";
 export { FactTable, type FactTableProps } from "./components/fact-table";
+export { PumpingGame, type PumpingGameProps } from "./components/pumping-game";
+export * from "./domain/pumping";
