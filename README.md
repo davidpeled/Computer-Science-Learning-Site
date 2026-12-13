@@ -13,10 +13,12 @@ Free, visual lessons that explain computer science by playing each idea out one 
 
 Fields so far:
 
-- **Algorithms**: sorting (bubble, merge, bucket), binary search, BFS, DFS, greedy algorithms and A*.
-- **Design Patterns**: strategy, chain of responsibility, observer, pub-sub, visitor, decorator, factory method and builder.
-- **Data Structures**: stack, queue, tree, binary tree, linked list and hash map.
+- **Algorithms**: sorting (bubble, merge, quick, bucket), binary search, BFS, DFS, greedy algorithms, graph coloring, dynamic programming and A*.
+- **Data Structures**: stack, queue, tree, binary tree, binary search tree, AVL tree, red-black tree, heap, trie, linked list, hash map, graph and union-find.
+- **Design Patterns**: all 23 classic patterns (strategy, observer, visitor, decorator, factory method, builder and the rest), plus pub-sub.
 - **Software Design**: structure, entities, value objects, aggregates, repositories, bounded contexts, componentization, design systems, localization and dependency injection.
+- **Automata**: formal languages, DFAs, NFAs, subset construction, DFA minimization, Thompson's construction and the pumping lemma; pushdown automata, CYK parsing and the pumping lemma for context-free languages; Turing machines, decidable languages, reductions and Rice's theorem.
+- **Complexity**: Big-O notation, complexity classes (P, NP, co-NP, NP-complete, NP-hard, EXPTIME, L, NL, PSPACE, EXPSPACE) and the halting problem.
 
 ## Screenshots
 
@@ -49,12 +51,17 @@ pnpm check:all           # the same for every project
 pnpm e2e                 # build, then every e2e project: the site's pages, and each lesson's own suite (axe, light and dark)
 pnpm e2e:affected        # only the e2e projects your change affects (what CI runs)
 pnpm exec nx e2e lesson-bubble-sort-e2e   # one lesson's e2e suite
+pnpm test               # unit tests for every project (pnpm test:watch to rerun on save)
+pnpm lint                # lint every project, including the architecture boundaries
+pnpm typecheck           # type-check every project
 pnpm graph               # the project graph
 
-pnpm build:kit            # regenerate the visualizer kit after changing tokens or tools/visualizer-kit
+pnpm build:kit           # regenerate plugins/cs-visualizers/kit/ after changing tokens, tools/visualizer-kit/ or a shared layout file (GEOMETRY_FILES in scripts/build-visualizer-kit.mjs)
 
+# pnpm new:topic <field> <category> <slug> "<Title>"   (creates the lesson, its e2e project and its skill)
 pnpm new:topic algorithms sorting bubble-sort "Bubble sort"
 pnpm new:topic design-patterns behavioral observer "Observer"
+# pnpm new:field <slug> "<Title>" <hue 0-360>
 pnpm new:field data-structures "Data Structures" 160
 ```
 
