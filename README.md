@@ -109,3 +109,5 @@ Created and maintained by [David Peled](https://github.com/davidpeled).
 ## License
 
 [MIT](LICENSE) © 2026 David Peled. You're free to use, change and share this code, as long as you keep the copyright notice and license text with it.
+
+The site bundles open-source packages (MIT, ISC, Apache-2.0, 0BSD) and two self-hosted fonts, JetBrains Mono and Schibsted Grotesk (SIL Open Font License 1.1). Every build writes their notices to `THIRD_PARTY_LICENSES.txt` at the site root (see `apps/site/third-party-licenses.ts`).

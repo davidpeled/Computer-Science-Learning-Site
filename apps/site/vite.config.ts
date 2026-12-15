@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { prerender } from "./prerender.ts";
 import { site } from "./src/site/config.ts";
+import { thirdPartyLicenses } from "./third-party-licenses.ts";
 
 export default defineConfig({
   // Where the site is served from. GitHub Pages serves a project site under /<repo>/,
@@ -24,6 +25,8 @@ export default defineConfig({
     },
     // Per-route index.html with its own <head>, plus sitemap.xml and robots.txt (see prerender.ts).
     prerender(),
+    // THIRD_PARTY_LICENSES.txt: the notices of every npm package in the bundle (see third-party-licenses.ts).
+    thirdPartyLicenses(),
   ],
   build: {
     // The static site lands in <repo>/dist, as before the move to Nx.
