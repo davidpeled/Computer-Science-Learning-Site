@@ -1,5 +1,5 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
-import { TreeVisualizer } from "@cs/data-structures-shared";
+import { TreeVisualizer } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { PREFIX, recordInsert, recordLookup, SHAPE, WORDS } from "./timeline";
 

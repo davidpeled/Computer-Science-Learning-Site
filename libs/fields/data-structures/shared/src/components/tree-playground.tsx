@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Panel } from "@cs/design-system";
-import { Stage, type VizMark } from "@cs/visualization";
-import { describeNode, pathTo, subtreeIds, treeFrame, type NodeFacts, type TreeFrame, type TreeShape } from "../domain/tree-frame";
-import { TreeViewStatic } from "../visuals/tree-view";
+import { describeNode, type NodeFacts, pathTo, Stage, subtreeIds, treeFrame, type TreeFrame, type TreeShape, TreeViewStatic, type VizMark } from "@cs/visualization";
 
 /** Selected node `focus`, the way up to the root `accent`, everything below it `settled`. */
 export function selectionFrame(shape: TreeShape, id: string | null): TreeFrame {

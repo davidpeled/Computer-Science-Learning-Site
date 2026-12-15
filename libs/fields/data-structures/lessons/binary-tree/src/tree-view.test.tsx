@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { treeFrame, TreeViewStatic } from "@cs/data-structures-shared";
+import { treeFrame, TreeViewStatic } from "@cs/visualization";
 import { record, SHAPE as BINARY } from "./timeline";
 
 describe("TreeViewStatic", () => {

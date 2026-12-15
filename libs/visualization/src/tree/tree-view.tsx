@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { cn } from "@cs/design-system";
-import { useCurrentStep, useStepTransitionMs, vizMarkFill, vizMarkText, type VizMark } from "@cs/visualization";
-import { describeTree, shownLabel, type TreeFrame, type TreeShape } from "../domain/tree-frame";
+import { vizMarkFill, vizMarkText, type VizMark } from "../engine/marks";
+import { useCurrentStep, useStepTransitionMs } from "../react/context";
+import { describeTree, shownLabel, type TreeFrame, type TreeShape } from "./tree-frame";
 import { treeEdgeMark, treeLayout } from "./tree-layout";
 
 /** Stroke classes per mark. Tailwind needs literal class names here. */

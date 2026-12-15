@@ -1,4 +1,4 @@
-import type { VizMark } from "@cs/visualization";
+import type { VizMark } from "../engine/marks";
 
 /**
  * The frame type for trees: a general tree (any number of children) and a binary tree (at most two).

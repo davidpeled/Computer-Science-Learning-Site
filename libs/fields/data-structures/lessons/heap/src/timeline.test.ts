@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nodeMap, type TreeFrame } from "@cs/data-structures-shared";
+import { nodeMap, type TreeFrame } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { built, CAPACITY, parentOf, POPS, PUSHES, recordPop, recordPush, SLOTS, slotId } from "./timeline";
 

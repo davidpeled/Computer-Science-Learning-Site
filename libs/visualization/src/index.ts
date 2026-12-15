@@ -24,3 +24,6 @@ export * from "./graph/graph-frame";
 export { graphLayout } from "./graph/graph-layout";
 export { GraphView, GraphViewStatic, type GraphViewProps } from "./graph/graph-view";
 export { GraphVisualizer, type GraphVisualizerProps } from "./graph/graph-visualizer";
+export * from "./tree/tree-frame";
+export { TreeView, TreeViewStatic, type TreeViewProps } from "./tree/tree-view";
+export { TreeVisualizer, type TreeVisualizerProps } from "./tree/tree-visualizer";

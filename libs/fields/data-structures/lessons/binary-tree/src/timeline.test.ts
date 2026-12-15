@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inorder, labelOf, levelorder, nodeMap, postorder, preorder, type TraversalOrder } from "@cs/data-structures-shared";
+import { inorder, labelOf, levelorder, nodeMap, postorder, preorder, type TraversalOrder } from "@cs/visualization";
 import { EXPRESSION_SOURCE, SOURCES } from "./source";
 import { EXPRESSION, HEIGHTS, LOPSIDED, ORDERS, record, TIMELINES, recordExpression, SHAPE, SPARSE } from "./timeline";
 

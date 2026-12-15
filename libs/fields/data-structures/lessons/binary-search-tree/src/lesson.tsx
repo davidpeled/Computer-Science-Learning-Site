@@ -1,6 +1,5 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
-import { Stage } from "@cs/visualization";
-import { heightOf, treeFrame, TreeViewStatic, TreeVisualizer } from "@cs/data-structures-shared";
+import { heightOf, Stage, treeFrame, TreeViewStatic, TreeVisualizer } from "@cs/visualization";
 import { DELETE_SOURCE, SOURCE } from "./source";
 import { BALANCED, recordDelete, recordInsert, recordSearch, SHAPE, SORTED_CHAIN } from "./timeline";
 

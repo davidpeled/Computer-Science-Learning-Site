@@ -15,7 +15,6 @@ import {
   subtreeIds,
   type TreeShape,
 } from "./tree-frame";
-import { lineOf } from "./source-lines";
 
 const general = defineTree("tree", branch("r", "R", branch("a", "A", branch("c", "C")), branch("b", "B")));
 const binary = defineTree("binary-tree", branch("r", "R", branch("a", "A", null, branch("c", "C")), branch("b", "B")));
@@ -70,14 +69,5 @@ describe("queries", () => {
     expect(describeTree(general)).toBe("A tree with 4 nodes, rooted at R. R has children A and B. A has child C.");
     expect(describeTree(general, ["c", "b"])).toBe("A tree with 2 nodes, rooted at R. R has child A.");
     expect(describeTree(general, ["r", "a", "b", "c"])).toBe("An empty tree.");
-  });
-});
-
-describe("lineOf", () => {
-  it("finds the nth line containing the text, 1-based, and throws when it is missing", () => {
-    const source = "a\nfoo()\nb\nfoo()";
-    expect(lineOf(source, "foo")).toBe(2);
-    expect(lineOf(source, "foo", 2)).toBe(4);
-    expect(() => lineOf(source, "bar")).toThrow();
   });
 });

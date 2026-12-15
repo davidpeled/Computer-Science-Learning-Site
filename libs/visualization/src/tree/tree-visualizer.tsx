@@ -1,6 +1,8 @@
 import type { CodeLanguage } from "@cs/design-system";
-import { CodeTrace, PlaybackControls, Stage, StepCaption, VisualizerRoot, VizLegend, type Timeline } from "@cs/visualization";
-import type { TreeFrame, TreeShape } from "../domain/tree-frame";
+import type { Timeline } from "../engine/timeline";
+import { VisualizerRoot } from "../react/context";
+import { CodeTrace, PlaybackControls, Stage, StepCaption, VizLegend } from "../react/parts";
+import type { TreeFrame, TreeShape } from "./tree-frame";
 import { TreeView } from "./tree-view";
 
 export interface TreeVisualizerProps {
