@@ -1,0 +1,9 @@
+/*
+ * Self-hosted web fonts (both SIL Open Font License 1.1), bundled by Vite from npm
+ * so visitors never contact a third-party font CDN. Each @font-face carries a
+ * unicode-range, so the browser downloads only the subsets a page uses.
+ * The families are named in tokens.css (--font-sans / --font-mono).
+ */
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";

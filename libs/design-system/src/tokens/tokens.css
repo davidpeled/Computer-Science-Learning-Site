@@ -12,7 +12,7 @@
   /* Remove Tailwind's default palette: only tokens below exist. */
   --color-*: initial;
 
-  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* ── Hue anchors ─────────────────────────────────────────────── */
