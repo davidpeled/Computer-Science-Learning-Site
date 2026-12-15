@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { childIds, nodeMap, parentMap } from "@cs/data-structures-shared";
+import { childIds, nodeMap, parentMap } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { record, SHAPE } from "./timeline";
 

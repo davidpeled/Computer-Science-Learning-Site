@@ -1,6 +1,5 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
-import { Stage } from "@cs/visualization";
-import { TreeViewStatic, TreeVisualizer } from "@cs/data-structures-shared";
+import { Stage, TreeViewStatic, TreeVisualizer } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { built, heapFrame, recordPop, recordPush, SLOTS } from "./timeline";
 

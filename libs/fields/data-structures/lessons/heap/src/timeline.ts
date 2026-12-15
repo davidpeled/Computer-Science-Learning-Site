@@ -1,5 +1,5 @@
-import { createRecorder, type Recorder, type Timeline, type VizMark } from "@cs/visualization";
-import { branch, defineTree, lineOf, treeFrame, type TreeFrame } from "@cs/data-structures-shared";
+import { branch, createRecorder, defineTree, type Recorder, type Timeline, treeFrame, type TreeFrame, type VizMark } from "@cs/visualization";
+import { lineOf } from "@cs/data-structures-shared";
 import { SOURCE } from "./source";
 
 /** How many slots the lesson's heap has room for: a complete tree of three rows. */

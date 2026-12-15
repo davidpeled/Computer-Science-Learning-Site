@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { Callout, KeyIdea, LessonSection, Prose, Segmented } from "@cs/design-system";
-import { Stage } from "@cs/visualization";
+import { Stage, type TraversalOrder, treeFrame, TreeViewStatic, TreeVisualizer } from "@cs/visualization";
 import { TreePlayground } from "@cs/data-structures-shared";
-import { treeFrame, type TraversalOrder } from "@cs/data-structures-shared";
-import { TreeViewStatic } from "@cs/data-structures-shared";
-import { TreeVisualizer } from "@cs/data-structures-shared";
 import { EXPRESSION_SOURCE, SOURCES } from "./source";
 import { EXPRESSION, HEIGHTS, LOPSIDED, ORDERS, recordExpression, SHAPE, SPARSE, TIMELINES } from "./timeline";
 

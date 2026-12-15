@@ -15,7 +15,7 @@ import {
   TREE_LABEL_MAX,
   TREE_MAX_LEAVES,
   TREE_MAX_NODES,
-} from "../libs/fields/data-structures/shared/src/visuals/tree-layout";
+} from "../libs/visualization/src/tree/tree-layout";
 import { GRAPH_LABEL_MAX, GRAPH_MAX_EDGES, GRAPH_MAX_NODES, GRAPH_X_MAX, GRAPH_X_MIN, GRAPH_Y_MAX, GRAPH_Y_MIN } from "../libs/visualization/src/graph/graph-layout";
 import {
   GROWTH_CELL_LABEL_MAX,

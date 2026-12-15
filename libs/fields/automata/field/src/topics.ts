@@ -9,6 +9,7 @@ import { thompsonConstruction } from "@cs/lesson-thompson-construction";
 import { pumpingLemma } from "@cs/lesson-pumping-lemma";
 import { pushdownAutomata } from "@cs/lesson-pushdown-automata";
 import { cykParsing } from "@cs/lesson-cyk-parsing";
+import { abstractSyntaxTree } from "@cs/lesson-abstract-syntax-tree";
 import { cflPumpingLemma } from "@cs/lesson-cfl-pumping-lemma";
 import { turingMachine } from "@cs/lesson-turing-machine";
 import { decidableLanguages } from "@cs/lesson-decidable-languages";
@@ -27,6 +28,7 @@ const published: Topic<AutomataCategory>[] = [
   pumpingLemma,
   pushdownAutomata,
   cykParsing,
+  abstractSyntaxTree,
   cflPumpingLemma,
   turingMachine,
   decidableLanguages,

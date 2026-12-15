@@ -1,5 +1,5 @@
-import { createRecorder, type Timeline, type VizMark } from "@cs/visualization";
-import { branch, defineTree, inorder, lineOf, nodeMap, treeFrame, type TreeFrame, type TreeShape, type TreeSpec } from "@cs/data-structures-shared";
+import { branch, createRecorder, defineTree, inorder, nodeMap, type Timeline, treeFrame, type TreeFrame, type TreeShape, type TreeSpec, type VizMark } from "@cs/visualization";
+import { lineOf } from "@cs/data-structures-shared";
 import { DELETE_SOURCE, SOURCE } from "./source";
 
 /** The keys inserted in the lesson, in order. The first seven make a perfect tree. */

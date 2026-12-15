@@ -1,6 +1,6 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
 import { TreePlayground } from "@cs/data-structures-shared";
-import { TreeVisualizer } from "@cs/data-structures-shared";
+import { TreeVisualizer } from "@cs/visualization";
 import { SOURCE } from "./source";
 import { PAGE, record, SHAPE } from "./timeline";
 

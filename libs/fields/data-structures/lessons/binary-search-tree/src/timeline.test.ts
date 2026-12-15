@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heightOf, nodeMap, type TreeFrame } from "@cs/data-structures-shared";
+import { heightOf, nodeMap, type TreeFrame } from "@cs/visualization";
 import { DELETE_SOURCE, SOURCE } from "./source";
 import { BALANCED, DELETES, INSERTS, keysShown, recordDelete, recordInsert, recordSearch, SEARCHES, SHAPE, SORTED_CHAIN } from "./timeline";
 

@@ -1,5 +1,5 @@
-import { createRecorder, type Timeline, type VizMark } from "@cs/visualization";
-import { branch, defineTree, lineOf, treeFrame, type TreeFrame } from "@cs/data-structures-shared";
+import { branch, createRecorder, defineTree, type Timeline, treeFrame, type TreeFrame, type VizMark } from "@cs/visualization";
+import { lineOf } from "@cs/data-structures-shared";
 import { SOURCE } from "./source";
 import { INSERTS, RedBlackTree, places, type RbEvent, type RbNode } from "./rb";
 

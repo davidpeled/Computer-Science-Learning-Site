@@ -1,17 +1,5 @@
-import { createRecorder, type Timeline } from "@cs/visualization";
+import { branch, childIds, createRecorder, defineTree, heightOf, labelOf, nodeMap, type Timeline, type TraversalOrder, treeFrame, type TreeFrame, type TreeSpec } from "@cs/visualization";
 import { lineOf } from "@cs/data-structures-shared";
-import {
-  branch,
-  childIds,
-  defineTree,
-  heightOf,
-  labelOf,
-  nodeMap,
-  treeFrame,
-  type TraversalOrder,
-  type TreeSpec,
-  type TreeFrame,
-} from "@cs/data-structures-shared";
 import { EXPRESSION_SOURCE, SOURCES } from "./source";
 
 /** A perfect tree: every inner node has two children and all leaves are on one row. */

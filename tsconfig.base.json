@@ -331,6 +331,9 @@
       ],
       "@cs/lesson-rices-theorem": [
         "libs/fields/automata/lessons/rices-theorem/src/index.ts"
+      ],
+      "@cs/lesson-abstract-syntax-tree": [
+        "libs/fields/automata/lessons/abstract-syntax-tree/src/index.ts"
       ]
     }
   }

@@ -1,6 +1,5 @@
-import { createRecorder, type Timeline } from "@cs/visualization";
+import { branch, createRecorder, defineTree, depthOf, heightOf, isLeaf, nodeMap, pathTo, subtreeIds, type Timeline, treeFrame, type TreeFrame } from "@cs/visualization";
 import { lineOf } from "@cs/data-structures-shared";
-import { branch, defineTree, depthOf, heightOf, isLeaf, nodeMap, pathTo, subtreeIds, treeFrame, type TreeFrame } from "@cs/data-structures-shared";
 import { SOURCE } from "./source";
 
 /** A small project folder: the tree everyone has already used. */

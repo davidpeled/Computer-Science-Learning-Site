@@ -1,5 +1,5 @@
-import { createRecorder, type Timeline, type VizMark } from "@cs/visualization";
-import { defineTree, lineOf, nodeMap, subtreeIds, treeFrame, type TreeFrame, type TreeShape, type TreeSpec } from "@cs/data-structures-shared";
+import { createRecorder, defineTree, nodeMap, subtreeIds, type Timeline, treeFrame, type TreeFrame, type TreeShape, type TreeSpec, type VizMark } from "@cs/visualization";
+import { lineOf } from "@cs/data-structures-shared";
 import { SOURCE } from "./source";
 
 /** The words inserted in the lesson, in order. Children keep the order they were added in, as a Map does. */

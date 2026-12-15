@@ -1,4 +1,4 @@
-import type { TraversalOrder } from "@cs/data-structures-shared";
+import type { TraversalOrder } from "@cs/visualization";
 
 /** The code shown beside the visualization, one excerpt per traversal. The timeline finds its lines by text (see `lineOf`). */
 

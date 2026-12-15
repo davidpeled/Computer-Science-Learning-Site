@@ -15,7 +15,7 @@ export const automataCategories = defineCategories([
   {
     slug: "context-free",
     title: "Context-free languages",
-    summary: "Grammars, derivations and parse trees, pushdown automata and CYK parsing: languages that need a stack.",
+    summary: "Grammars, derivations and parse trees, pushdown automata, CYK parsing and abstract syntax trees: languages that need a stack.",
   },
   {
     slug: "turing-machines",
