@@ -44,9 +44,8 @@ function tape(s: string, groups: TapeGroup[] = [], marks: Partial<Record<number,
 /** Brackets for x yⁱ z, leaving out empty parts. */
 function pumpedGroups(split: Split, i: number, zLength: number): TapeGroup[] {
   const groups: TapeGroup[] = [];
-  let at = 0;
   if (split.x) groups.push({ from: 0, to: split.x - 1, label: "x" });
-  at = split.x;
+  let at = split.x;
   for (let k = 0; k < i; k++) {
     groups.push({ from: at, to: at + split.y - 1, label: "y", mark: "focus" });
     at += split.y;
