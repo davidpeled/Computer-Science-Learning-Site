@@ -334,6 +334,9 @@
       ],
       "@cs/lesson-abstract-syntax-tree": [
         "libs/fields/automata/lessons/abstract-syntax-tree/src/index.ts"
+      ],
+      "@cs/lesson-chomsky-hierarchy": [
+        "libs/fields/automata/lessons/chomsky-hierarchy/src/index.ts"
       ]
     }
   }

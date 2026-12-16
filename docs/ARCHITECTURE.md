@@ -104,6 +104,7 @@ Timeline ──▶ <VisualizerRoot> ──useCurrentStep()──▶ a renderer f
   - Keyboard-triggered UI never animates. The ⌘K palette opens instantly.
   - Hover styles are gated to real pointers (`hover-capable:` variant).
   - `prefers-reduced-motion` turns visualization movement into instant state changes.
+- **Links between pages**: content may not import react-router, so a lesson links to another page with `RouteLink` (unstyled) or `TextLink` (styled as a text link) from the design system. The site's root layout provides the router's `Link` once through `LinkProvider`, so links keep the base path and navigate without a reload.
 - **Code highlighting**: Shiki, lazily loaded in the browser with the JavaScript regex engine. Each language is its own chunk.
 - `/design-system` is a living reference page with every token, primitive and renderer on it.
 

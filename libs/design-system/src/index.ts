@@ -24,6 +24,7 @@ export { Scrubber, type ScrubberProps } from "./primitives/scrubber";
 export { Container, FieldScope, Panel, type FieldScopeProps } from "./layout/layout";
 export { Heading, Text, Prose, headingStyles, textStyles } from "./typography/typography";
 export { LessonSection, Callout, KeyIdea, Figure } from "./lesson/lesson";
+export { LinkProvider, RouteLink, TextLink, textLinkStyles, type RouteLinkComponentProps, type RouteLinkRender } from "./navigation/link";
 export { CodeFrame } from "./code/code-frame";
 export { CodeBlock, type CodeBlockProps } from "./code/code-block";
 export { highlightCode, useHighlightedCode, type CodeLanguage } from "./code/highlight";

@@ -1,3 +1,4 @@
+import { expect, test } from "@playwright/test";
 import { describeLesson } from "@cs/e2e-kit";
 
 /**
@@ -21,4 +22,11 @@ describeLesson({
     { label: "Σ* in order, step by step", steps: 8 },
     { label: "Deciding abab, step by step", steps: 6 },
   ],
+});
+
+test("the hierarchy section links to the Chomsky hierarchy lesson", async ({ page }) => {
+  await page.goto("/automata/formal-languages");
+  await page.getByRole("link", { name: "The Chomsky hierarchy lesson" }).click();
+  await expect(page).toHaveURL(/\/automata\/chomsky-hierarchy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Chomsky hierarchy");
 });
