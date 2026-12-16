@@ -13,6 +13,7 @@ import {
   Prose,
   Segmented,
   Text,
+  TextLink,
   Tooltip,
 } from "@cs/design-system";
 import { ArrayVisualizer } from "@cs/algorithms-shared";
@@ -145,6 +146,10 @@ export function DesignSystemPage({ fields }: { fields: readonly Field[] }) {
               <Callout kind="note">Notes add context that is useful but not essential.</Callout>
               <Callout kind="tip">Tips share a shortcut or a sharper way to see the idea.</Callout>
               <Callout kind="warn">Warnings point out a common mistake.</Callout>
+              <p className="text-sm text-ink-soft">
+                <TextLink to="/">TextLink</TextLink> goes to another page of the site through the router, so lessons can
+                link to each other without knowing it.
+              </p>
               <CodeBlock code={DEMO_CODE} lang="typescript" />
             </div>
           </Block>

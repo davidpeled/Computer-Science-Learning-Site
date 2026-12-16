@@ -1,4 +1,4 @@
-import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
+import { Callout, KeyIdea, LessonSection, Prose, RouteLink } from "@cs/design-system";
 import { AutomatonVisualizer, FactTable } from "@cs/automata-shared";
 import { NO_MACHINE, SHAPE, recordDecide, recordListing } from "./timeline";
 
@@ -93,6 +93,13 @@ export default function Lesson() {
           </p>
         </Prose>
         <FactTable className="mt-6" head={["Class", "Recognized by", "Memory", "Example"]} rows={HIERARCHY} />
+        <Prose className="mt-6">
+          <p>
+            <RouteLink to="/automata/chomsky-hierarchy">The Chomsky hierarchy lesson</RouteLink> climbs the ladder rung by
+            rung: the grammar of each level, a language that separates it from the next, and links to every lesson on
+            that level.
+          </p>
+        </Prose>
         <Callout kind="tip" className="mt-6">
           This field climbs the ladder from the bottom. Regular languages come first: DFAs, NFAs, the constructions
           between them and regular expressions, and the pumping lemma that shows where they stop. The Complexity

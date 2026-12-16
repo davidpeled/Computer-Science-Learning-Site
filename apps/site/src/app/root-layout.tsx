@@ -1,4 +1,5 @@
-import { Outlet, ScrollRestoration } from "react-router";
+import { Link, Outlet, ScrollRestoration } from "react-router";
+import { LinkProvider, type RouteLinkRender } from "@cs/design-system";
 import { catalog } from "@cs/fields";
 import { CommandPalette } from "../site/search/command-palette";
 import { buildSearchIndex } from "../site/search/search-index";
@@ -10,9 +11,12 @@ import { ThemeSync } from "../site/shell/theme";
 const searchEntries = buildSearchIndex(catalog);
 const nav = buildNavModel(catalog);
 
+/** Lessons link to each other through the design system's RouteLink, which renders the router's Link here. */
+const routerLink: RouteLinkRender = (props) => <Link {...props} />;
+
 export function RootLayout() {
   return (
-    <>
+    <LinkProvider render={routerLink}>
       <ThemeSync />
       <a
         href="#main"
@@ -29,6 +33,6 @@ export function RootLayout() {
       </div>
       <CommandPalette entries={searchEntries} />
       <ScrollRestoration />
-    </>
+    </LinkProvider>
   );
 }
