@@ -19,6 +19,7 @@ Fields so far:
 - **Software Design**: structure, entities, value objects, aggregates, repositories, bounded contexts, componentization, design systems, localization and dependency injection.
 - **Automata**: formal languages, DFAs, NFAs, subset construction, DFA minimization, Thompson's construction and the pumping lemma; pushdown automata, CYK parsing and the pumping lemma for context-free languages; Turing machines, decidable languages, reductions and Rice's theorem.
 - **Complexity**: Big-O notation, complexity classes (P, NP, co-NP, NP-complete, NP-hard, EXPTIME, L, NL, PSPACE, EXPSPACE) and the halting problem.
+- **Logic**: propositions and connectives, truth tables, equivalence and normal forms (CNF and DNF), SAT solving with DPLL, resolution, and first-order predicates and quantifiers.
 
 ## Screenshots
 

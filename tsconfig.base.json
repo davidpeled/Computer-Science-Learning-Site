@@ -337,6 +337,30 @@
       ],
       "@cs/lesson-chomsky-hierarchy": [
         "libs/fields/automata/lessons/chomsky-hierarchy/src/index.ts"
+      ],
+      "@cs/logic-shared": [
+        "libs/fields/logic/shared/src/index.ts"
+      ],
+      "@cs/logic": [
+        "libs/fields/logic/field/src/index.ts"
+      ],
+      "@cs/lesson-propositional-logic": [
+        "libs/fields/logic/lessons/propositional-logic/src/index.ts"
+      ],
+      "@cs/lesson-truth-tables": [
+        "libs/fields/logic/lessons/truth-tables/src/index.ts"
+      ],
+      "@cs/lesson-normal-forms": [
+        "libs/fields/logic/lessons/normal-forms/src/index.ts"
+      ],
+      "@cs/lesson-dpll": [
+        "libs/fields/logic/lessons/dpll/src/index.ts"
+      ],
+      "@cs/lesson-resolution": [
+        "libs/fields/logic/lessons/resolution/src/index.ts"
+      ],
+      "@cs/lesson-quantifiers": [
+        "libs/fields/logic/lessons/quantifiers/src/index.ts"
       ]
     }
   }

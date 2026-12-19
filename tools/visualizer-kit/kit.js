@@ -1332,6 +1332,124 @@ function createAutomaton(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Truth table renderer ───────────────────── */
+
+function createTruthTable(stage, sc) {
+  stage.classList.add("kit-tt-stage");
+  var columns = sc.columns;
+  var lastInput = -1;
+  columns.forEach(function (c, i) {
+    if (c.input) lastInput = i;
+  });
+  var wrap = el("div", "kit-tt");
+  var scroll = el("div", "kit-tt-scroll");
+  var table = el("table", "kit-tt-table");
+  table.setAttribute("aria-hidden", "true");
+  var head = el("tr");
+  var heads = {};
+  function rule(row, tag) {
+    row.appendChild(el(tag, "kit-tt-rule"));
+  }
+  columns.forEach(function (c, i) {
+    var th = el("th", "kit-tt-head", c.label);
+    heads[c.id] = th;
+    head.appendChild(th);
+    if (i === lastInput) rule(head, "th");
+  });
+  if (sc.noteLabel) head.appendChild(el("th", "kit-tt-note-head", sc.noteLabel));
+  var thead = el("thead");
+  thead.appendChild(head);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  var rows = [];
+  for (var r = 0; r < sc.rows; r++) {
+    var tr = el("tr", "kit-tt-row");
+    var cells = {};
+    columns.forEach(function (c, i) {
+      var td = el("td", "kit-tt-cell");
+      cells[c.id] = td;
+      tr.appendChild(td);
+      if (i === lastInput) rule(tr, "td");
+    });
+    var note = el("td", "kit-tt-note");
+    if (sc.noteLabel) tr.appendChild(note);
+    tbody.appendChild(tr);
+    rows.push({ tr: tr, cells: cells, note: note });
+  }
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  wrap.appendChild(scroll);
+  var verdict = el("p", "kit-tt-verdict");
+  wrap.appendChild(verdict);
+  stage.appendChild(wrap);
+
+  function update(step, ms) {
+    var hiddenColumns = {};
+    (step.hiddenColumns || []).forEach(function (id) {
+      hiddenColumns[id] = true;
+    });
+    var hiddenRows = {};
+    (step.hiddenRows || []).forEach(function (n) {
+      hiddenRows[n] = true;
+    });
+    columns.forEach(function (c) {
+      var mark = (step.columnMarks || {})[c.id];
+      heads[c.id].className = "kit-tt-head" + (mark ? " mark-" + mark : "");
+      heads[c.id].style.opacity = hiddenColumns[c.id] ? "0" : "";
+      heads[c.id].style.transitionDuration = ms + "ms";
+    });
+    rows.forEach(function (row, r) {
+      row.tr.style.opacity = hiddenRows[r] ? "0" : "";
+      row.tr.style.transitionDuration = ms + "ms";
+      columns.forEach(function (c, i) {
+        var value = step.values[r][i];
+        var blank = value === null || value === undefined;
+        var mark = (step.cellMarks || {})[truthCellKey(r, c.id)] || (blank ? undefined : (step.rowMarks || {})[r]);
+        var td = row.cells[c.id];
+        td.textContent = truthCellText(value);
+        td.className = "kit-tt-cell" + (mark ? " mark-" + mark : value === false ? " is-false" : "");
+        td.style.opacity = hiddenColumns[c.id] ? "0" : "";
+        td.style.transitionDuration = ms + "ms";
+      });
+      row.note.textContent = (step.notes || {})[r] || "";
+    });
+    if (step.verdict) {
+      verdict.style.display = "";
+      verdict.className = "kit-tt-verdict" + (step.verdict.holds ? " is-true" : "");
+      verdict.textContent = (step.verdict.holds ? "✓ " : "✕ ") + step.verdict.text;
+    } else {
+      verdict.style.display = "none";
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hiddenColumns = {};
+      (step.hiddenColumns || []).forEach(function (id) {
+        hiddenColumns[id] = true;
+      });
+      var shown = columns.filter(function (c) {
+        return !hiddenColumns[c.id];
+      });
+      var parts = ["A table with " + sc.rows + " " + (sc.rows === 1 ? "row" : "rows") + " and columns " + shown.map(function (c) { return c.label; }).join(", ") + "."];
+      step.values.forEach(function (row, r) {
+        if ((step.hiddenRows || []).indexOf(r) >= 0) return;
+        var cells = columns
+          .map(function (c, i) {
+            return hiddenColumns[c.id] ? null : c.label + " " + truthCellSpoken(row[i]);
+          })
+          .filter(Boolean);
+        var note = (step.notes || {})[r];
+        parts.push("Row " + (r + 1) + ": " + cells.join(", ") + (note ? ", " + sc.noteLabel + ": " + note : "") + ".");
+      });
+      if (step.verdict) parts.push(step.verdict.text + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -1391,6 +1509,7 @@ function initVisualizer(root) {
     : sc.kind === "growth" ? createGrowth(stage, sc)
     : sc.kind === "classes" ? createClasses(stage, sc)
     : sc.kind === "automaton" ? createAutomaton(stage, sc)
+    : sc.kind === "truth-table" ? createTruthTable(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");
