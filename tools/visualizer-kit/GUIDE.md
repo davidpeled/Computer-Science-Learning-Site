@@ -16,6 +16,7 @@ Files in this kit (the folder this guide is in):
 | `examples/growth.html` | A finished page for the `growth` kind: the cost of a duplicate check, counted and plotted. |
 | `examples/classes.html` | A finished page for the `classes` kind: a shift planner shown to be NP-complete by a reduction from 3-coloring. |
 | `examples/automaton.html` | A finished page for the `automaton` kind: a number tokenizer read as a four-state DFA. |
+| `examples/truth-table.html` | A finished page for the `truth-table` kind: a rewritten condition checked against the old one, row by row. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -348,6 +349,48 @@ Use for **state machines that read input one symbol at a time**: DFAs and NFAs, 
 - **`states` may be empty** for a page about strings alone (listing a language, the pumping game, a CYK table); then every step must show a tape or a chart.
 - Colour meanings: `focus` the current state (every state of the current set, for an NFA) and the arrow just taken, and the symbol just read; `change` what this step adds (a new DFA state, a split-off group, a state reached by ε-moves); `settled` an accepting end, or a finished part; `accent` the machine's loop, when the page is about it; `dim` symbols already read, states out of play.
 - Use about 6 to 14 steps: the machine and the input, one step per symbol read (or per piece built), and the verdict.
+
+## Scenario: `"kind": "truth-table"`
+
+Use for **conditions and logic**: a boolean expression and its truth table, two conditions compared row by row (a refactoring, a simplification), a rule read off as DNF or CNF, the clauses of a SAT problem under a partial assignment, and **quantifiers over a small domain** (one row per user, item or element, checking "every" or "some"). The table is drawn as a grid of cells: input columns on the left of a rule, computed columns on its right, an optional column of notes, and a verdict in words underneath.
+
+```json
+{
+  "kind": "truth-table",
+  "columns": [
+    { "id": "v", "label": "verified", "input": true },
+    { "id": "b", "label": "banned", "input": true },
+    { "id": "old", "label": "¬(v ∧ ¬b)" },
+    { "id": "new", "label": "¬v ∨ b" }
+  ],
+  "rows": 4,
+  "steps": [
+    {
+      "caption": "Row 3, verified = T and banned = F: neither guard denies.",
+      "line": 5,
+      "values": [[false, false, true, true], [false, true, true, true], [true, false, false, false], [true, true, null, null]],
+      "rowMarks": { "2": "focus" },
+      "cellMarks": { "0:old": "settled", "0:new": "settled" },
+      "columnMarks": { "old": "accent", "new": "accent" }
+    },
+    {
+      "caption": "The two columns agree in every row: the rewrite is equivalent.",
+      "values": [[false, false, true, true], [false, true, true, true], [true, false, false, false], [true, true, true, true]],
+      "verdict": { "holds": true, "text": "Equivalent: same answer in every row" }
+    }
+  ]
+}
+```
+
+- **`columns`** are listed once, left to right: at most 8. `label` is 1 to 18 characters, written as the formula (`"p → q"`, `"Admin(x)"`) or the name from the code (`"verified"`). `input: true` puts a column left of the rule: the variables, or the element `x` of a domain. Put each part of a formula in its own column, inner parts first, and the whole formula last; when there is no room, drop inner parts, never the whole.
+- **`rows`** is how many rows the table has: at most 16 (four variables). Order the rows by counting in binary from all F to all T, the first variable changing slowest. For a domain, one row per element.
+- **`values`** is required in every step: every row, every cell, in column order. A cell is `true` (drawn T), `false` (drawn F), a short text of at most 6 characters (a domain element such as `"Ana"`, a literal such as `"¬p"`) or `null` for a blank cell not filled yet. To build the table up, fill rows or cells step by step and leave the rest `null`.
+- **Marks:** `rowMarks` by row number (from 0) colour every filled cell of a row, `cellMarks` keyed `"row:columnId"` (`"2:new"`) colour one cell and win over the row's mark, and `columnMarks` colour column titles. A blank cell never takes a row's colour.
+- **`hiddenColumns`** and **`hiddenRows`** keep a column or row in its place but do not draw it yet.
+- **`noteLabel`** (top level) adds a column of notes after the last one, titled with it (`"Reads as"`, `"Clause says"`). Each step's **`notes`** put at most 24 characters at the end of a row: the term a true row adds to the DNF (`"¬p ∧ q"`), what a clause says now (`"forces r"`, `"false: conflict"`), the witness of an ∃.
+- **`verdict`** says the answer **in words**: `{ "holds": true, "text": "A tautology: true in all 4 rows" }`. `holds: false` draws it plain with ✕ (`"Not equivalent: they differ in row 2"`, `"False: Cy is a counterexample"`). Never let colour alone say true or false.
+- Colour meanings: `focus` the row being worked out; `change` the cell just filled, or the two cells that disagree (a counterexample); `settled` a cell that is final and agrees (a true row of the whole formula, a passed element, a witness); `accent` the columns being compared or the whole formula's column; `dim` rows or literals out of play (a false literal in a clause, rows a pass skips).
+- Use about 6 to 12 steps: the empty table and what it will decide, one step per row (or per cell for the first row, to show the order), and the verdict. For a comparison, stop at the first row where the two differ: one counterexample is enough.
 
 ## Recap decks (a whole PR as slides)
 

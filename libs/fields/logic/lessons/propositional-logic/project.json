@@ -1,0 +1,15 @@
+{
+  "name": "lesson-propositional-logic",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/lessons/propositional-logic/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:logic"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
