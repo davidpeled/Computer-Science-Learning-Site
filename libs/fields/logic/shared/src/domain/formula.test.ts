@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { assignments, classify, equivalent, evaluate, FormulaError, parseFormula, show, subformulas, variablesOf } from "./formula";
-import { clauseHolds, clausesToFormula, parseClause, showClause, showClauses } from "./clauses";
 import { checkTruthTableFrame, defineTruthTable, formulaColumns, fullTruthTable, truthTableFrame } from "./truth-table-frame";
 
 describe("parseFormula", () => {
@@ -47,17 +46,6 @@ describe("evaluation", () => {
     const formula = parseFormula("(p → q) ∧ p → q");
     expect(variablesOf(formula)).toEqual(["p", "q"]);
     expect(subformulas(formula).map((part) => show(part))).toEqual(["p → q", "(p → q) ∧ p", "((p → q) ∧ p) → q"]);
-  });
-});
-
-describe("clauses", () => {
-  it("round-trips and evaluates", () => {
-    const clause = parseClause("p ∨ ¬q");
-    expect(showClause(clause)).toBe("p ∨ ¬q");
-    expect(showClause([])).toBe("□");
-    expect(clauseHolds(clause, { p: false, q: false })).toBe(true);
-    expect(showClauses([clause, parseClause("r")])).toBe("(p ∨ ¬q) ∧ r");
-    expect(show(clausesToFormula([clause, parseClause("r")]))).toBe("(p ∨ ¬q) ∧ r");
   });
 });
 

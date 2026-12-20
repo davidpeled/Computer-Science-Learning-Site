@@ -40,7 +40,7 @@ If a row is impossible in the real program, still show it and note it; that is o
 
 - **A tautology or a contradiction in code is a smell.** A condition that is always true (or never) is dead code or a bug: say which row would have needed to be different.
 - **Rows are test cases.** Name the rows the existing tests cover and the ones they miss. For MC/DC coverage, point at pairs of rows that differ in one variable and in the result.
-- **The table grows as 2ⁿ.** Fine for a condition, hopeless for a whole configuration: beyond a handful of variables, use a SAT solver (`visualize-dpll`).
+- **The table grows as 2ⁿ.** Fine for a condition, hopeless for a whole configuration: beyond a handful of variables, use a SAT solver, or prove the property instead (`visualize-formal-proofs`).
 - **Valid arguments.** If the code relies on "if A then B, and A, so B", the table of (A → B) ∧ A → B shows it; if it relies on "B, so A", the table shows the counterexample row.
 
 ## Finish

@@ -117,9 +117,10 @@ export default function Lesson() {
           </p>
         </Prose>
         <Callout kind="tip" className="mt-6">
-          CNF is the input of every SAT solver: a list of clauses, each a list of literals. The next lessons work on that
-          format, first by searching for an assignment (<TextLink to="/logic/dpll">SAT solving with DPLL</TextLink>), then by
-          proving there is none (<TextLink to="/logic/resolution">resolution</TextLink>).
+          Reading a DNF off any truth table proves that ¬, ∧ and ∨ are enough to write every truth function: the set of
+          connectives is <strong>complete</strong>. Since p ∧ q is ¬(p → ¬q) and p ∨ q is ¬p → q, ¬ and → alone are complete
+          too, which is why the <TextLink to="/logic/formal-proofs">formal proofs</TextLink> lesson needs no other
+          connectives. CNF, for its part, is the input format of every SAT solver.
         </Callout>
       </LessonSection>
     </>
