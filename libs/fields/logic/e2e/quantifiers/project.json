@@ -1,0 +1,17 @@
+{
+  "name": "lesson-quantifiers-e2e",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/e2e/quantifiers/src",
+  "projectType": "application",
+  "tags": [
+    "type:e2e"
+  ],
+  "implicitDependencies": [
+    "lesson-quantifiers"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "e2e": {}
+  }
+}

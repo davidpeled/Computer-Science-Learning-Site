@@ -11,6 +11,8 @@ var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
 var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
 // Mirror CLASS_MAP_CLASSES, CLASS_MAP_REGIONS and the slot counts in the site's class-map-layout.ts; scripts/kit.test.mjs checks they agree.
 var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
+// Mirror TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_LABEL_MAX, TRUTH_CELL_MAX and TRUTH_NOTE_MAX in the site's truth-table-layout.ts; scripts/kit.test.mjs checks they agree.
+var TT_LIMITS = { columns: 8, rows: 16, label: 18, cell: 6, note: 24 };
 var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
@@ -35,8 +37,9 @@ function validateScenario(sc) {
   var GROWTH = sc.kind === "growth";
   var CLASSES = sc.kind === "classes";
   var AUTOMATON = sc.kind === "automaton";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes" or "automaton".');
+  var TRUTH = sc.kind === "truth-table";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton" or "truth-table".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -633,6 +636,65 @@ function validateScenario(sc) {
         }
       }
       if (!faStates.length && !step.tape && !step.chart) add(where + ": a page without states must show a tape or a chart in every step.");
+    });
+  }
+
+  if (TRUTH) {
+    var ttColumns = Array.isArray(sc.columns) ? sc.columns : [];
+    var ttIds = {};
+    var ttRows = sc.rows;
+    if (!Array.isArray(sc.columns) || ttColumns.length === 0) add('"columns" must be a non-empty array.');
+    if (ttColumns.length > TT_LIMITS.columns) add("A truth table has room for " + TT_LIMITS.columns + " columns at most; drop inner parts and keep the whole formula.");
+    if (!isInt(ttRows) || ttRows < 1 || ttRows > TT_LIMITS.rows) add('"rows" must be a whole number from 1 to ' + TT_LIMITS.rows + " (four variables).");
+    if (sc.noteLabel !== undefined && (typeof sc.noteLabel !== "string" || !sc.noteLabel || sc.noteLabel.length > TT_LIMITS.label)) add('"noteLabel" must be 1 to ' + TT_LIMITS.label + " characters, such as \"Clause\".");
+    ttColumns.forEach(function (c, i) {
+      var where = "columns[" + i + "]";
+      if (!c || typeof c.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(c.id)) return add(where + ': "id" is required: letters, digits, _ and -.');
+      where += ' ("' + c.id + '")';
+      if (ttIds[c.id]) add(where + ": duplicate id.");
+      ttIds[c.id] = true;
+      if (typeof c.label !== "string" || !c.label || c.label.length > TT_LIMITS.label) add(where + ': "label" must be 1 to ' + TT_LIMITS.label + " characters, such as \"p → q\".");
+      if (c.input !== undefined && typeof c.input !== "boolean") add(where + ': "input" must be true or false.');
+    });
+    var ttRowOk = function (key) {
+      var n = Number(key);
+      return isInt(n) && n >= 0 && n < ttRows;
+    };
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.values) || step.values.length !== ttRows) {
+        add(where + ': "values" must list all ' + ttRows + " rows, each with one cell per column (null for a blank cell).");
+      } else {
+        step.values.forEach(function (row, r) {
+          if (!Array.isArray(row) || row.length !== ttColumns.length) return add(where + ": row " + r + " must have " + ttColumns.length + " cells.");
+          row.forEach(function (cell, c) {
+            if (cell !== null && typeof cell !== "boolean" && (typeof cell !== "string" || cell.length > TT_LIMITS.cell)) add(where + ": row " + r + " cell " + c + " must be true, false, null or a text of at most " + TT_LIMITS.cell + " characters.");
+          });
+        });
+      }
+      Object.keys(step.rowMarks || {}).forEach(function (key) {
+        if (!ttRowOk(key)) add(where + ": rowMarks refers to row " + key + ", which does not exist (rows count from 0).");
+        if (MARKS.indexOf(step.rowMarks[key]) < 0) add(where + ": mark for row " + key + " must be one of " + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.cellMarks || {}).forEach(function (key) {
+        var at = key.indexOf(":");
+        if (at < 0 || !ttRowOk(key.slice(0, at)) || !ttIds[key.slice(at + 1)]) add(where + ': cellMarks refers to "' + key + '", which is not a cell (write it as "row:columnId").');
+        if (MARKS.indexOf(step.cellMarks[key]) < 0) add(where + ': mark for cell "' + key + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.columnMarks || {}).forEach(function (id) {
+        if (!ttIds[id]) add(where + ': columnMarks refers to unknown column "' + id + '".');
+        if (MARKS.indexOf(step.columnMarks[id]) < 0) add(where + ': mark for column "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hiddenColumns !== undefined && (!Array.isArray(step.hiddenColumns) || step.hiddenColumns.some(function (id) { return !ttIds[id]; }))) add(where + ': "hiddenColumns" must list column ids.');
+      if (step.hiddenRows !== undefined && (!Array.isArray(step.hiddenRows) || step.hiddenRows.some(function (r) { return !ttRowOk(r); }))) add(where + ': "hiddenRows" must list row numbers (from 0).');
+      Object.keys(step.notes || {}).forEach(function (key) {
+        if (sc.noteLabel === undefined) return add(where + ': "notes" need a "noteLabel" at the top level, the title of their column.');
+        if (!ttRowOk(key)) add(where + ": notes refers to row " + key + ", which does not exist.");
+        var note = step.notes[key];
+        if (typeof note !== "string" || note.length > TT_LIMITS.note) add(where + ": the note on row " + key + " must be a text of at most " + TT_LIMITS.note + " characters.");
+      });
+      if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
     });
   }
 

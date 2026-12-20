@@ -1,0 +1,15 @@
+{
+  "name": "logic",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:logic"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

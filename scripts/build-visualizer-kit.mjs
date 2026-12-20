@@ -6,7 +6,7 @@
  *
  * Sources live in tools/visualizer-kit/. Two things come straight from the site, so the
  * generated pages cannot drift from it: the design tokens (libs/design-system/src/tokens/tokens.css)
- * the diagram geometry (libs/visualization/src/diagram/geometry.ts) the bucket layout and the bubble geometry (libs/fields/algorithms/shared/src/visuals/), the stack and queue layout (libs/fields/data-structures/shared/src/visuals/linear-layout.ts) the tree layout (libs/visualization/src/tree/tree-layout.ts) the graph layout (libs/visualization/src/graph/graph-layout.ts) the growth chart layout (libs/fields/complexity/shared/src/visuals/growth-layout.ts), the class map layout (class-map-layout.ts next to it) and the automaton layout (libs/fields/automata/shared/src/visuals/automaton-layout.ts).
+ * the diagram geometry (libs/visualization/src/diagram/geometry.ts) the bucket layout and the bubble geometry (libs/fields/algorithms/shared/src/visuals/), the stack and queue layout (libs/fields/data-structures/shared/src/visuals/linear-layout.ts) the tree layout (libs/visualization/src/tree/tree-layout.ts) the graph layout (libs/visualization/src/graph/graph-layout.ts) the growth chart layout (libs/fields/complexity/shared/src/visuals/growth-layout.ts), the class map layout (class-map-layout.ts next to it) the automaton layout (libs/fields/automata/shared/src/visuals/automaton-layout.ts) and the truth table limits (libs/fields/logic/shared/src/visuals/truth-table-layout.ts).
  * Outputs go to plugins/cs-visualizers/kit/ and are committed, because plugin users install the
  * plugin folder only. That folder is entirely generated: never hand-edit a file there. A test fails
  * if it is stale or has a stray file.
@@ -48,6 +48,7 @@ export const GEOMETRY_FILES = [
   join("libs", "fields", "complexity", "shared", "src", "visuals", "growth-layout.ts"),
   join("libs", "fields", "complexity", "shared", "src", "visuals", "class-map-layout.ts"),
   join("libs", "fields", "automata", "shared", "src", "visuals", "automaton-layout.ts"),
+  join("libs", "fields", "logic", "shared", "src", "visuals", "truth-table-layout.ts"),
 ];
 
 /** Returns { "relative/path": "contents" } for every generated file. */

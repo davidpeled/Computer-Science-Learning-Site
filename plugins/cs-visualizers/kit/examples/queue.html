@@ -1801,6 +1801,59 @@ pre {
 }
 .kit-fa-result.is-accepted { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
 
+/* ─────────────────────────── Truth table renderer ───────────────────── */
+
+.kit-tt-stage { display: flex; align-items: center; justify-content: center; }
+.kit-tt { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.kit-tt-scroll { max-width: 100%; overflow-x: auto; }
+.kit-tt-table { border-collapse: separate; border-spacing: 0.25rem; font-size: 0.875rem; }
+.kit-tt-head {
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  transition-property: background-color, color, opacity;
+}
+.kit-tt-note-head { padding: 0.375rem 0.625rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
+.kit-tt-rule { width: 2px; padding: 0; background: var(--color-line-strong); }
+.kit-tt-row { transition-property: opacity; }
+.kit-tt-cell {
+  height: 2rem;
+  min-width: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition-property: background-color, color, opacity;
+}
+.kit-tt-cell.is-false { color: var(--color-ink-soft); }
+.kit-tt-note { padding: 0 0.625rem; color: var(--color-ink-soft); white-space: nowrap; }
+.kit-tt-head.mark-focus, .kit-tt-cell.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); box-shadow: none; }
+.kit-tt-head.mark-change, .kit-tt-cell.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); box-shadow: none; }
+.kit-tt-head.mark-settled, .kit-tt-cell.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+.kit-tt-head.mark-accent, .kit-tt-cell.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); box-shadow: none; }
+.kit-tt-head.mark-dim, .kit-tt-cell.mark-dim { background: transparent; color: var(--color-ink-muted); }
+.kit-tt-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-tt-verdict.is-true { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 160">
@@ -2193,6 +2246,8 @@ var EDGE_KINDS = ["uses", "implements", "creates", "notifies"];
 var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"];
 // Mirror CLASS_MAP_CLASSES, CLASS_MAP_REGIONS and the slot counts in the site's class-map-layout.ts; scripts/kit.test.mjs checks they agree.
 var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
+// Mirror TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_LABEL_MAX, TRUTH_CELL_MAX and TRUTH_NOTE_MAX in the site's truth-table-layout.ts; scripts/kit.test.mjs checks they agree.
+var TT_LIMITS = { columns: 8, rows: 16, label: 18, cell: 6, note: 24 };
 var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
@@ -2217,8 +2272,9 @@ function validateScenario(sc) {
   var GROWTH = sc.kind === "growth";
   var CLASSES = sc.kind === "classes";
   var AUTOMATON = sc.kind === "automaton";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes" or "automaton".');
+  var TRUTH = sc.kind === "truth-table";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton" or "truth-table".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -2815,6 +2871,65 @@ function validateScenario(sc) {
         }
       }
       if (!faStates.length && !step.tape && !step.chart) add(where + ": a page without states must show a tape or a chart in every step.");
+    });
+  }
+
+  if (TRUTH) {
+    var ttColumns = Array.isArray(sc.columns) ? sc.columns : [];
+    var ttIds = {};
+    var ttRows = sc.rows;
+    if (!Array.isArray(sc.columns) || ttColumns.length === 0) add('"columns" must be a non-empty array.');
+    if (ttColumns.length > TT_LIMITS.columns) add("A truth table has room for " + TT_LIMITS.columns + " columns at most; drop inner parts and keep the whole formula.");
+    if (!isInt(ttRows) || ttRows < 1 || ttRows > TT_LIMITS.rows) add('"rows" must be a whole number from 1 to ' + TT_LIMITS.rows + " (four variables).");
+    if (sc.noteLabel !== undefined && (typeof sc.noteLabel !== "string" || !sc.noteLabel || sc.noteLabel.length > TT_LIMITS.label)) add('"noteLabel" must be 1 to ' + TT_LIMITS.label + " characters, such as \"Clause\".");
+    ttColumns.forEach(function (c, i) {
+      var where = "columns[" + i + "]";
+      if (!c || typeof c.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(c.id)) return add(where + ': "id" is required: letters, digits, _ and -.');
+      where += ' ("' + c.id + '")';
+      if (ttIds[c.id]) add(where + ": duplicate id.");
+      ttIds[c.id] = true;
+      if (typeof c.label !== "string" || !c.label || c.label.length > TT_LIMITS.label) add(where + ': "label" must be 1 to ' + TT_LIMITS.label + " characters, such as \"p → q\".");
+      if (c.input !== undefined && typeof c.input !== "boolean") add(where + ': "input" must be true or false.');
+    });
+    var ttRowOk = function (key) {
+      var n = Number(key);
+      return isInt(n) && n >= 0 && n < ttRows;
+    };
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      if (!Array.isArray(step.values) || step.values.length !== ttRows) {
+        add(where + ': "values" must list all ' + ttRows + " rows, each with one cell per column (null for a blank cell).");
+      } else {
+        step.values.forEach(function (row, r) {
+          if (!Array.isArray(row) || row.length !== ttColumns.length) return add(where + ": row " + r + " must have " + ttColumns.length + " cells.");
+          row.forEach(function (cell, c) {
+            if (cell !== null && typeof cell !== "boolean" && (typeof cell !== "string" || cell.length > TT_LIMITS.cell)) add(where + ": row " + r + " cell " + c + " must be true, false, null or a text of at most " + TT_LIMITS.cell + " characters.");
+          });
+        });
+      }
+      Object.keys(step.rowMarks || {}).forEach(function (key) {
+        if (!ttRowOk(key)) add(where + ": rowMarks refers to row " + key + ", which does not exist (rows count from 0).");
+        if (MARKS.indexOf(step.rowMarks[key]) < 0) add(where + ": mark for row " + key + " must be one of " + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.cellMarks || {}).forEach(function (key) {
+        var at = key.indexOf(":");
+        if (at < 0 || !ttRowOk(key.slice(0, at)) || !ttIds[key.slice(at + 1)]) add(where + ': cellMarks refers to "' + key + '", which is not a cell (write it as "row:columnId").');
+        if (MARKS.indexOf(step.cellMarks[key]) < 0) add(where + ': mark for cell "' + key + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      Object.keys(step.columnMarks || {}).forEach(function (id) {
+        if (!ttIds[id]) add(where + ': columnMarks refers to unknown column "' + id + '".');
+        if (MARKS.indexOf(step.columnMarks[id]) < 0) add(where + ': mark for column "' + id + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+      if (step.hiddenColumns !== undefined && (!Array.isArray(step.hiddenColumns) || step.hiddenColumns.some(function (id) { return !ttIds[id]; }))) add(where + ': "hiddenColumns" must list column ids.');
+      if (step.hiddenRows !== undefined && (!Array.isArray(step.hiddenRows) || step.hiddenRows.some(function (r) { return !ttRowOk(r); }))) add(where + ': "hiddenRows" must list row numbers (from 0).');
+      Object.keys(step.notes || {}).forEach(function (key) {
+        if (sc.noteLabel === undefined) return add(where + ': "notes" need a "noteLabel" at the top level, the title of their column.');
+        if (!ttRowOk(key)) add(where + ": notes refers to row " + key + ", which does not exist.");
+        var note = step.notes[key];
+        if (typeof note !== "string" || note.length > TT_LIMITS.note) add(where + ": the note on row " + key + " must be a text of at most " + TT_LIMITS.note + " characters.");
+      });
+      if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
     });
   }
 
@@ -3767,6 +3882,48 @@ function automatonLayout(states, transitions) {
         return { id: state.id, path: "M" + automatonPoint(s.cx - r - 26, s.cy) + " L" + automatonPoint(arrow.bx, arrow.by), head: arrow.head };
     });
     return { width: W, height: H, r: r, states: placed, edges: edges, starts: starts };
+}
+
+/**
+ * Limits and cell text for the truth table renderer. Single source of truth:
+ *
+ *  - the site's TruthTableView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same table and accept the same sizes.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export const` declarations (the build
+ * strips the `export` keywords). Every top-level name is prefixed (TRUTH_, truth) because the kit inlines
+ * all geometry files into one scope.
+ */
+/** Columns, input columns included. A wider table no longer fits a phone. */
+const TRUTH_MAX_COLUMNS = 8;
+/** Rows: four variables. */
+const TRUTH_MAX_ROWS = 16;
+/** Longest column title, such as "(p → q) ∧ p". */
+const TRUTH_LABEL_MAX = 18;
+/** Longest text in one cell (a truth value is one letter; a domain element can be a short word). */
+const TRUTH_CELL_MAX = 6;
+/** Longest note at the end of a row, such as "p ∧ ¬q". */
+const TRUTH_NOTE_MAX = 24;
+/** What a cell shows: T or F for a truth value, the text itself otherwise, nothing while it is still blank. */
+function truthCellText(value) {
+    if (value === true)
+        return "T";
+    if (value === false)
+        return "F";
+    return value == null ? "" : value;
+}
+/** What a screen reader hears for a cell: true and false in words. */
+function truthCellSpoken(value) {
+    if (value === true)
+        return "true";
+    if (value === false)
+        return "false";
+    return value == null || value === "" ? "blank" : value;
+}
+/** The key of one cell in a frame's cell marks: its row (from 0) and its column's id. */
+function truthCellKey(row, column) {
+    return row + ":" + column;
 }
 
 /*
@@ -5103,6 +5260,124 @@ function createAutomaton(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Truth table renderer ───────────────────── */
+
+function createTruthTable(stage, sc) {
+  stage.classList.add("kit-tt-stage");
+  var columns = sc.columns;
+  var lastInput = -1;
+  columns.forEach(function (c, i) {
+    if (c.input) lastInput = i;
+  });
+  var wrap = el("div", "kit-tt");
+  var scroll = el("div", "kit-tt-scroll");
+  var table = el("table", "kit-tt-table");
+  table.setAttribute("aria-hidden", "true");
+  var head = el("tr");
+  var heads = {};
+  function rule(row, tag) {
+    row.appendChild(el(tag, "kit-tt-rule"));
+  }
+  columns.forEach(function (c, i) {
+    var th = el("th", "kit-tt-head", c.label);
+    heads[c.id] = th;
+    head.appendChild(th);
+    if (i === lastInput) rule(head, "th");
+  });
+  if (sc.noteLabel) head.appendChild(el("th", "kit-tt-note-head", sc.noteLabel));
+  var thead = el("thead");
+  thead.appendChild(head);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  var rows = [];
+  for (var r = 0; r < sc.rows; r++) {
+    var tr = el("tr", "kit-tt-row");
+    var cells = {};
+    columns.forEach(function (c, i) {
+      var td = el("td", "kit-tt-cell");
+      cells[c.id] = td;
+      tr.appendChild(td);
+      if (i === lastInput) rule(tr, "td");
+    });
+    var note = el("td", "kit-tt-note");
+    if (sc.noteLabel) tr.appendChild(note);
+    tbody.appendChild(tr);
+    rows.push({ tr: tr, cells: cells, note: note });
+  }
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  wrap.appendChild(scroll);
+  var verdict = el("p", "kit-tt-verdict");
+  wrap.appendChild(verdict);
+  stage.appendChild(wrap);
+
+  function update(step, ms) {
+    var hiddenColumns = {};
+    (step.hiddenColumns || []).forEach(function (id) {
+      hiddenColumns[id] = true;
+    });
+    var hiddenRows = {};
+    (step.hiddenRows || []).forEach(function (n) {
+      hiddenRows[n] = true;
+    });
+    columns.forEach(function (c) {
+      var mark = (step.columnMarks || {})[c.id];
+      heads[c.id].className = "kit-tt-head" + (mark ? " mark-" + mark : "");
+      heads[c.id].style.opacity = hiddenColumns[c.id] ? "0" : "";
+      heads[c.id].style.transitionDuration = ms + "ms";
+    });
+    rows.forEach(function (row, r) {
+      row.tr.style.opacity = hiddenRows[r] ? "0" : "";
+      row.tr.style.transitionDuration = ms + "ms";
+      columns.forEach(function (c, i) {
+        var value = step.values[r][i];
+        var blank = value === null || value === undefined;
+        var mark = (step.cellMarks || {})[truthCellKey(r, c.id)] || (blank ? undefined : (step.rowMarks || {})[r]);
+        var td = row.cells[c.id];
+        td.textContent = truthCellText(value);
+        td.className = "kit-tt-cell" + (mark ? " mark-" + mark : value === false ? " is-false" : "");
+        td.style.opacity = hiddenColumns[c.id] ? "0" : "";
+        td.style.transitionDuration = ms + "ms";
+      });
+      row.note.textContent = (step.notes || {})[r] || "";
+    });
+    if (step.verdict) {
+      verdict.style.display = "";
+      verdict.className = "kit-tt-verdict" + (step.verdict.holds ? " is-true" : "");
+      verdict.textContent = (step.verdict.holds ? "✓ " : "✕ ") + step.verdict.text;
+    } else {
+      verdict.style.display = "none";
+    }
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var hiddenColumns = {};
+      (step.hiddenColumns || []).forEach(function (id) {
+        hiddenColumns[id] = true;
+      });
+      var shown = columns.filter(function (c) {
+        return !hiddenColumns[c.id];
+      });
+      var parts = ["A table with " + sc.rows + " " + (sc.rows === 1 ? "row" : "rows") + " and columns " + shown.map(function (c) { return c.label; }).join(", ") + "."];
+      step.values.forEach(function (row, r) {
+        if ((step.hiddenRows || []).indexOf(r) >= 0) return;
+        var cells = columns
+          .map(function (c, i) {
+            return hiddenColumns[c.id] ? null : c.label + " " + truthCellSpoken(row[i]);
+          })
+          .filter(Boolean);
+        var note = (step.notes || {})[r];
+        parts.push("Row " + (r + 1) + ": " + cells.join(", ") + (note ? ", " + sc.noteLabel + ": " + note : "") + ".");
+      });
+      if (step.verdict) parts.push(step.verdict.text + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -5162,6 +5437,7 @@ function initVisualizer(root) {
     : sc.kind === "growth" ? createGrowth(stage, sc)
     : sc.kind === "classes" ? createClasses(stage, sc)
     : sc.kind === "automaton" ? createAutomaton(stage, sc)
+    : sc.kind === "truth-table" ? createTruthTable(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

@@ -51,6 +51,7 @@ import {
   AUTOMATON_Y_MAX,
   AUTOMATON_Y_MIN,
 } from "../libs/fields/automata/shared/src/visuals/automaton-layout";
+import { TRUTH_CELL_MAX, TRUTH_LABEL_MAX, TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_NOTE_MAX } from "../libs/fields/logic/shared/src/visuals/truth-table-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -102,6 +103,7 @@ describe("kit build", () => {
     expect(template.match(/function growthLayout\(/g)).toHaveLength(1);
     expect(template.match(/function classMapLayout\(/g)).toHaveLength(1);
     expect(template.match(/function automatonLayout\(/g)).toHaveLength(1);
+    expect(template.match(/function truthCellText\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -456,6 +458,54 @@ describe("validateScenario", () => {
     const group = (n) => errors(step({ tape: { cells: ["a"], groups: [{ from: 0, to: 0, label: "x".repeat(n) }] } }));
     expect(group(AUTOMATON_GROUP_LABEL_MAX)).toBe("");
     expect(group(AUTOMATON_GROUP_LABEL_MAX + 1)).toContain(`1 to ${AUTOMATON_GROUP_LABEL_MAX} characters`);
+  });
+
+  it("checks truth table scenarios: cells that fit, marks on real rows and columns, and the same limits as the site's truth-table-layout.ts", () => {
+    const columns = [
+      { id: "p", label: "p", input: true },
+      { id: "q", label: "q", input: true },
+      { id: "f0", label: "p → q" },
+    ];
+    const values = [
+      [false, false, true],
+      [false, true, true],
+      [true, false, false],
+      [true, true, null],
+    ];
+    const ok = {
+      kind: "truth-table",
+      columns,
+      rows: 4,
+      noteLabel: "Reads as",
+      steps: [{ caption: "Row 3.", line: 2, values, rowMarks: { 2: "focus" }, cellMarks: { "2:f0": "change" }, columnMarks: { f0: "accent" }, hiddenRows: [3], notes: { 2: "¬p ∨ q" }, verdict: { holds: false, text: "Not a tautology" } }],
+    };
+    expect(validateScenario(ok)).toEqual([]);
+    const errors = (patch, step = {}) => validateScenario({ ...ok, ...patch, steps: [{ caption: "Look.", values, ...step }] }).join("\n");
+
+    expect(errors({}, { values: values.slice(1) })).toMatch(/must list all 4 rows/);
+    expect(errors({}, { values: [...values.slice(1), [true]] })).toMatch(/row 3 must have 3 cells/);
+    expect(errors({}, { values: [...values.slice(1), [true, true, 1]] })).toMatch(/must be true, false, null or a text/);
+    expect(errors({}, { rowMarks: { 4: "focus" } })).toMatch(/row 4, which does not exist/);
+    expect(errors({}, { cellMarks: { "0:zz": "focus" } })).toMatch(/not a cell/);
+    expect(errors({}, { columnMarks: { zz: "focus" } })).toMatch(/unknown column "zz"/);
+    expect(errors({}, { rowMarks: { 0: "bright" } })).toMatch(/must be one of/);
+    expect(errors({ noteLabel: undefined }, { notes: { 0: "x" } })).toMatch(/need a "noteLabel"/);
+    expect(errors({}, { verdict: { holds: "yes", text: "" } })).toMatch(/"verdict" must be/);
+    expect(errors({ columns: [...columns, columns[0]] }, { values: values.map((row) => [...row, null]) })).toMatch(/duplicate id/);
+
+    // The limits are the site's own.
+    const wide = (count) => ({ columns: Array.from({ length: count }, (_, i) => ({ id: `c${i}`, label: "x".repeat(TRUTH_LABEL_MAX) })), rows: 1 });
+    expect(errors(wide(TRUTH_MAX_COLUMNS), { values: [Array(TRUTH_MAX_COLUMNS).fill(true)] })).toBe("");
+    expect(errors(wide(TRUTH_MAX_COLUMNS + 1), { values: [Array(TRUTH_MAX_COLUMNS + 1).fill(true)] })).toContain(`${TRUTH_MAX_COLUMNS} columns at most`);
+    expect(errors({ columns: [{ id: "a", label: "x".repeat(TRUTH_LABEL_MAX + 1) }], rows: 1 }, { values: [[true]] })).toContain(`1 to ${TRUTH_LABEL_MAX} characters`);
+    const tall = (count) => errors({ columns: [{ id: "a", label: "a" }], rows: count }, { values: Array.from({ length: count }, () => [true]) });
+    expect(tall(TRUTH_MAX_ROWS)).toBe("");
+    expect(tall(TRUTH_MAX_ROWS + 1)).toContain(`from 1 to ${TRUTH_MAX_ROWS}`);
+    const cell = (n) => errors({ columns: [{ id: "a", label: "a" }], rows: 1 }, { values: [["x".repeat(n)]] });
+    expect(cell(TRUTH_CELL_MAX)).toBe("");
+    expect(cell(TRUTH_CELL_MAX + 1)).toContain(`at most ${TRUTH_CELL_MAX} characters`);
+    expect(errors({}, { notes: { 0: "x".repeat(TRUTH_NOTE_MAX) } })).toBe("");
+    expect(errors({}, { notes: { 0: "x".repeat(TRUTH_NOTE_MAX + 1) } })).toContain(`at most ${TRUTH_NOTE_MAX} characters`);
   });
 
   it("checks a pushdown automaton's stack and a CYK chart, with the same limits as the site's automaton-layout.ts", () => {
