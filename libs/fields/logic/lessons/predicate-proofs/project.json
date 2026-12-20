@@ -1,0 +1,15 @@
+{
+  "name": "lesson-predicate-proofs",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/lessons/predicate-proofs/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:logic"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

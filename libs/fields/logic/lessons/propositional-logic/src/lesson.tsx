@@ -62,6 +62,13 @@ export default function Lesson() {
             <strong>connectives</strong>: not, and, or, implies, if and only if. Every if statement you have written is one of
             these formulas, and every boolean in your code is a proposition.
           </p>
+          <p>
+            That makes propositional logic a <strong>formal language</strong>, like a programming language and unlike English.
+            Natural languages are ambiguous (“you may have tea or coffee” usually means not both) and their grammar is learned,
+            not written down. A formal language has a precise <em>grammar</em>, which says which strings of symbols are formulas,
+            and a precise <em>meaning</em>, which says when a formula is true. Keeping the two apart, syntax and semantics, is
+            the thread of the whole field.
+          </p>
         </Prose>
         <KeyIdea className="mt-6">
           A formula's value depends only on the values of its variables. Know whether each variable is true or false, and the

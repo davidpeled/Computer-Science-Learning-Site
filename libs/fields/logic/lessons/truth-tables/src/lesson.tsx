@@ -131,8 +131,9 @@ export default function Lesson() {
           <p>
             A truth table is complete and simple, and it grows fast: 10 variables make 1,024 rows, 30 make over a billion, and
             the conditions in a real configuration file or a chip design can have thousands. Past a few dozen variables,
-            nobody builds the table. SAT solvers search the same rows cleverly instead, skipping huge blocks at a time: see{" "}
-            <TextLink to="/logic/dpll">SAT solving with DPLL</TextLink>.
+            nobody builds the table. SAT solvers search the same rows cleverly instead, skipping huge blocks at a time. And a
+            table cannot help at all once a formula speaks about infinitely many cases; that is where{" "}
+            <TextLink to="/logic/formal-proofs">formal proofs</TextLink> take over.
           </p>
         </Prose>
         <Callout kind="tip" className="mt-6">

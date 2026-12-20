@@ -353,14 +353,35 @@
       "@cs/lesson-normal-forms": [
         "libs/fields/logic/lessons/normal-forms/src/index.ts"
       ],
-      "@cs/lesson-dpll": [
-        "libs/fields/logic/lessons/dpll/src/index.ts"
-      ],
-      "@cs/lesson-resolution": [
-        "libs/fields/logic/lessons/resolution/src/index.ts"
-      ],
       "@cs/lesson-quantifiers": [
         "libs/fields/logic/lessons/quantifiers/src/index.ts"
+      ],
+      "@cs/lesson-formal-proofs": [
+        "libs/fields/logic/lessons/formal-proofs/src/index.ts"
+      ],
+      "@cs/lesson-soundness-and-completeness": [
+        "libs/fields/logic/lessons/soundness-and-completeness/src/index.ts"
+      ],
+      "@cs/lesson-compactness": [
+        "libs/fields/logic/lessons/compactness/src/index.ts"
+      ],
+      "@cs/lesson-predicate-proofs": [
+        "libs/fields/logic/lessons/predicate-proofs/src/index.ts"
+      ],
+      "@cs/lesson-models-and-theories": [
+        "libs/fields/logic/lessons/models-and-theories/src/index.ts"
+      ],
+      "@cs/lesson-herbrand-structures": [
+        "libs/fields/logic/lessons/herbrand-structures/src/index.ts"
+      ],
+      "@cs/lesson-incompleteness": [
+        "libs/fields/logic/lessons/incompleteness/src/index.ts"
+      ],
+      "@cs/lesson-second-order-logic": [
+        "libs/fields/logic/lessons/second-order-logic/src/index.ts"
+      ],
+      "@cs/lesson-definability": [
+        "libs/fields/logic/lessons/definability/src/index.ts"
       ]
     }
   }
