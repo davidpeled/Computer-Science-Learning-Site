@@ -382,6 +382,12 @@
       ],
       "@cs/lesson-definability": [
         "libs/fields/logic/lessons/definability/src/index.ts"
+      ],
+      "@cs/compilation-shared": [
+        "libs/fields/compilation/shared/src/index.ts"
+      ],
+      "@cs/compilation": [
+        "libs/fields/compilation/field/src/index.ts"
       ]
     }
   }

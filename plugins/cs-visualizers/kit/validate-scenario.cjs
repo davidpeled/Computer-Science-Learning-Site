@@ -22,6 +22,8 @@ var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"]
 var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
 // Mirror TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_LABEL_MAX, TRUTH_CELL_MAX and TRUTH_NOTE_MAX in the site's truth-table-layout.ts; scripts/kit.test.mjs checks they agree.
 var TT_LIMITS = { columns: 8, rows: 16, label: 18, cell: 6, note: 24 };
+// Mirror the TRACE_* limits in the site's trace-layout.ts (Compilation); scripts/kit.test.mjs checks they agree.
+var TR_LIMITS = { columns: 9, rows: 12, head: 12, cell: 18, tape: 16, symbol: 8, group: 8, stack: 12, note: 22, output: 14, line: 32, action: 40, label: 16 };
 var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
@@ -47,8 +49,9 @@ function validateScenario(sc) {
   var CLASSES = sc.kind === "classes";
   var AUTOMATON = sc.kind === "automaton";
   var TRUTH = sc.kind === "truth-table";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton" or "truth-table".');
+  var TRACE = sc.kind === "trace";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH && !TRACE) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton", "truth-table" or "trace".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -703,6 +706,133 @@ function validateScenario(sc) {
         var note = step.notes[key];
         if (typeof note !== "string" || note.length > TT_LIMITS.note) add(where + ": the note on row " + key + " must be a text of at most " + TT_LIMITS.note + " characters.");
       });
+      if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
+    });
+  }
+
+  if (TRACE) {
+    var trParts = 0;
+    var trShortText = function (value, max) {
+      return typeof value === "string" && value.length >= 1 && value.length <= max;
+    };
+    ["stack", "input", "output"].forEach(function (name) {
+      var p = sc[name];
+      if (p === undefined) return;
+      trParts++;
+      if (!p || typeof p !== "object" || !trShortText(p.label, TR_LIMITS.label)) add('"' + name + '" must be { "label": "a title of 1 to ' + TR_LIMITS.label + ' characters" }.');
+      if (name === "stack" && p && p.vertical !== undefined && typeof p.vertical !== "boolean") add('"stack.vertical" must be true or false.');
+    });
+    var trRows = {};
+    var trColumns = {};
+    var trRowList = [];
+    var trColumnList = [];
+    if (sc.table !== undefined) {
+      trParts++;
+      var tt = sc.table;
+      if (!tt || typeof tt !== "object" || !Array.isArray(tt.columns) || !Array.isArray(tt.rows)) add('"table" must be an object with "columns" and "rows", each a list of { "id", "label" }.');
+      else {
+        if (tt.columns.length < 1 || tt.columns.length > TR_LIMITS.columns) add('"table" must have 1 to ' + TR_LIMITS.columns + " columns, not counting the row titles.");
+        if (tt.rows.length < 1 || tt.rows.length > TR_LIMITS.rows) add('"table" must have 1 to ' + TR_LIMITS.rows + " rows.");
+        [["columns", tt.columns, trColumns, trColumnList], ["rows", tt.rows, trRows, trRowList]].forEach(function (entry) {
+          entry[1].forEach(function (h, i) {
+            var where = "table." + entry[0] + "[" + i + "]";
+            if (!h || typeof h.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(h.id)) return add(where + ': "id" is required: letters, digits, _ and -.');
+            if (entry[2][h.id]) add(where + ': duplicate id "' + h.id + '".');
+            entry[2][h.id] = true;
+            entry[3].push(h.id);
+            if (!trShortText(h.label, TR_LIMITS.head)) add(where + ': "label" must be 1 to ' + TR_LIMITS.head + ' characters, such as "id" or "FOLLOW".');
+          });
+        });
+        if (tt.label !== undefined && !trShortText(tt.label, TR_LIMITS.label)) add('"table.label" must be 1 to ' + TR_LIMITS.label + " characters.");
+        if (tt.corner !== undefined && (typeof tt.corner !== "string" || tt.corner.length > TR_LIMITS.label)) add('"table.corner" must be at most ' + TR_LIMITS.label + " characters.");
+      }
+    }
+    if (!trParts) add('A trace needs at least one part at the top level: "stack", "input", "table" or "output".');
+    var trMarks = function (marks, ok, what, where) {
+      if (marks === undefined) return;
+      if (!marks || typeof marks !== "object") return add(where + ": " + what + " marks must be an object.");
+      Object.keys(marks).forEach(function (key) {
+        if (!ok(key)) add(where + ": " + what + ' "' + key + '" does not exist.');
+        if (MARKS.indexOf(marks[key]) < 0) add(where + ": mark for " + what + ' "' + key + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+    };
+    var trIndex = function (length) {
+      return function (key) {
+        var n = Number(key);
+        return isInt(n) && n >= 0 && n < length;
+      };
+    };
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      ["stack", "input", "table", "output"].forEach(function (name) {
+        if (step[name] !== undefined && sc[name] === undefined) add(where + ': has a "' + name + '", but the top level declares none.');
+        if (step[name] === undefined && sc[name] !== undefined) add(where + ': the page has a "' + name + '", so every step must say what is in it.');
+      });
+      var s = step.stack;
+      if (s !== undefined && sc.stack !== undefined) {
+        if (!s || !Array.isArray(s.cells)) add(where + ': "stack" must be { "cells": [{ "text": "E" }, ...] }, bottom first.');
+        else {
+          if (s.cells.length > TR_LIMITS.stack) add(where + ": the stack has room for " + TR_LIMITS.stack + " cells at most.");
+          s.cells.forEach(function (cell, n) {
+            if (!cell || !trShortText(cell.text, TR_LIMITS.symbol)) add(where + ": stack cell " + n + ' needs a "text" of 1 to ' + TR_LIMITS.symbol + " characters.");
+            else if (cell.note !== undefined && !trShortText(cell.note, TR_LIMITS.note)) add(where + ": the note on stack cell " + n + " must be 1 to " + TR_LIMITS.note + " characters.");
+          });
+          trMarks(s.marks, trIndex(s.cells.length), "stack cell", where);
+        }
+      }
+      var input = step.input;
+      if (input !== undefined && sc.input !== undefined) {
+        if (!input || !Array.isArray(input.cells)) add(where + ': "input" must be { "cells": [...], "head": n }.');
+        else {
+          if (input.cells.length > TR_LIMITS.tape) add(where + ": the input has room for " + TR_LIMITS.tape + " cells at most.");
+          input.cells.forEach(function (cell, n) {
+            if (!trShortText(cell, TR_LIMITS.symbol)) add(where + ": input cell " + n + " must be 1 to " + TR_LIMITS.symbol + " characters.");
+          });
+          if (input.head !== undefined && (!isInt(input.head) || input.head < 0 || input.head > input.cells.length)) add(where + ': "head" must be 0 to ' + input.cells.length + " (the number of cells means all of it has been read).");
+          trMarks(input.marks, trIndex(input.cells.length), "input cell", where);
+          (input.groups || []).forEach(function (g, n) {
+            if (!g || !isInt(g.from) || !isInt(g.to) || g.from < 0 || g.to < g.from || g.to >= input.cells.length) add(where + ": input group " + n + ' must cover cells that exist, "from" to "to" inclusive.');
+            else if (!trShortText(g.label, TR_LIMITS.group)) add(where + ": input group " + n + ' needs a "label" of 1 to ' + TR_LIMITS.group + " characters.");
+            if (g && g.mark !== undefined && MARKS.indexOf(g.mark) < 0) add(where + ": mark for input group " + n + " must be one of " + oneOf(MARKS) + ".");
+          });
+        }
+      }
+      var t = step.table;
+      if (t !== undefined && sc.table && Array.isArray(sc.table.rows) && Array.isArray(sc.table.columns)) {
+        if (!t || !Array.isArray(t.values) || t.values.length !== sc.table.rows.length) add(where + ': "table.values" must list all ' + sc.table.rows.length + " rows, each with one cell per column (null for one not filled yet).");
+        else {
+          t.values.forEach(function (row, r) {
+            if (!Array.isArray(row) || row.length !== sc.table.columns.length) return add(where + ": table row " + r + " must have " + sc.table.columns.length + " cells.");
+            row.forEach(function (cell, c) {
+              if (cell !== null && (typeof cell !== "string" || cell.length > TR_LIMITS.cell)) add(where + ": table row " + r + " cell " + c + " must be null or a text of at most " + TR_LIMITS.cell + " characters.");
+            });
+          });
+        }
+        if (t) {
+          trMarks(t.rowMarks, function (key) { return !!trRows[key]; }, "row", where);
+          trMarks(t.columnMarks, function (key) { return !!trColumns[key]; }, "column", where);
+          trMarks(t.cellMarks, function (key) {
+            var at = key.indexOf(":");
+            return at > 0 && !!trRows[key.slice(0, at)] && !!trColumns[key.slice(at + 1)];
+          }, 'cell (write it as "rowId:columnId")', where);
+        }
+      }
+      var o = step.output;
+      if (o !== undefined && sc.output !== undefined) {
+        if (!o || !Array.isArray(o.lines)) add(where + ': "output" must be { "lines": [...] }.');
+        else {
+          if (o.lines.length > TR_LIMITS.output) add(where + ": the output has room for " + TR_LIMITS.output + " lines at most.");
+          o.lines.forEach(function (line, n) {
+            if (!trShortText(line, TR_LIMITS.line)) add(where + ": output line " + n + " must be 1 to " + TR_LIMITS.line + " characters.");
+          });
+          trMarks(o.marks, trIndex(o.lines.length), "output line", where);
+        }
+      }
+      if (step.action !== undefined) {
+        if (!step.action || !trShortText(step.action.text, TR_LIMITS.action)) add(where + ': "action" must be { "text": "1 to ' + TR_LIMITS.action + ' characters" }.');
+        else if (step.action.mark !== undefined && MARKS.indexOf(step.action.mark) < 0) add(where + ': the action\'s mark must be one of ' + oneOf(MARKS) + ".");
+      }
       if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
     });
   }

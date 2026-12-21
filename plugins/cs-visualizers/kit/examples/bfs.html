@@ -1854,6 +1854,115 @@ pre {
 }
 .kit-tt-verdict.is-true { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
 
+/* ─────────────────────────── Trace renderer ───────────────────── */
+
+.kit-tr-stage { display: flex; align-items: center; justify-content: center; }
+.kit-tr { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; width: 100%; }
+.kit-tr-band { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 1.25rem 2.5rem; max-width: 100%; }
+.kit-tr-part { display: flex; min-width: 0; max-width: 100%; gap: 0.75rem; }
+.kit-tr-row { align-items: flex-start; }
+.kit-tr-row > .kit-tr-title { margin-top: 0.5rem; }
+.kit-tr-column { flex-direction: column; align-items: center; gap: 0.375rem; }
+.kit-tr-output { align-items: stretch; min-width: 12rem; }
+.kit-tr-title { flex-shrink: 0; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; }
+.kit-tr-action { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.kit-tr-pill, .kit-tr-sym, .kit-tr-cell, .kit-tr-head, .kit-tr-line, .kit-tr-group {
+  font-family: var(--font-mono);
+  /* ">=" is two characters a lexer reads one by one: never draw it as one glyph. */
+  font-variant-ligatures: none;
+  transition-property: background-color, color, box-shadow, border-color;
+  transition-timing-function: ease;
+}
+.kit-tr-pill {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-tr-stack { display: flex; align-items: flex-start; gap: 0.25rem; margin: 0; padding: 0 0 0.25rem 0.25rem; overflow-x: auto; border-left: 2px solid var(--color-ink-soft); list-style: none; }
+.kit-tr-stack.is-vertical { flex-direction: column-reverse; align-items: stretch; min-width: 9rem; padding: 0 0 0.25rem; overflow: visible; border-left: 0; border-bottom: 2px solid var(--color-ink-soft); }
+.kit-tr-sym {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: pre;
+}
+.kit-tr-stack.is-vertical .kit-tr-sym { padding: 0.25rem 0.75rem; }
+.kit-tr-sym.is-empty { color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-note { font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 400; white-space: nowrap; }
+.kit-tr-empty { display: flex; align-items: center; min-height: 2rem; padding: 0 0.5rem; color: var(--color-ink-muted); font-size: 0.875rem; }
+.kit-tr-tape { display: grid; gap: 0.25rem; max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-head-mark { display: flex; justify-content: center; height: 1rem; color: var(--color-ink-soft); font-size: 0.625rem; font-weight: 600; line-height: 1; }
+.kit-tr-group {
+  display: flex;
+  justify-content: center;
+  margin: 0 0.125rem;
+  padding-top: 0.125rem;
+  border-top: 2px solid var(--color-line-strong);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-tr-group.mark-focus { border-color: var(--color-viz-focus); color: var(--color-ink); }
+.kit-tr-group.mark-change { border-color: var(--color-viz-change); color: var(--color-ink); }
+.kit-tr-group.mark-settled { border-color: var(--color-viz-settled); color: var(--color-ink); }
+.kit-tr-group.mark-accent { border-color: var(--color-viz-accent); color: var(--color-ink); }
+.kit-tr-group.mark-dim { border-color: var(--color-line); color: var(--color-ink-muted); }
+.kit-tr-scroll { max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-table { border-collapse: separate; border-spacing: 0.25rem; font-size: 0.875rem; }
+.kit-tr-corner { padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
+.kit-tr-head { padding: 0.25rem 0.5rem; border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 0.8125rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.kit-tr-head.is-row { text-align: left; }
+.kit-tr-cell {
+  height: 2rem;
+  min-width: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.kit-tr-cell.is-blank { background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-lines { display: flex; flex-direction: column; gap: 0.125rem; margin: 0; padding: 0.5rem; border-radius: var(--radius-panel); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); list-style: none; }
+.kit-tr-line { display: flex; gap: 0.75rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); color: var(--color-ink); font-size: 0.875rem; white-space: pre; }
+.kit-tr-num { width: 1rem; flex-shrink: 0; opacity: 0.7; text-align: right; }
+.kit-tr-pill.mark-focus, .kit-tr-sym.mark-focus, .kit-tr-cell.mark-focus, .kit-tr-head.mark-focus, .kit-tr-line.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-change, .kit-tr-sym.mark-change, .kit-tr-cell.mark-change, .kit-tr-head.mark-change, .kit-tr-line.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-settled, .kit-tr-sym.mark-settled, .kit-tr-cell.mark-settled, .kit-tr-head.mark-settled, .kit-tr-line.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-accent, .kit-tr-sym.mark-accent, .kit-tr-cell.mark-accent, .kit-tr-head.mark-accent, .kit-tr-line.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); box-shadow: none; }
+.kit-tr-pill.mark-dim, .kit-tr-sym.mark-dim, .kit-tr-cell.mark-dim, .kit-tr-head.mark-dim, .kit-tr-line.mark-dim { background: transparent; color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-head.mark-dim, .kit-tr-line.mark-dim { box-shadow: none; }
+.kit-tr-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-tr-verdict.is-true { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+
     </style>
   </head>
   <body data-field-scope style="--field-hue: 262">
@@ -2010,6 +2119,8 @@ var GROWTH_FUNCTIONS = ["1", "log n", "n", "n log n", "n^2", "n^3", "2^n", "n!"]
 var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc", "p", "nl", "l"];
 // Mirror TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_LABEL_MAX, TRUTH_CELL_MAX and TRUTH_NOTE_MAX in the site's truth-table-layout.ts; scripts/kit.test.mjs checks they agree.
 var TT_LIMITS = { columns: 8, rows: 16, label: 18, cell: 6, note: 24 };
+// Mirror the TRACE_* limits in the site's trace-layout.ts (Compilation); scripts/kit.test.mjs checks they agree.
+var TR_LIMITS = { columns: 9, rows: 12, head: 12, cell: 18, tape: 16, symbol: 8, group: 8, stack: 12, note: 22, output: 14, line: 32, action: 40, label: 16 };
 var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
@@ -2035,8 +2146,9 @@ function validateScenario(sc) {
   var CLASSES = sc.kind === "classes";
   var AUTOMATON = sc.kind === "automaton";
   var TRUTH = sc.kind === "truth-table";
-  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH) {
-    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton" or "truth-table".');
+  var TRACE = sc.kind === "trace";
+  if (sc.kind !== "diagram" && sc.kind !== "array" && sc.kind !== "buckets" && !LINEAR && !TREE && !GRAPH && !GROWTH && !CLASSES && !AUTOMATON && !TRUTH && !TRACE) {
+    add('"kind" must be "diagram", "array", "buckets", "stack", "queue", "tree", "binary-tree", "graph", "growth", "classes", "automaton", "truth-table" or "trace".');
   }
   if (!Array.isArray(sc.steps) || sc.steps.length === 0) {
     add('"steps" must be a non-empty array.');
@@ -2691,6 +2803,133 @@ function validateScenario(sc) {
         var note = step.notes[key];
         if (typeof note !== "string" || note.length > TT_LIMITS.note) add(where + ": the note on row " + key + " must be a text of at most " + TT_LIMITS.note + " characters.");
       });
+      if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
+    });
+  }
+
+  if (TRACE) {
+    var trParts = 0;
+    var trShortText = function (value, max) {
+      return typeof value === "string" && value.length >= 1 && value.length <= max;
+    };
+    ["stack", "input", "output"].forEach(function (name) {
+      var p = sc[name];
+      if (p === undefined) return;
+      trParts++;
+      if (!p || typeof p !== "object" || !trShortText(p.label, TR_LIMITS.label)) add('"' + name + '" must be { "label": "a title of 1 to ' + TR_LIMITS.label + ' characters" }.');
+      if (name === "stack" && p && p.vertical !== undefined && typeof p.vertical !== "boolean") add('"stack.vertical" must be true or false.');
+    });
+    var trRows = {};
+    var trColumns = {};
+    var trRowList = [];
+    var trColumnList = [];
+    if (sc.table !== undefined) {
+      trParts++;
+      var tt = sc.table;
+      if (!tt || typeof tt !== "object" || !Array.isArray(tt.columns) || !Array.isArray(tt.rows)) add('"table" must be an object with "columns" and "rows", each a list of { "id", "label" }.');
+      else {
+        if (tt.columns.length < 1 || tt.columns.length > TR_LIMITS.columns) add('"table" must have 1 to ' + TR_LIMITS.columns + " columns, not counting the row titles.");
+        if (tt.rows.length < 1 || tt.rows.length > TR_LIMITS.rows) add('"table" must have 1 to ' + TR_LIMITS.rows + " rows.");
+        [["columns", tt.columns, trColumns, trColumnList], ["rows", tt.rows, trRows, trRowList]].forEach(function (entry) {
+          entry[1].forEach(function (h, i) {
+            var where = "table." + entry[0] + "[" + i + "]";
+            if (!h || typeof h.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(h.id)) return add(where + ': "id" is required: letters, digits, _ and -.');
+            if (entry[2][h.id]) add(where + ': duplicate id "' + h.id + '".');
+            entry[2][h.id] = true;
+            entry[3].push(h.id);
+            if (!trShortText(h.label, TR_LIMITS.head)) add(where + ': "label" must be 1 to ' + TR_LIMITS.head + ' characters, such as "id" or "FOLLOW".');
+          });
+        });
+        if (tt.label !== undefined && !trShortText(tt.label, TR_LIMITS.label)) add('"table.label" must be 1 to ' + TR_LIMITS.label + " characters.");
+        if (tt.corner !== undefined && (typeof tt.corner !== "string" || tt.corner.length > TR_LIMITS.label)) add('"table.corner" must be at most ' + TR_LIMITS.label + " characters.");
+      }
+    }
+    if (!trParts) add('A trace needs at least one part at the top level: "stack", "input", "table" or "output".');
+    var trMarks = function (marks, ok, what, where) {
+      if (marks === undefined) return;
+      if (!marks || typeof marks !== "object") return add(where + ": " + what + " marks must be an object.");
+      Object.keys(marks).forEach(function (key) {
+        if (!ok(key)) add(where + ": " + what + ' "' + key + '" does not exist.');
+        if (MARKS.indexOf(marks[key]) < 0) add(where + ": mark for " + what + ' "' + key + '" must be one of ' + oneOf(MARKS) + ".");
+      });
+    };
+    var trIndex = function (length) {
+      return function (key) {
+        var n = Number(key);
+        return isInt(n) && n >= 0 && n < length;
+      };
+    };
+    sc.steps.forEach(function (step, i) {
+      var where = "steps[" + i + "]";
+      if (!checkStepCommon(step, where)) return;
+      ["stack", "input", "table", "output"].forEach(function (name) {
+        if (step[name] !== undefined && sc[name] === undefined) add(where + ': has a "' + name + '", but the top level declares none.');
+        if (step[name] === undefined && sc[name] !== undefined) add(where + ': the page has a "' + name + '", so every step must say what is in it.');
+      });
+      var s = step.stack;
+      if (s !== undefined && sc.stack !== undefined) {
+        if (!s || !Array.isArray(s.cells)) add(where + ': "stack" must be { "cells": [{ "text": "E" }, ...] }, bottom first.');
+        else {
+          if (s.cells.length > TR_LIMITS.stack) add(where + ": the stack has room for " + TR_LIMITS.stack + " cells at most.");
+          s.cells.forEach(function (cell, n) {
+            if (!cell || !trShortText(cell.text, TR_LIMITS.symbol)) add(where + ": stack cell " + n + ' needs a "text" of 1 to ' + TR_LIMITS.symbol + " characters.");
+            else if (cell.note !== undefined && !trShortText(cell.note, TR_LIMITS.note)) add(where + ": the note on stack cell " + n + " must be 1 to " + TR_LIMITS.note + " characters.");
+          });
+          trMarks(s.marks, trIndex(s.cells.length), "stack cell", where);
+        }
+      }
+      var input = step.input;
+      if (input !== undefined && sc.input !== undefined) {
+        if (!input || !Array.isArray(input.cells)) add(where + ': "input" must be { "cells": [...], "head": n }.');
+        else {
+          if (input.cells.length > TR_LIMITS.tape) add(where + ": the input has room for " + TR_LIMITS.tape + " cells at most.");
+          input.cells.forEach(function (cell, n) {
+            if (!trShortText(cell, TR_LIMITS.symbol)) add(where + ": input cell " + n + " must be 1 to " + TR_LIMITS.symbol + " characters.");
+          });
+          if (input.head !== undefined && (!isInt(input.head) || input.head < 0 || input.head > input.cells.length)) add(where + ': "head" must be 0 to ' + input.cells.length + " (the number of cells means all of it has been read).");
+          trMarks(input.marks, trIndex(input.cells.length), "input cell", where);
+          (input.groups || []).forEach(function (g, n) {
+            if (!g || !isInt(g.from) || !isInt(g.to) || g.from < 0 || g.to < g.from || g.to >= input.cells.length) add(where + ": input group " + n + ' must cover cells that exist, "from" to "to" inclusive.');
+            else if (!trShortText(g.label, TR_LIMITS.group)) add(where + ": input group " + n + ' needs a "label" of 1 to ' + TR_LIMITS.group + " characters.");
+            if (g && g.mark !== undefined && MARKS.indexOf(g.mark) < 0) add(where + ": mark for input group " + n + " must be one of " + oneOf(MARKS) + ".");
+          });
+        }
+      }
+      var t = step.table;
+      if (t !== undefined && sc.table && Array.isArray(sc.table.rows) && Array.isArray(sc.table.columns)) {
+        if (!t || !Array.isArray(t.values) || t.values.length !== sc.table.rows.length) add(where + ': "table.values" must list all ' + sc.table.rows.length + " rows, each with one cell per column (null for one not filled yet).");
+        else {
+          t.values.forEach(function (row, r) {
+            if (!Array.isArray(row) || row.length !== sc.table.columns.length) return add(where + ": table row " + r + " must have " + sc.table.columns.length + " cells.");
+            row.forEach(function (cell, c) {
+              if (cell !== null && (typeof cell !== "string" || cell.length > TR_LIMITS.cell)) add(where + ": table row " + r + " cell " + c + " must be null or a text of at most " + TR_LIMITS.cell + " characters.");
+            });
+          });
+        }
+        if (t) {
+          trMarks(t.rowMarks, function (key) { return !!trRows[key]; }, "row", where);
+          trMarks(t.columnMarks, function (key) { return !!trColumns[key]; }, "column", where);
+          trMarks(t.cellMarks, function (key) {
+            var at = key.indexOf(":");
+            return at > 0 && !!trRows[key.slice(0, at)] && !!trColumns[key.slice(at + 1)];
+          }, 'cell (write it as "rowId:columnId")', where);
+        }
+      }
+      var o = step.output;
+      if (o !== undefined && sc.output !== undefined) {
+        if (!o || !Array.isArray(o.lines)) add(where + ': "output" must be { "lines": [...] }.');
+        else {
+          if (o.lines.length > TR_LIMITS.output) add(where + ": the output has room for " + TR_LIMITS.output + " lines at most.");
+          o.lines.forEach(function (line, n) {
+            if (!trShortText(line, TR_LIMITS.line)) add(where + ": output line " + n + " must be 1 to " + TR_LIMITS.line + " characters.");
+          });
+          trMarks(o.marks, trIndex(o.lines.length), "output line", where);
+        }
+      }
+      if (step.action !== undefined) {
+        if (!step.action || !trShortText(step.action.text, TR_LIMITS.action)) add(where + ': "action" must be { "text": "1 to ' + TR_LIMITS.action + ' characters" }.');
+        else if (step.action.mark !== undefined && MARKS.indexOf(step.action.mark) < 0) add(where + ': the action\'s mark must be one of ' + oneOf(MARKS) + ".");
+      }
       if (step.verdict !== undefined && (!step.verdict || typeof step.verdict.holds !== "boolean" || typeof step.verdict.text !== "string" || !step.verdict.text.trim())) add(where + ': "verdict" must be { "holds": true or false, "text": "the answer in words" }.');
     });
   }
@@ -3686,6 +3925,49 @@ function truthCellSpoken(value) {
 /** The key of one cell in a frame's cell marks: its row (from 0) and its column's id. */
 function truthCellKey(row, column) {
     return row + ":" + column;
+}
+
+/**
+ * Limits and keys for the trace renderer. Single source of truth:
+ *
+ *  - the site's TraceView imports it, and
+ *  - the visualizer kit build transpiles it and inlines it into every generated page
+ *    (scripts/build-visualizer-kit.mjs), so both draw the same trace and accept the same sizes.
+ *
+ * Keep it dependency-free: no imports, and only `export function` / `export const` declarations (the build
+ * strips the `export` keywords). Every top-level name is prefixed (TRACE_, trace) because the kit inlines
+ * all geometry files into one scope.
+ */
+/** Columns of the table, not counting the row titles: an SLR table for the expression grammar has 9 (6 ACTION, 3 GOTO). */
+const TRACE_MAX_COLUMNS = 9;
+/** Rows of the table: the 12 states of that SLR table. */
+const TRACE_MAX_ROWS = 12;
+/** Longest row or column title, such as "Instruction" or "FOLLOW". */
+const TRACE_HEAD_MAX = 12;
+/** Longest text in one table cell, such as "E' → + T E'" or "if i > n goto 7". */
+const TRACE_CELL_MAX = 18;
+/** Cells on the input tape, and the longest text in one of them (a token such as "id" or a lexeme such as "rate"). */
+const TRACE_TAPE_MAX = 16;
+const TRACE_SYMBOL_MAX = 8;
+/** Longest label of a run of input cells (a token's name, such as "num"). */
+const TRACE_GROUP_MAX = 8;
+/** Cells on the stack, and the longest note under one (an activation record's fields, "n = 2, ret ?"). */
+const TRACE_STACK_MAX = 12;
+const TRACE_NOTE_MAX = 22;
+/** Lines of output, and the longest one ("t3 = position + t2", "E' → + T E'"). */
+const TRACE_OUTPUT_MAX = 14;
+const TRACE_LINE_MAX = 32;
+/** The longest action, such as "reduce by E → E + T". */
+const TRACE_ACTION_MAX = 40;
+/** The longest part title, such as "Input" or "Symbol table". */
+const TRACE_LABEL_MAX = 16;
+/** The key of one table cell in a frame's cell marks: its row id and its column id. */
+function traceCellKey(row, column) {
+    return row + ":" + column;
+}
+/** What a screen reader hears for a table cell: "blank" for one not filled yet. */
+function traceCellSpoken(value) {
+    return value == null || value === "" ? "blank" : value;
 }
 
 /*
@@ -5140,6 +5422,221 @@ function createTruthTable(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Trace renderer ───────────────────── */
+
+/**
+ * A compiler pass as the textbook traces it: the action on top, then a stack and an input in one band, then a
+ * table with fixed titles and an output list side by side, and a verdict underneath. Which parts there are comes
+ * from the scenario's top level (stack, input, table, output); every step fills them in.
+ */
+function createTrace(stage, sc) {
+  stage.classList.add("kit-tr-stage");
+  var wrap = el("div", "kit-tr");
+  wrap.setAttribute("aria-hidden", "true");
+  var action = el("p", "kit-tr-action");
+  action.appendChild(el("span", "kit-tr-title", "Action"));
+  var actionText = el("span", "kit-tr-pill");
+  action.appendChild(actionText);
+  wrap.appendChild(action);
+  var vertical = !!(sc.stack && sc.stack.vertical);
+
+  function part(label, className) {
+    var box = el("div", className);
+    box.appendChild(el("span", "kit-tr-title", label));
+    return box;
+  }
+
+  var band = el("div", "kit-tr-band");
+  var lower = el("div", "kit-tr-band");
+  var stackList = null;
+  if (sc.stack) {
+    var stackBox = part(sc.stack.label, vertical ? "kit-tr-part kit-tr-column" : "kit-tr-part kit-tr-row");
+    stackList = el("ol", vertical ? "kit-tr-stack is-vertical" : "kit-tr-stack");
+    stackBox.appendChild(stackList);
+    (vertical ? lower : band).appendChild(stackBox);
+  }
+  var tape = null;
+  if (sc.input) {
+    var inputBox = part(sc.input.label, "kit-tr-part kit-tr-row");
+    tape = el("div", "kit-tr-tape");
+    inputBox.appendChild(tape);
+    band.appendChild(inputBox);
+  }
+  var heads = {};
+  var rowHeads = {};
+  var cells = {};
+  if (sc.table) {
+    var tableBox = el("div", "kit-tr-part kit-tr-column");
+    if (sc.table.label) tableBox.appendChild(el("span", "kit-tr-title", sc.table.label));
+    var scroll = el("div", "kit-tr-scroll");
+    var table = el("table", "kit-tr-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", "kit-tr-corner", sc.table.corner || ""));
+    sc.table.columns.forEach(function (c) {
+      var th = el("th", "kit-tr-head", c.label);
+      heads[c.id] = th;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el("tbody");
+    sc.table.rows.forEach(function (row) {
+      var tr = el("tr");
+      var th = el("th", "kit-tr-head is-row", row.label);
+      rowHeads[row.id] = th;
+      tr.appendChild(th);
+      sc.table.columns.forEach(function (c) {
+        var td = el("td", "kit-tr-cell");
+        cells[traceCellKey(row.id, c.id)] = td;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    tableBox.appendChild(scroll);
+    lower.appendChild(tableBox);
+  }
+  var outputList = null;
+  if (sc.output) {
+    var outputBox = part(sc.output.label, "kit-tr-part kit-tr-column kit-tr-output");
+    outputList = el("ol", "kit-tr-lines");
+    outputBox.appendChild(outputList);
+    lower.appendChild(outputBox);
+  }
+  if (band.childNodes.length) wrap.appendChild(band);
+  if (lower.childNodes.length) wrap.appendChild(lower);
+  var verdict = el("p", "kit-tr-verdict");
+  wrap.appendChild(verdict);
+  stage.appendChild(wrap);
+
+  function markClass(base, mark) {
+    return base + (mark ? " mark-" + mark : "");
+  }
+
+  function update(step, ms) {
+    if (step.action) {
+      action.style.display = "";
+      actionText.textContent = step.action.text;
+      actionText.className = markClass("kit-tr-pill", step.action.mark);
+    } else action.style.display = "none";
+
+    if (stackList) {
+      stackList.textContent = "";
+      var stack = step.stack || { cells: [] };
+      if (!stack.cells.length) stackList.appendChild(el("li", "kit-tr-empty", "empty"));
+      stack.cells.forEach(function (cell, n) {
+        var li = el("li", markClass("kit-tr-sym", (stack.marks || {})[n]));
+        li.appendChild(el("span", null, cell.text));
+        if (cell.note) li.appendChild(el("span", "kit-tr-note", cell.note));
+        stackList.appendChild(li);
+      });
+    }
+
+    if (tape) {
+      tape.textContent = "";
+      var input = step.input || { cells: [] };
+      var count = Math.max(input.cells.length, 1) + 1;
+      tape.style.gridTemplateColumns = "repeat(" + count + ", minmax(2rem, auto))";
+      if (!input.cells.length) tape.appendChild(el("span", "kit-tr-sym is-empty", "ε"));
+      input.cells.forEach(function (cell, n) {
+        var span = el("span", markClass("kit-tr-sym", (input.marks || {})[n]), cell === " " ? "␣" : cell);
+        span.style.gridColumn = String(n + 1);
+        span.style.gridRow = "1";
+        tape.appendChild(span);
+      });
+      if (input.head !== undefined) {
+        var done = input.head >= input.cells.length;
+        var head = el("span", "kit-tr-head-mark", done ? "end" : "▲");
+        head.style.gridColumn = String((done ? input.cells.length : input.head) + 1);
+        head.style.gridRow = "2";
+        tape.appendChild(head);
+      }
+      (input.groups || []).forEach(function (g) {
+        var span = el("span", markClass("kit-tr-group", g.mark), g.label);
+        span.style.gridColumn = g.from + 1 + " / " + (g.to + 2);
+        span.style.gridRow = "3";
+        tape.appendChild(span);
+      });
+    }
+
+    if (sc.table) {
+      var t = step.table || { values: [] };
+      sc.table.columns.forEach(function (c) {
+        heads[c.id].className = markClass("kit-tr-head", (t.columnMarks || {})[c.id]);
+      });
+      sc.table.rows.forEach(function (row, r) {
+        rowHeads[row.id].className = markClass("kit-tr-head is-row", (t.rowMarks || {})[row.id]);
+        sc.table.columns.forEach(function (c, i) {
+          var value = (t.values[r] || [])[i];
+          var blank = value === null || value === undefined || value === "";
+          var mark = (t.cellMarks || {})[traceCellKey(row.id, c.id)] || (blank ? undefined : (t.rowMarks || {})[row.id]);
+          var td = cells[traceCellKey(row.id, c.id)];
+          td.textContent = blank ? "" : value;
+          td.className = markClass("kit-tr-cell" + (blank && !mark ? " is-blank" : ""), mark);
+        });
+      });
+    }
+
+    if (outputList) {
+      outputList.textContent = "";
+      var output = step.output || { lines: [] };
+      if (!output.lines.length) outputList.appendChild(el("li", "kit-tr-empty", "nothing yet"));
+      output.lines.forEach(function (line, n) {
+        var li = el("li", markClass("kit-tr-line", (output.marks || {})[n]));
+        li.appendChild(el("span", "kit-tr-num", String(n + 1)));
+        li.appendChild(document.createTextNode(line));
+        outputList.appendChild(li);
+      });
+    }
+
+    if (step.verdict) {
+      verdict.style.display = "";
+      verdict.className = "kit-tr-verdict" + (step.verdict.holds ? " is-true" : "");
+      verdict.textContent = (step.verdict.holds ? "✓ " : "✕ ") + step.verdict.text;
+    } else verdict.style.display = "none";
+
+    Array.prototype.forEach.call(wrap.querySelectorAll(".kit-tr-pill, .kit-tr-cell, .kit-tr-head, .kit-tr-sym, .kit-tr-line, .kit-tr-group"), function (node) {
+      node.style.transitionDuration = ms + "ms";
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var parts = [];
+      if (step.action) parts.push("Action: " + step.action.text + ".");
+      if (sc.stack && step.stack) {
+        var items = step.stack.cells.slice().reverse().map(function (c) { return c.note ? c.text + " (" + c.note + ")" : c.text; });
+        parts.push(sc.stack.label + ", top first: " + (items.length ? items.join(", ") : "empty") + ".");
+      }
+      if (sc.input && step.input) {
+        var cellsIn = step.input.cells;
+        parts.push(sc.input.label + ": " + (cellsIn.length ? cellsIn.join(" ") : "empty") + ".");
+        if (step.input.head !== undefined) parts.push(step.input.head >= cellsIn.length ? "All of it has been read." : "Next to read: position " + (step.input.head + 1) + ", " + cellsIn[step.input.head] + ".");
+        (step.input.groups || []).forEach(function (g) {
+          parts.push(cellsIn.slice(g.from, g.to + 1).join("") + " is " + g.label + ".");
+        });
+      }
+      if (sc.table && step.table) {
+        var filled = [];
+        sc.table.rows.forEach(function (row, r) {
+          sc.table.columns.forEach(function (c, i) {
+            var value = (step.table.values[r] || [])[i];
+            if (value !== null && value !== undefined && value !== "") filled.push(row.label + ", " + c.label + ": " + traceCellSpoken(value));
+          });
+        });
+        parts.push((sc.table.label || "Table") + ": " + (filled.length ? filled.join("; ") : "nothing filled yet") + ".");
+      }
+      if (sc.output && step.output) parts.push(sc.output.label + ": " + (step.output.lines.length ? step.output.lines.join("; ") : "nothing yet") + ".");
+      if (step.verdict) parts.push(step.verdict.text + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -5200,6 +5697,7 @@ function initVisualizer(root) {
     : sc.kind === "classes" ? createClasses(stage, sc)
     : sc.kind === "automaton" ? createAutomaton(stage, sc)
     : sc.kind === "truth-table" ? createTruthTable(stage, sc)
+    : sc.kind === "trace" ? createTrace(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

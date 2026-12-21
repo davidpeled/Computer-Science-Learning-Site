@@ -6,6 +6,7 @@ import { softwareDesign } from "@cs/software-design";
 import { complexity } from "@cs/complexity";
 import { automata } from "@cs/automata";
 import { logic } from "@cs/logic";
+import { compilation } from "@cs/compilation";
 // @new-field-import
 
 /**
@@ -22,6 +23,7 @@ export const fields: readonly Field[] = [
   complexity,
   automata,
   logic,
+  compilation,
   // @new-field
 ];
 

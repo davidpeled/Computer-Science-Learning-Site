@@ -1,0 +1,15 @@
+{
+  "name": "compilation",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

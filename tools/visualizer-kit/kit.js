@@ -1450,6 +1450,221 @@ function createTruthTable(stage, sc) {
   };
 }
 
+/* ─────────────────────────── Trace renderer ───────────────────── */
+
+/**
+ * A compiler pass as the textbook traces it: the action on top, then a stack and an input in one band, then a
+ * table with fixed titles and an output list side by side, and a verdict underneath. Which parts there are comes
+ * from the scenario's top level (stack, input, table, output); every step fills them in.
+ */
+function createTrace(stage, sc) {
+  stage.classList.add("kit-tr-stage");
+  var wrap = el("div", "kit-tr");
+  wrap.setAttribute("aria-hidden", "true");
+  var action = el("p", "kit-tr-action");
+  action.appendChild(el("span", "kit-tr-title", "Action"));
+  var actionText = el("span", "kit-tr-pill");
+  action.appendChild(actionText);
+  wrap.appendChild(action);
+  var vertical = !!(sc.stack && sc.stack.vertical);
+
+  function part(label, className) {
+    var box = el("div", className);
+    box.appendChild(el("span", "kit-tr-title", label));
+    return box;
+  }
+
+  var band = el("div", "kit-tr-band");
+  var lower = el("div", "kit-tr-band");
+  var stackList = null;
+  if (sc.stack) {
+    var stackBox = part(sc.stack.label, vertical ? "kit-tr-part kit-tr-column" : "kit-tr-part kit-tr-row");
+    stackList = el("ol", vertical ? "kit-tr-stack is-vertical" : "kit-tr-stack");
+    stackBox.appendChild(stackList);
+    (vertical ? lower : band).appendChild(stackBox);
+  }
+  var tape = null;
+  if (sc.input) {
+    var inputBox = part(sc.input.label, "kit-tr-part kit-tr-row");
+    tape = el("div", "kit-tr-tape");
+    inputBox.appendChild(tape);
+    band.appendChild(inputBox);
+  }
+  var heads = {};
+  var rowHeads = {};
+  var cells = {};
+  if (sc.table) {
+    var tableBox = el("div", "kit-tr-part kit-tr-column");
+    if (sc.table.label) tableBox.appendChild(el("span", "kit-tr-title", sc.table.label));
+    var scroll = el("div", "kit-tr-scroll");
+    var table = el("table", "kit-tr-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", "kit-tr-corner", sc.table.corner || ""));
+    sc.table.columns.forEach(function (c) {
+      var th = el("th", "kit-tr-head", c.label);
+      heads[c.id] = th;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el("tbody");
+    sc.table.rows.forEach(function (row) {
+      var tr = el("tr");
+      var th = el("th", "kit-tr-head is-row", row.label);
+      rowHeads[row.id] = th;
+      tr.appendChild(th);
+      sc.table.columns.forEach(function (c) {
+        var td = el("td", "kit-tr-cell");
+        cells[traceCellKey(row.id, c.id)] = td;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    tableBox.appendChild(scroll);
+    lower.appendChild(tableBox);
+  }
+  var outputList = null;
+  if (sc.output) {
+    var outputBox = part(sc.output.label, "kit-tr-part kit-tr-column kit-tr-output");
+    outputList = el("ol", "kit-tr-lines");
+    outputBox.appendChild(outputList);
+    lower.appendChild(outputBox);
+  }
+  if (band.childNodes.length) wrap.appendChild(band);
+  if (lower.childNodes.length) wrap.appendChild(lower);
+  var verdict = el("p", "kit-tr-verdict");
+  wrap.appendChild(verdict);
+  stage.appendChild(wrap);
+
+  function markClass(base, mark) {
+    return base + (mark ? " mark-" + mark : "");
+  }
+
+  function update(step, ms) {
+    if (step.action) {
+      action.style.display = "";
+      actionText.textContent = step.action.text;
+      actionText.className = markClass("kit-tr-pill", step.action.mark);
+    } else action.style.display = "none";
+
+    if (stackList) {
+      stackList.textContent = "";
+      var stack = step.stack || { cells: [] };
+      if (!stack.cells.length) stackList.appendChild(el("li", "kit-tr-empty", "empty"));
+      stack.cells.forEach(function (cell, n) {
+        var li = el("li", markClass("kit-tr-sym", (stack.marks || {})[n]));
+        li.appendChild(el("span", null, cell.text));
+        if (cell.note) li.appendChild(el("span", "kit-tr-note", cell.note));
+        stackList.appendChild(li);
+      });
+    }
+
+    if (tape) {
+      tape.textContent = "";
+      var input = step.input || { cells: [] };
+      var count = Math.max(input.cells.length, 1) + 1;
+      tape.style.gridTemplateColumns = "repeat(" + count + ", minmax(2rem, auto))";
+      if (!input.cells.length) tape.appendChild(el("span", "kit-tr-sym is-empty", "ε"));
+      input.cells.forEach(function (cell, n) {
+        var span = el("span", markClass("kit-tr-sym", (input.marks || {})[n]), cell === " " ? "␣" : cell);
+        span.style.gridColumn = String(n + 1);
+        span.style.gridRow = "1";
+        tape.appendChild(span);
+      });
+      if (input.head !== undefined) {
+        var done = input.head >= input.cells.length;
+        var head = el("span", "kit-tr-head-mark", done ? "end" : "▲");
+        head.style.gridColumn = String((done ? input.cells.length : input.head) + 1);
+        head.style.gridRow = "2";
+        tape.appendChild(head);
+      }
+      (input.groups || []).forEach(function (g) {
+        var span = el("span", markClass("kit-tr-group", g.mark), g.label);
+        span.style.gridColumn = g.from + 1 + " / " + (g.to + 2);
+        span.style.gridRow = "3";
+        tape.appendChild(span);
+      });
+    }
+
+    if (sc.table) {
+      var t = step.table || { values: [] };
+      sc.table.columns.forEach(function (c) {
+        heads[c.id].className = markClass("kit-tr-head", (t.columnMarks || {})[c.id]);
+      });
+      sc.table.rows.forEach(function (row, r) {
+        rowHeads[row.id].className = markClass("kit-tr-head is-row", (t.rowMarks || {})[row.id]);
+        sc.table.columns.forEach(function (c, i) {
+          var value = (t.values[r] || [])[i];
+          var blank = value === null || value === undefined || value === "";
+          var mark = (t.cellMarks || {})[traceCellKey(row.id, c.id)] || (blank ? undefined : (t.rowMarks || {})[row.id]);
+          var td = cells[traceCellKey(row.id, c.id)];
+          td.textContent = blank ? "" : value;
+          td.className = markClass("kit-tr-cell" + (blank && !mark ? " is-blank" : ""), mark);
+        });
+      });
+    }
+
+    if (outputList) {
+      outputList.textContent = "";
+      var output = step.output || { lines: [] };
+      if (!output.lines.length) outputList.appendChild(el("li", "kit-tr-empty", "nothing yet"));
+      output.lines.forEach(function (line, n) {
+        var li = el("li", markClass("kit-tr-line", (output.marks || {})[n]));
+        li.appendChild(el("span", "kit-tr-num", String(n + 1)));
+        li.appendChild(document.createTextNode(line));
+        outputList.appendChild(li);
+      });
+    }
+
+    if (step.verdict) {
+      verdict.style.display = "";
+      verdict.className = "kit-tr-verdict" + (step.verdict.holds ? " is-true" : "");
+      verdict.textContent = (step.verdict.holds ? "✓ " : "✕ ") + step.verdict.text;
+    } else verdict.style.display = "none";
+
+    Array.prototype.forEach.call(wrap.querySelectorAll(".kit-tr-pill, .kit-tr-cell, .kit-tr-head, .kit-tr-sym, .kit-tr-line, .kit-tr-group"), function (node) {
+      node.style.transitionDuration = ms + "ms";
+    });
+  }
+
+  return {
+    update: update,
+    relayout: function () {},
+    describe: function (step) {
+      var parts = [];
+      if (step.action) parts.push("Action: " + step.action.text + ".");
+      if (sc.stack && step.stack) {
+        var items = step.stack.cells.slice().reverse().map(function (c) { return c.note ? c.text + " (" + c.note + ")" : c.text; });
+        parts.push(sc.stack.label + ", top first: " + (items.length ? items.join(", ") : "empty") + ".");
+      }
+      if (sc.input && step.input) {
+        var cellsIn = step.input.cells;
+        parts.push(sc.input.label + ": " + (cellsIn.length ? cellsIn.join(" ") : "empty") + ".");
+        if (step.input.head !== undefined) parts.push(step.input.head >= cellsIn.length ? "All of it has been read." : "Next to read: position " + (step.input.head + 1) + ", " + cellsIn[step.input.head] + ".");
+        (step.input.groups || []).forEach(function (g) {
+          parts.push(cellsIn.slice(g.from, g.to + 1).join("") + " is " + g.label + ".");
+        });
+      }
+      if (sc.table && step.table) {
+        var filled = [];
+        sc.table.rows.forEach(function (row, r) {
+          sc.table.columns.forEach(function (c, i) {
+            var value = (step.table.values[r] || [])[i];
+            if (value !== null && value !== undefined && value !== "") filled.push(row.label + ", " + c.label + ": " + traceCellSpoken(value));
+          });
+        });
+        parts.push((sc.table.label || "Table") + ": " + (filled.length ? filled.join("; ") : "nothing filled yet") + ".");
+      }
+      if (sc.output && step.output) parts.push(sc.output.label + ": " + (step.output.lines.length ? step.output.lines.join("; ") : "nothing yet") + ".");
+      if (step.verdict) parts.push(step.verdict.text + ".");
+      return parts.join(" ") + " " + step.caption;
+    },
+  };
+}
+
 function icon(name) {
   var node = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
   node.innerHTML = ICONS[name];
@@ -1510,6 +1725,7 @@ function initVisualizer(root) {
     : sc.kind === "classes" ? createClasses(stage, sc)
     : sc.kind === "automaton" ? createAutomaton(stage, sc)
     : sc.kind === "truth-table" ? createTruthTable(stage, sc)
+    : sc.kind === "trace" ? createTrace(stage, sc)
     : createDiagram(stage, sc);
 
   var restart = button("Restart", "restart");

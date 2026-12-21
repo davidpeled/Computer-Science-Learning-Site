@@ -52,6 +52,21 @@ import {
   AUTOMATON_Y_MIN,
 } from "../libs/fields/automata/shared/src/visuals/automaton-layout";
 import { TRUTH_CELL_MAX, TRUTH_LABEL_MAX, TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_NOTE_MAX } from "../libs/fields/logic/shared/src/visuals/truth-table-layout";
+import {
+  TRACE_ACTION_MAX,
+  TRACE_CELL_MAX,
+  TRACE_GROUP_MAX,
+  TRACE_HEAD_MAX,
+  TRACE_LABEL_MAX,
+  TRACE_LINE_MAX,
+  TRACE_MAX_COLUMNS,
+  TRACE_MAX_ROWS,
+  TRACE_NOTE_MAX,
+  TRACE_OUTPUT_MAX,
+  TRACE_STACK_MAX,
+  TRACE_SYMBOL_MAX,
+  TRACE_TAPE_MAX,
+} from "../libs/fields/compilation/shared/src/visuals/trace-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -104,6 +119,7 @@ describe("kit build", () => {
     expect(template.match(/function classMapLayout\(/g)).toHaveLength(1);
     expect(template.match(/function automatonLayout\(/g)).toHaveLength(1);
     expect(template.match(/function truthCellText\(/g)).toHaveLength(1);
+    expect(template.match(/function traceCellKey\(/g)).toHaveLength(1);
     expect(template.match(/function bubbleWidthPercent\(/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, "tools/visualizer-kit/kit.js"), "utf8"), "kit.js must not carry its own bubble sizes").not.toMatch(/BUBBLE_(MIN|MAX)\b|BUBBLE_LIFT_REM\s*=/);
     expect(template, "export keywords must be stripped").not.toMatch(/^\s*export\b/m);
@@ -506,6 +522,65 @@ describe("validateScenario", () => {
     expect(cell(TRUTH_CELL_MAX + 1)).toContain(`at most ${TRUTH_CELL_MAX} characters`);
     expect(errors({}, { notes: { 0: "x".repeat(TRUTH_NOTE_MAX) } })).toBe("");
     expect(errors({}, { notes: { 0: "x".repeat(TRUTH_NOTE_MAX + 1) } })).toContain(`at most ${TRUTH_NOTE_MAX} characters`);
+  });
+
+  it("checks trace scenarios: declared parts in every step, marks on what exists, and the same limits as the site's trace-layout.ts", () => {
+    const ok = {
+      kind: "trace",
+      stack: { label: "Stack" },
+      input: { label: "Input" },
+      table: { label: "Parse table", columns: [{ id: "id", label: "id" }, { id: "end", label: "$" }], rows: [{ id: "E", label: "E" }] },
+      output: { label: "Productions" },
+    };
+    const step = (patch = {}) => ({
+      caption: "Expand E.",
+      line: 3,
+      action: { text: "expand E → id", mark: "change" },
+      stack: { cells: [{ text: "$" }, { text: "E", note: "top" }], marks: { 1: "focus" } },
+      input: { cells: ["id", "$"], head: 0, marks: { 0: "focus" }, groups: [{ from: 0, to: 0, label: "id", mark: "settled" }] },
+      table: { values: [["E → id", null]], cellMarks: { "E:id": "focus" }, rowMarks: { E: "focus" }, columnMarks: { id: "focus" } },
+      output: { lines: ["E → id"], marks: { 0: "change" } },
+      verdict: { holds: true, text: "Accepted" },
+      ...patch,
+    });
+    expect(validateScenario({ ...ok, steps: [step()] })).toEqual([]);
+    const errors = (patch, top = {}) => validateScenario({ ...ok, ...top, steps: [step(patch)] }).join("\n");
+
+    expect(errors({ output: undefined })).toMatch(/every step must say what is in it/);
+    expect(errors({}, { output: undefined })).toMatch(/top level declares none/);
+    expect(validateScenario({ kind: "trace", steps: [{ caption: "Hi." }] }).join("\n")).toMatch(/at least one part/);
+    expect(errors({ stack: { cells: [{ text: "$" }], marks: { 3: "focus" } } })).toMatch(/stack cell "3" does not exist/);
+    expect(errors({ input: { cells: ["id"], head: 3 } })).toMatch(/"head" must be 0 to 1/);
+    expect(errors({ input: { cells: ["id"], groups: [{ from: 0, to: 2, label: "id" }] } })).toMatch(/cover cells that exist/);
+    expect(errors({ table: { values: [["a"]] } })).toMatch(/must have 2 cells/);
+    expect(errors({ table: { values: [] } })).toMatch(/must list all 1 rows/);
+    expect(errors({ table: { values: [["a", null]], cellMarks: { "X:id": "focus" } } })).toMatch(/does not exist/);
+    expect(errors({ output: { lines: ["a"], marks: { 0: "bright" } } })).toMatch(/must be one of/);
+    expect(errors({ verdict: { holds: "yes", text: "" } })).toMatch(/"verdict" must be/);
+    expect(errors({}, { table: { ...ok.table, rows: [{ id: "E", label: "E" }, { id: "E", label: "E" }] } })).toMatch(/duplicate id/);
+
+    // The limits are the site's own.
+    const long = (n) => "x".repeat(n);
+    expect(errors({ action: { text: long(TRACE_ACTION_MAX) } })).toBe("");
+    expect(errors({ action: { text: long(TRACE_ACTION_MAX + 1) } })).toContain(`1 to ${TRACE_ACTION_MAX} characters`);
+    expect(errors({ stack: { cells: Array.from({ length: TRACE_STACK_MAX }, () => ({ text: long(TRACE_SYMBOL_MAX), note: long(TRACE_NOTE_MAX) })) } })).toBe("");
+    expect(errors({ stack: { cells: Array.from({ length: TRACE_STACK_MAX + 1 }, () => ({ text: "a" })) } })).toContain(`${TRACE_STACK_MAX} cells at most`);
+    expect(errors({ stack: { cells: [{ text: long(TRACE_SYMBOL_MAX + 1) }] } })).toContain(`1 to ${TRACE_SYMBOL_MAX} characters`);
+    expect(errors({ stack: { cells: [{ text: "a", note: long(TRACE_NOTE_MAX + 1) }] } })).toContain(`1 to ${TRACE_NOTE_MAX} characters`);
+    expect(errors({ input: { cells: Array.from({ length: TRACE_TAPE_MAX + 1 }, () => "a") } })).toContain(`${TRACE_TAPE_MAX} cells at most`);
+    expect(errors({ input: { cells: ["a"], groups: [{ from: 0, to: 0, label: long(TRACE_GROUP_MAX + 1) }] } })).toContain(`1 to ${TRACE_GROUP_MAX} characters`);
+    expect(errors({ table: { values: [[long(TRACE_CELL_MAX), null]] } })).toBe("");
+    expect(errors({ table: { values: [[long(TRACE_CELL_MAX + 1), null]] } })).toContain(`at most ${TRACE_CELL_MAX} characters`);
+    expect(errors({ output: { lines: Array.from({ length: TRACE_OUTPUT_MAX }, () => long(TRACE_LINE_MAX)) } })).toBe("");
+    expect(errors({ output: { lines: Array.from({ length: TRACE_OUTPUT_MAX + 1 }, () => "a") } })).toContain(`${TRACE_OUTPUT_MAX} lines at most`);
+    expect(errors({ output: { lines: [long(TRACE_LINE_MAX + 1)] } })).toContain(`1 to ${TRACE_LINE_MAX} characters`);
+    const wide = (columns, rows) => ({ table: { columns: Array.from({ length: columns }, (_, i) => ({ id: `c${i}`, label: long(TRACE_HEAD_MAX) })), rows: Array.from({ length: rows }, (_, i) => ({ id: `r${i}`, label: "r" })) } });
+    const fill = (columns, rows) => ({ table: { values: Array.from({ length: rows }, () => Array(columns).fill(null)) } });
+    expect(errors(fill(TRACE_MAX_COLUMNS, TRACE_MAX_ROWS), wide(TRACE_MAX_COLUMNS, TRACE_MAX_ROWS))).toBe("");
+    expect(errors(fill(TRACE_MAX_COLUMNS + 1, 1), wide(TRACE_MAX_COLUMNS + 1, 1))).toContain(`1 to ${TRACE_MAX_COLUMNS} columns`);
+    expect(errors(fill(1, TRACE_MAX_ROWS + 1), wide(1, TRACE_MAX_ROWS + 1))).toContain(`1 to ${TRACE_MAX_ROWS} rows`);
+    expect(errors({}, { table: { ...ok.table, columns: [{ id: "id", label: long(TRACE_HEAD_MAX + 1) }, { id: "end", label: "$" }] } })).toContain(`1 to ${TRACE_HEAD_MAX} characters`);
+    expect(errors({}, { output: { label: long(TRACE_LABEL_MAX + 1) } })).toContain(`1 to ${TRACE_LABEL_MAX} characters`);
   });
 
   it("checks a pushdown automaton's stack and a CYK chart, with the same limits as the site's automaton-layout.ts", () => {

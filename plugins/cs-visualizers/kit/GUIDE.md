@@ -17,6 +17,7 @@ Files in this kit (the folder this guide is in):
 | `examples/classes.html` | A finished page for the `classes` kind: a shift planner shown to be NP-complete by a reduction from 3-coloring. |
 | `examples/automaton.html` | A finished page for the `automaton` kind: a number tokenizer read as a four-state DFA. |
 | `examples/truth-table.html` | A finished page for the `truth-table` kind: a rewritten condition checked against the old one, row by row. |
+| `examples/trace.html` | A finished page for the `trace` kind: a search filter tokenizer splitting `age>=18` by longest match. |
 | `recap-template.html` | The page for a **PR recap deck**: several slides, each with its own player. See "Recap decks" below. |
 | `examples/pr-recap.html` | A finished recap deck (a fictional PR with a factory and a decorator). |
 | `validate-scenario.cjs` | Checks a page before you hand it over. Needs Node 16+. |
@@ -391,6 +392,46 @@ Use for **conditions and logic**: a boolean expression and its truth table, two 
 - **`verdict`** says the answer **in words**: `{ "holds": true, "text": "A tautology: true in all 4 rows" }`. `holds: false` draws it plain with ✕ (`"Not equivalent: they differ in row 2"`, `"False: Cy is a counterexample"`). Never let colour alone say true or false.
 - Colour meanings: `focus` the row being worked out; `change` the cell just filled, or the two cells that disagree (a counterexample); `settled` a cell that is final and agrees (a true row of the whole formula, a passed element, a witness); `accent` the columns being compared or the whole formula's column; `dim` rows or literals out of play (a false literal in a clause, rows a pass skips).
 - Use about 6 to 12 steps: the empty table and what it will decide, one step per row (or per cell for the first row, to show the order), and the verdict. For a comparison, stop at the first row where the two differ: one counterexample is enough.
+
+## Scenario: `"kind": "trace"`
+
+Use for **compiler and interpreter passes**, traced the way a compiler textbook traces them: a lexer reading characters and emitting tokens, a parser with its stack, its input and its table (recursive descent, LL(1), shift-reduce, precedence climbing), sets computed round by round (FIRST and FOLLOW, live variables, reaching definitions), a symbol table filling up, code emitted one instruction at a time, and the run-time stack of calls. It has up to four parts, each optional, and which parts the page has never changes; the action on top and a verdict underneath are per step.
+
+```json
+{
+  "kind": "trace",
+  "stack": { "label": "Stack" },
+  "input": { "label": "Input" },
+  "table": {
+    "label": "Parse table",
+    "corner": "",
+    "columns": [{ "id": "num", "label": "num" }, { "id": "plus", "label": "+" }, { "id": "end", "label": "$" }],
+    "rows": [{ "id": "E", "label": "E" }, { "id": "Ep", "label": "E'" }]
+  },
+  "output": { "label": "Productions" },
+  "steps": [
+    {
+      "caption": "E is on top and the next token is num: the table says expand E with E → num E'.",
+      "line": 7,
+      "action": { "text": "expand E → num E'", "mark": "change" },
+      "stack": { "cells": [{ "text": "$" }, { "text": "E" }], "marks": { "1": "focus" } },
+      "input": { "cells": ["num", "+", "num", "$"], "head": 0, "marks": { "0": "focus" } },
+      "table": { "values": [["E → num E'", null, null], [null, "E' → + E", "E' → ε"]], "cellMarks": { "E:num": "focus" } },
+      "output": { "lines": ["E → num E'"], "marks": { "0": "change" } }
+    }
+  ]
+}
+```
+
+- **Parts** are declared once at the top level, and then every step must fill each declared part (and only those):
+  - **`stack`** `{ "label": "Stack" }`, drawn left to right with the top at the right, as in a parser's trace. Add `"vertical": true` for a stack that grows upwards, such as activation records. Each step gives `"stack": { "cells": [{ "text": "E" }, ...], "marks": { "1": "focus" } }`, **bottom first**: at most 12 cells, `text` 1 to 8 characters, and an optional `note` of at most 22 (`"n = 2, ret ?"`).
+  - **`input`** `{ "label": "Input" }`: each step gives `"cells"` (at most 16, each 1 to 8 characters: characters for a lexer, tokens for a parser, with `"$"` at the end), `"head"` (the next cell to read; the number of cells means all of it is read), `"marks"` by index and `"groups"`: brackets under runs of cells, `{ "from": 0, "to": 2, "label": "id", "mark": "settled" }`, for lexemes and their token (label at most 8 characters). A space is drawn as ␣.
+  - **`table`** with `columns` and `rows`, each `{ "id", "label" }` (at most 9 columns and 12 rows; ids are letters, digits, `_` and `-`; labels at most 12 characters, written as in the textbook: `"id"`, `"E'"`, `"FIRST"`, `"B1"`). `corner` titles the row headers (`"State"`). Each step gives `"values"`, every row with one cell per column, a text of at most 18 characters or `null` for a cell not filled yet; `cellMarks` keyed `"rowId:columnId"`, `rowMarks` and `columnMarks`.
+  - **`output`** `{ "label": "Tokens" }`: each step gives `"lines"` (at most 14, each at most 32 characters) and `"marks"` by index. Lines are numbered on the page, so three-address code can jump to "line 4".
+- **`action`** `{ "text": "reduce by T → F", "mark": "change" }` (at most 40 characters) says what the pass does in this step, in the textbook's words: shift, reduce, match, expand, emit, push, pop. Leave it out on the first and last steps.
+- **`verdict`** says the answer **in words** at the end: `{ "holds": true, "text": "Accepted" }`, or `holds: false` for an error (`"Syntax error: no entry for E', *"`). Never let colour alone say accept or reject.
+- Colour meanings: `focus` what the pass looks at (the top of the stack, the next token, the table cell it consults); `change` what it just did (the cell it filled, the line it emitted, the cells it pushed); `settled` what is final (a finished token, a set that will not grow, the accepted input); `accent` the part that is new in the user's change; `dim` what is consumed or out of play (input already read).
+- Use about 8 to 14 steps: one step per move of the pass, not per character, when the run is long; group moves that are the same kind ("shift three tokens") and say so in the caption. Show the stack and input *before* the move, with the move in `action`, as the textbook's trace does.
 
 ## Recap decks (a whole PR as slides)
 
