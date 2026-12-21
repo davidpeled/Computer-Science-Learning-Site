@@ -14,7 +14,7 @@ var CLASS_IDS = ["expspace", "exptime", "pspace", "np", "conp", "nphard", "npc",
 // Mirror TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_LABEL_MAX, TRUTH_CELL_MAX and TRUTH_NOTE_MAX in the site's truth-table-layout.ts; scripts/kit.test.mjs checks they agree.
 var TT_LIMITS = { columns: 8, rows: 16, label: 18, cell: 6, note: 24 };
 // Mirror the TRACE_* limits in the site's trace-layout.ts (Compilation); scripts/kit.test.mjs checks they agree.
-var TR_LIMITS = { columns: 9, rows: 12, head: 12, cell: 18, tape: 16, symbol: 8, group: 8, stack: 12, note: 22, output: 14, line: 32, action: 40, label: 16 };
+var TR_LIMITS = { columns: 9, rows: 12, head: 12, cell: 18, tape: 16, symbol: 8, group: 8, stack: 12, note: 22, output: 14, line: 32, action: 40, label: 20 };
 var CLASS_REGION_ROOM = { l: 2, nl: 2, p: 4, npconp: 2, np: 6, npc: 6, conp: 6, pspace: 6, exptime: 6, expspace: 6, undecidable: 6 };
 
 function validateScenario(sc) {
