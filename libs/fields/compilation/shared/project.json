@@ -1,0 +1,15 @@
+{
+  "name": "compilation-shared",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/shared/src",
+  "projectType": "library",
+  "tags": [
+    "type:field-shared",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

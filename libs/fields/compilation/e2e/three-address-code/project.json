@@ -1,0 +1,17 @@
+{
+  "name": "lesson-three-address-code-e2e",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/e2e/three-address-code/src",
+  "projectType": "application",
+  "tags": [
+    "type:e2e"
+  ],
+  "implicitDependencies": [
+    "lesson-three-address-code"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "e2e": {}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "lesson-lr-parsing",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/lessons/lr-parsing/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

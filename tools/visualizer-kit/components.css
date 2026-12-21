@@ -1660,3 +1660,113 @@ pre {
   font-weight: 600;
 }
 .kit-tt-verdict.is-true { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+
+/* ─────────────────────────── Trace renderer ───────────────────── */
+
+.kit-tr-stage { display: flex; align-items: center; justify-content: center; }
+.kit-tr { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; width: 100%; }
+.kit-tr-band { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 1.25rem 2.5rem; max-width: 100%; }
+.kit-tr-part { display: flex; min-width: 0; max-width: 100%; gap: 0.75rem; }
+.kit-tr-row { align-items: flex-start; }
+.kit-tr-row > .kit-tr-title { margin-top: 0.5rem; }
+.kit-tr-column { flex-direction: column; align-items: center; gap: 0.375rem; }
+.kit-tr-output { align-items: stretch; min-width: 12rem; }
+.kit-tr-title { flex-shrink: 0; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; }
+.kit-tr-action { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.kit-tr-pill, .kit-tr-sym, .kit-tr-cell, .kit-tr-head, .kit-tr-line, .kit-tr-group {
+  font-family: var(--font-mono);
+  /* ">=" is two characters a lexer reads one by one: never draw it as one glyph. */
+  font-variant-ligatures: none;
+  transition-property: background-color, color, box-shadow, border-color;
+  transition-timing-function: ease;
+}
+.kit-tr-pill {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-tr-stack { display: flex; align-items: flex-start; gap: 0.25rem; margin: 0; padding: 0 0 0.25rem 0.25rem; overflow-x: auto; border-left: 2px solid var(--color-ink-soft); list-style: none; }
+.kit-tr-stack.is-vertical { flex-direction: column-reverse; align-items: stretch; min-width: 9rem; padding: 0 0 0.25rem; overflow: visible; border-left: 0; border-bottom: 2px solid var(--color-ink-soft); }
+.kit-tr-sym {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: pre;
+}
+.kit-tr-stack.is-vertical .kit-tr-sym { padding: 0.25rem 0.75rem; }
+.kit-tr-sym.is-empty { color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-note { font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 400; white-space: nowrap; }
+.kit-tr-empty { display: flex; align-items: center; min-height: 2rem; padding: 0 0.5rem; color: var(--color-ink-muted); font-size: 0.875rem; }
+.kit-tr-tape { display: grid; gap: 0.25rem; max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-head-mark { display: flex; justify-content: center; height: 1rem; color: var(--color-ink-soft); font-size: 0.625rem; font-weight: 600; line-height: 1; }
+.kit-tr-group {
+  display: flex;
+  justify-content: center;
+  margin: 0 0.125rem;
+  padding-top: 0.125rem;
+  border-top: 2px solid var(--color-line-strong);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.kit-tr-group.mark-focus { border-color: var(--color-viz-focus); color: var(--color-ink); }
+.kit-tr-group.mark-change { border-color: var(--color-viz-change); color: var(--color-ink); }
+.kit-tr-group.mark-settled { border-color: var(--color-viz-settled); color: var(--color-ink); }
+.kit-tr-group.mark-accent { border-color: var(--color-viz-accent); color: var(--color-ink); }
+.kit-tr-group.mark-dim { border-color: var(--color-line); color: var(--color-ink-muted); }
+.kit-tr-scroll { max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-table { border-collapse: separate; border-spacing: 0.25rem; font-size: 0.875rem; }
+.kit-tr-corner { padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
+.kit-tr-head { padding: 0.25rem 0.5rem; border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 0.8125rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.kit-tr-head.is-row { text-align: left; }
+.kit-tr-cell {
+  height: 2rem;
+  min-width: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.kit-tr-cell.is-blank { background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-lines { display: flex; flex-direction: column; gap: 0.125rem; margin: 0; padding: 0.5rem; border-radius: var(--radius-panel); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); list-style: none; }
+.kit-tr-line { display: flex; gap: 0.75rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); color: var(--color-ink); font-size: 0.875rem; white-space: pre; }
+.kit-tr-num { min-width: 1rem; flex-shrink: 0; opacity: 0.7; text-align: right; }
+.kit-tr-line[class*="mark-"] .kit-tr-num { opacity: 1; }
+.kit-tr-pill.mark-focus, .kit-tr-sym.mark-focus, .kit-tr-cell.mark-focus, .kit-tr-head.mark-focus, .kit-tr-line.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-change, .kit-tr-sym.mark-change, .kit-tr-cell.mark-change, .kit-tr-head.mark-change, .kit-tr-line.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-settled, .kit-tr-sym.mark-settled, .kit-tr-cell.mark-settled, .kit-tr-head.mark-settled, .kit-tr-line.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
+.kit-tr-pill.mark-accent, .kit-tr-sym.mark-accent, .kit-tr-cell.mark-accent, .kit-tr-head.mark-accent, .kit-tr-line.mark-accent { background: var(--color-viz-accent); color: var(--color-accent-ink); box-shadow: none; }
+.kit-tr-pill.mark-dim, .kit-tr-sym.mark-dim, .kit-tr-cell.mark-dim, .kit-tr-head.mark-dim, .kit-tr-line.mark-dim { background: transparent; color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.kit-tr-head.mark-dim, .kit-tr-line.mark-dim { box-shadow: none; }
+.kit-tr-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kit-tr-verdict.is-true { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }

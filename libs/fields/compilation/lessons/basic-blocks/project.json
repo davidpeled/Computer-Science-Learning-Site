@@ -1,0 +1,15 @@
+{
+  "name": "lesson-basic-blocks",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/lessons/basic-blocks/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

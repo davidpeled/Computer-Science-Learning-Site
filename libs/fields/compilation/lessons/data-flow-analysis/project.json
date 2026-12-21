@@ -1,0 +1,15 @@
+{
+  "name": "lesson-data-flow-analysis",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/lessons/data-flow-analysis/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -382,6 +382,48 @@
       ],
       "@cs/lesson-definability": [
         "libs/fields/logic/lessons/definability/src/index.ts"
+      ],
+      "@cs/compilation-shared": [
+        "libs/fields/compilation/shared/src/index.ts"
+      ],
+      "@cs/compilation": [
+        "libs/fields/compilation/field/src/index.ts"
+      ],
+      "@cs/lesson-compiler-phases": [
+        "libs/fields/compilation/lessons/compiler-phases/src/index.ts"
+      ],
+      "@cs/lesson-lexical-analysis": [
+        "libs/fields/compilation/lessons/lexical-analysis/src/index.ts"
+      ],
+      "@cs/lesson-first-and-follow": [
+        "libs/fields/compilation/lessons/first-and-follow/src/index.ts"
+      ],
+      "@cs/lesson-ll1-parsing": [
+        "libs/fields/compilation/lessons/ll1-parsing/src/index.ts"
+      ],
+      "@cs/lesson-lr-parsing": [
+        "libs/fields/compilation/lessons/lr-parsing/src/index.ts"
+      ],
+      "@cs/lesson-syntax-directed-translation": [
+        "libs/fields/compilation/lessons/syntax-directed-translation/src/index.ts"
+      ],
+      "@cs/lesson-type-checking": [
+        "libs/fields/compilation/lessons/type-checking/src/index.ts"
+      ],
+      "@cs/lesson-three-address-code": [
+        "libs/fields/compilation/lessons/three-address-code/src/index.ts"
+      ],
+      "@cs/lesson-activation-records": [
+        "libs/fields/compilation/lessons/activation-records/src/index.ts"
+      ],
+      "@cs/lesson-basic-blocks": [
+        "libs/fields/compilation/lessons/basic-blocks/src/index.ts"
+      ],
+      "@cs/lesson-code-generation": [
+        "libs/fields/compilation/lessons/code-generation/src/index.ts"
+      ],
+      "@cs/lesson-data-flow-analysis": [
+        "libs/fields/compilation/lessons/data-flow-analysis/src/index.ts"
       ]
     }
   }
