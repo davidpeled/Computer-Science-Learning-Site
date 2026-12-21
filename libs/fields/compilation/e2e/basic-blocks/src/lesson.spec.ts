@@ -12,7 +12,12 @@ describeLesson({
   title: "Basic blocks and flow graphs",
   sections: [
     "The idea",
-    "How it works",
+    "Finding the leaders",
+    "Joining them into a flow graph",
+    "What blocks are for",
   ],
-  players: [],
+  players: [
+    { label: "Cutting the code into basic blocks", steps: 12 },
+    { label: "Building the flow graph of the blocks", steps: 9 },
+  ],
 });

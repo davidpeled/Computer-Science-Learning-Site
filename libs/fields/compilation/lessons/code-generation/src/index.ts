@@ -6,7 +6,7 @@ export const codeGeneration = /* @__PURE__ */ defineTopic({
   title: "Code generation",
   summary: "How a code generator turns a basic block into machine instructions, keeping register and address descriptors so it loads each value once and stores only what is still needed.",
   category: "back-end",
-  difficulty: "advanced",
+  difficulty: "deep",
   minutes: 12,
   tags: ["code generation", "register allocation", "getReg", "register descriptor", "address descriptor", "spill", "instruction selection", "machine code", "basic block"],
   load: () => import("./lesson"),

@@ -12,7 +12,12 @@ describeLesson({
   title: "Three-address code",
   sections: [
     "The idea",
-    "How it works",
+    "Flattening an expression",
+    "Conditions become jumps",
+    "Where it goes next",
   ],
-  players: [],
+  players: [
+    { label: "Translating a = b * -c + b * -c into three-address code", steps: 13 },
+    { label: "Translating the condition with backpatching", steps: 12 },
+  ],
 });

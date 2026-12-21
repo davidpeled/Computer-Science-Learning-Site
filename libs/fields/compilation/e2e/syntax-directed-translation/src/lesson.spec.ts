@@ -12,7 +12,12 @@ describeLesson({
   title: "Syntax-directed translation",
   sections: [
     "The idea",
-    "How it works",
+    "Synthesized attributes flow up",
+    "Inherited attributes flow down",
+    "Evaluation order",
   ],
-  players: [],
+  players: [
+    { label: "Annotating the parse tree of 3 * 5 + 4, bottom-up", steps: 10 },
+    { label: "Passing the type of float a, b, c down to the names", steps: 9 },
+  ],
 });

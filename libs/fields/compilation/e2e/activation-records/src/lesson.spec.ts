@@ -12,7 +12,12 @@ describeLesson({
   title: "Activation records",
   sections: [
     "The idea",
-    "How it works",
+    "Watch the stack",
+    "What is in a record",
+    "The calling sequence",
+    "When the stack is not enough",
   ],
-  players: [],
+  players: [
+    { label: "The run-time stack while computing fact(3)", steps: 12 },
+  ],
 });

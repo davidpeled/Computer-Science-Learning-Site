@@ -12,7 +12,11 @@ describeLesson({
   title: "Data-flow analysis",
   sections: [
     "The idea",
-    "How it works",
+    "Watch it reach a fixpoint",
+    "What liveness is for",
+    "One framework, many analyses",
   ],
-  players: [],
+  players: [
+    { label: "Computing the live variables of the loop, round by round", steps: 14 },
+  ],
 });

@@ -12,7 +12,12 @@ describeLesson({
   title: "FIRST and FOLLOW",
   sections: [
     "The idea",
-    "How it works",
+    "Computing FIRST",
+    "Computing FOLLOW",
+    "What the sets are for",
   ],
-  players: [],
+  players: [
+    { label: "Computing the FIRST sets, round by round", steps: 13 },
+    { label: "Computing the FOLLOW sets, round by round", steps: 13 },
+  ],
 });

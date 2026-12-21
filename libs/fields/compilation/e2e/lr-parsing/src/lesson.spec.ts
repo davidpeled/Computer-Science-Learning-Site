@@ -12,7 +12,13 @@ describeLesson({
   title: "LR parsing",
   sections: [
     "The idea",
-    "How it works",
+    "Watch it parse",
+    "Where the states come from",
+    "Finding a syntax error",
+    "SLR, LR(1) and LALR",
   ],
-  players: [],
+  players: [
+    { label: "Parsing id * id + id with the SLR table", steps: 14 },
+    { label: "Parsing id + ), which has an error", steps: 6 },
+  ],
 });

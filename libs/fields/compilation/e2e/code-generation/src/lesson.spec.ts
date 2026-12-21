@@ -12,7 +12,11 @@ describeLesson({
   title: "Code generation",
   sections: [
     "The idea",
-    "How it works",
+    "Watch it generate",
+    "How getReg chooses",
+    "Beyond one block",
   ],
-  players: [],
+  players: [
+    { label: "Generating code for a block with three registers", steps: 13 },
+  ],
 });

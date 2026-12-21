@@ -1,13 +1,13 @@
 ---
 name: visualize-__SLUG__
-description: Use when the user asks to visualize, diagram, animate or explain how __TITLE__ works in code you wrote or changed, for example "show me how the __TITLE_LOWER__ you added works". Produces a self-contained HTML page in the CS learning site's style that plays the concept step by step against the user's real code. TODO: add the situations where this concept usually shows up.
+description: Use when the user asks to visualize, diagram, animate or explain how __TITLE__ works in code you wrote or changed (a lexer, a parser, a checker, a code generator, a pass over an IR), for example "show me how the __TITLE_LOWER__ you added works". Produces a self-contained HTML page in the CS learning site's style that runs the user's real pass on a real input, one move at a time. TODO: add the situations where this concept usually shows up.
 ---
 
-# Visualize: __TITLE__
+# Visualize: __TITLE__ (compilation)
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to __TITLE__. The site's lesson ("__FIELD_TITLE__ / __TITLE__") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `__HUE__`, `{{FIELD_NAME}}` = `__FIELD_TITLE__`, `{{CONCEPT_NAME}}` = `__TITLE__`, scenario `kind` = TODO (`"diagram"` or `"array"`).
+Page settings: `{{FIELD_HUE}}` = `__HUE__`, `{{FIELD_NAME}}` = `__FIELD_TITLE__`, `{{CONCEPT_NAME}}` = `__TITLE__`, scenario `kind` = `"trace"` (or `"tree"` / `"diagram"` when the lesson draws a tree or a graph). The trace format is in the guide's `"kind": "trace"` section.
 
 ## 1. Confirm the concept is really in the change
 

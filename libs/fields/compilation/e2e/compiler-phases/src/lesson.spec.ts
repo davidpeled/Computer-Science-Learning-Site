@@ -12,7 +12,12 @@ describeLesson({
   title: "The phases of a compiler",
   sections: [
     "The idea",
-    "How it works",
+    "One statement, six phases",
+    "What each phase hands on",
+    "Front end and back end",
+    "Where you meet it",
   ],
-  players: [],
+  players: [
+    { label: "One statement through the phases of a compiler", steps: 11 },
+  ],
 });

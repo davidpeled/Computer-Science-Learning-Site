@@ -15,13 +15,7 @@ import { dataFlowAnalysis } from "@cs/lesson-data-flow-analysis";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
-const published: Topic<CompilationCategory>[] = [];
-
-/**
- * Work in progress, in `pnpm dev` only. Production builds drop this list and the
- * lesson code behind it. `pnpm new:topic compilation <category> <slug> "<Title>"` adds lessons here.
- */
-const drafts: Topic<CompilationCategory>[] = [
+const published: Topic<CompilationCategory>[] = [
   compilerPhases,
   lexicalAnalysis,
   firstAndFollow,
@@ -34,6 +28,13 @@ const drafts: Topic<CompilationCategory>[] = [
   basicBlocks,
   codeGeneration,
   dataFlowAnalysis,
+];
+
+/**
+ * Work in progress, in `pnpm dev` only. Production builds drop this list and the
+ * lesson code behind it. `pnpm new:topic compilation <category> <slug> "<Title>"` adds lessons here.
+ */
+const drafts: Topic<CompilationCategory>[] = [
   // @new-topic
 ];
 

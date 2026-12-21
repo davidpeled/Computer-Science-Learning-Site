@@ -91,7 +91,6 @@ const grammarLines = (grammar: Grammar) => grammar.productions.map(showProductio
  * dim = the column not being computed.
  */
 export function recordSets(grammar: Grammar, which: "first" | "follow"): Timeline<TraceFrame> {
-  const shape = setsShape(grammar);
   const first = firstSets(grammar);
   const run: Fixpoint = which === "first" ? first : followSets(grammar, first.sets);
   const rec = createRecorder<TraceFrame>();

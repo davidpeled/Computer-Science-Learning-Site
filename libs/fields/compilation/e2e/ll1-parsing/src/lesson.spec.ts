@@ -12,7 +12,13 @@ describeLesson({
   title: "LL(1) parsing",
   sections: [
     "The idea",
-    "How it works",
+    "Watch it parse",
+    "Filling the table",
+    "Finding a syntax error",
+    "Making a grammar LL(1)",
   ],
-  players: [],
+  players: [
+    { label: "Parsing id + id * id with the LL(1) table", steps: 17 },
+    { label: "Parsing id + * id, which has an error", steps: 8 },
+  ],
 });

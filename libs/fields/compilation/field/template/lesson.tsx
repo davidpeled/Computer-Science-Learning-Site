@@ -1,26 +1,28 @@
 import { Callout, KeyIdea, LessonSection, Prose } from "@cs/design-system";
+import { TraceVisualizer } from "@cs/__FIELD__-shared";
+import { recordRun, SHAPE } from "./timeline";
+
+/** Recorded once when the lesson module loads, not on every render. */
+const RUN = recordRun();
 
 /**
- * Lesson body for "__TITLE__". Once this field has its own frame type and
- * renderer (see libs/fields/algorithms/shared/src/visuals for an example), add a
- * "Watch it work" section with a VisualizerRoot here and in this template.
+ * Lesson body for "__TITLE__". The page header (title, summary, meta) and
+ * prev/next navigation are rendered by the site around this component.
  */
 export default function Lesson() {
   return (
     <>
       <LessonSection id="idea" step={1} title="The idea">
         <Prose>
-          <p>TODO: explain the intuition with an everyday analogy.</p>
+          <p>TODO: explain the idea with an everyday analogy before any definition.</p>
         </Prose>
         <KeyIdea className="mt-6">TODO: the one sentence the reader should remember.</KeyIdea>
       </LessonSection>
 
-      <LessonSection id="details" step={2} title="How it works">
-        <Prose>
-          <p>TODO</p>
-        </Prose>
+      <LessonSection id="watch" step={2} title="Watch it work">
+        <TraceVisualizer label="__TITLE__, step by step" shape={SHAPE} timeline={RUN} />
         <Callout kind="tip" className="mt-6">
-          TODO
+          TODO: where this shows up in real code.
         </Callout>
       </LessonSection>
     </>

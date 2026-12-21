@@ -12,7 +12,14 @@ describeLesson({
   title: "Type checking",
   sections: [
     "The idea",
-    "How it works",
+    "Inserting a conversion",
+    "Rejecting a program",
+    "Which declaration?",
+    "Types beyond numbers",
   ],
-  players: [],
+  players: [
+    { label: "Type checking pos = init + rate * 60", steps: 7 },
+    { label: "Type checking count = total / 2.5", steps: 5 },
+    { label: "Looking names up through nested blocks", steps: 10 },
+  ],
 });

@@ -12,7 +12,13 @@ describeLesson({
   title: "Lexical analysis",
   sections: [
     "The idea",
-    "How it works",
+    "Watch the lexer read",
+    "Your turn: split a line",
+    "Where the table comes from",
+    "Using it well",
   ],
-  players: [],
+  players: [
+    { label: "Splitting if ifx>=10 into tokens, step by step", steps: 21 },
+    { label: "Your text through the lexer, step by step", steps: 19 },
+  ],
 });

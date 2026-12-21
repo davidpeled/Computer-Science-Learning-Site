@@ -26,8 +26,8 @@ export const SHAPE: TraceShape = defineTrace({
 const line = (needle: string) => lineOf(LIVENESS_SOURCE, needle);
 export const LINES = {
   init: [line("const IN = new Map"), line("const OUT = new Map")],
-  out: line("// OUT = IN"),
-  in: line("// IN = use"),
+  out: line("// OUT = ∪"),
+  in: line("// use ∪"),
   loop: line("while (changed)"),
 } as const;
 
