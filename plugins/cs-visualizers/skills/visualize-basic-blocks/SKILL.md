@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain basic blocks, leader
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to basic blocks. The site's lesson ("Compilation / Basic blocks and flow graphs") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Basic blocks and flow graphs`, scenario `kind` = `"trace"` for finding the leaders, `"diagram"` for the flow graph. Make two pages, or one page with the part the change is about.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Basic blocks and flow graphs`, scenario `kind` = `"trace"` for finding the leaders, `"diagram"` for the flow graph. Make two pages, or one page with the part the change is about.
 
 ## 1. Find the pass
 

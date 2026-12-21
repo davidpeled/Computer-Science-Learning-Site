@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain a data-flow analysis
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to data-flow analysis. The site's lesson ("Compilation / Data-flow analysis") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Data-flow analysis`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Data-flow analysis`, scenario `kind` = `"trace"`.
 
 ## 1. Find the analysis
 

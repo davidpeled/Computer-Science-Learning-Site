@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain a type checker, type
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to type checking. The site's lesson ("Compilation / Type checking") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Type checking`, scenario `kind` = `"tree"` to type an expression, or `"trace"` to resolve names through scopes.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Type checking`, scenario `kind` = `"tree"` to type an expression, or `"trace"` to resolve names through scopes.
 
 ## 1. Find the checker
 

@@ -263,7 +263,7 @@ function Output({ label, start, output, style }: { label: string; start: number;
         {output.lines.length === 0 && <li className="px-1.5 py-0.5 text-sm text-ink-muted">nothing yet</li>}
         {output.lines.map((line, index) => (
           <li key={index} className={cn("flex gap-3 rounded-control px-1.5 py-0.5 font-mono text-sm whitespace-pre", LINE[output.marks?.[index] ?? "idle"])} style={style}>
-            <span aria-hidden className="tabular min-w-4 shrink-0 text-right opacity-70">
+            <span aria-hidden className={cn("tabular min-w-4 shrink-0 text-right", !output.marks?.[index] && "opacity-70")}>
               {index + start}
             </span>
             {line}

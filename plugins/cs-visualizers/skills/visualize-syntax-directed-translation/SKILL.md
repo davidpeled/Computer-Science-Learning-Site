@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain how attributes or va
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to syntax-directed translation. The site's lesson ("Compilation / Syntax-directed translation") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Syntax-directed translation`, scenario `kind` = `"tree"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Syntax-directed translation`, scenario `kind` = `"tree"`.
 
 ## 1. Find the rules
 

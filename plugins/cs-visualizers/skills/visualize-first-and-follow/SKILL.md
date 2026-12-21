@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain FIRST and FOLLOW set
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to FIRST and FOLLOW. The site's lesson ("Compilation / FIRST and FOLLOW") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `FIRST and FOLLOW`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `FIRST and FOLLOW`, scenario `kind` = `"trace"`.
 
 ## 1. Find the computation
 

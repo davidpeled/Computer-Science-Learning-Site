@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain the call stack in co
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to the run-time stack. The site's lesson ("Compilation / Activation records") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Activation records`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Activation records`, scenario `kind` = `"trace"`.
 
 ## 1. Find the calls
 

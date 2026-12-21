@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain how code you wrote o
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to intermediate code. The site's lesson ("Compilation / Three-address code") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Three-address code`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Three-address code`, scenario `kind` = `"trace"`.
 
 ## 1. Find the lowering
 

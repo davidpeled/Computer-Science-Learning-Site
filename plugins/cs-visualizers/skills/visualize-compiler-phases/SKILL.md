@@ -7,7 +7,7 @@ description: Use when the user asks to visualize, diagram or explain the pipelin
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to compiler pipelines. The site's lesson ("Compilation / The phases of a compiler") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `The phases of a compiler`, scenario `kind` = `"diagram"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `The phases of a compiler`, scenario `kind` = `"diagram"`.
 
 ## 1. Confirm there is a pipeline
 

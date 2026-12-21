@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain a top-down parser in
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to top-down parsing. The site's lesson ("Compilation / LL(1) parsing") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `LL(1) parsing`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `LL(1) parsing`, scenario `kind` = `"trace"`.
 
 ## 1. Find the parser
 

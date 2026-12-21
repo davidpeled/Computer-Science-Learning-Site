@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain how code you wrote o
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to code generation. The site's lesson ("Compilation / Code generation") is the reference for the idea itself.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Code generation`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Code generation`, scenario `kind` = `"trace"`.
 
 ## 1. Find the generator
 

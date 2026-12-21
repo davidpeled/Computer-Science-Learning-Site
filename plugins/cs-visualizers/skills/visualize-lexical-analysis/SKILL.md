@@ -7,7 +7,7 @@ description: Use when the user asks to visualize or explain a lexer, scanner or 
 
 Follow `../../kit/GUIDE.md` for the page, the scenario format and the writing rules. This file only adds what is specific to lexers. The site's lesson ("Compilation / Lexical analysis") is the reference for the idea itself, and `../../kit/examples/trace.html` is a finished page of exactly this kind.
 
-Page settings: `{{FIELD_HUE}}` = `192`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Lexical analysis`, scenario `kind` = `"trace"`.
+Page settings: `{{FIELD_HUE}}` = `215`, `{{FIELD_NAME}}` = `Compilation`, `{{CONCEPT_NAME}}` = `Lexical analysis`, scenario `kind` = `"trace"`.
 
 ## 1. Find the lexer
 
