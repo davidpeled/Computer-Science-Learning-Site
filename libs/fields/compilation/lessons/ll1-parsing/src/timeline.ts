@@ -27,7 +27,7 @@ export const TABLE: LL1Table = ll1Table(GRAMMAR, first, followSets(GRAMMAR, firs
 export const EXAMPLE = ["id", "+", "id", "*", "id"];
 export const BROKEN = ["id", "+", "*", "id"];
 
-const id = (symbol: string) => ({ "+": "plus", "*": "times", "(": "open", ")": "close", $: "end" })[symbol] ?? symbol.replace("'", "p");
+const id = (symbol: string) => ({ "+": "plus", "*": "times", "(": "open", ")": "close", $: "end" })[symbol] ?? symbol.replaceAll("'", "p");
 
 export const SHAPE: TraceShape = defineTrace({
   stack: { label: "Stack" },

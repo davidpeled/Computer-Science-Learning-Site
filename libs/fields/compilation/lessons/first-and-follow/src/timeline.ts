@@ -20,7 +20,7 @@ import { FIRST_SOURCE, FOLLOW_SOURCE } from "./source";
 
 export const GRAMMAR = LL_GRAMMAR;
 
-const rowId = (symbol: string) => symbol.replace("'", "p");
+const rowId = (symbol: string) => symbol.replaceAll("'", "p");
 
 /** The table: one row per nonterminal, a FIRST and a FOLLOW column. The grammar is listed beside it. */
 export function setsShape(grammar: Grammar): TraceShape {
