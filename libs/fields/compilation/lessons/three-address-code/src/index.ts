@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const threeAddressCode = /* @__PURE__ */ defineTopic({
   slug: "three-address-code",
   title: "Three-address code",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "How a compiler flattens a syntax tree into simple instructions with at most one operator each, stores them as quadruples, and translates && and || into jumps in one pass with backpatching.",
   category: "translation",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "core",
+  minutes: 13,
+  tags: ["three-address code", "intermediate representation", "ir", "temporaries", "quadruples", "triples", "backpatching", "short-circuit evaluation", "jumps", "control flow"],
   load: () => import("./lesson"),
 });

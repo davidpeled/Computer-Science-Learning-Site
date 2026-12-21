@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const syntaxDirectedTranslation = /* @__PURE__ */ defineTopic({
   slug: "syntax-directed-translation",
   title: "Syntax-directed translation",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "How a compiler attaches meaning to a parse: attributes on the nodes of the tree, rules that compute them from their neighbours, synthesized values that flow up and inherited ones that flow down.",
   category: "translation",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "core",
+  minutes: 11,
+  tags: ["syntax-directed definition", "attribute grammar", "synthesized attribute", "inherited attribute", "annotated parse tree", "s-attributed", "l-attributed", "translation scheme", "semantic rules"],
   load: () => import("./lesson"),
 });

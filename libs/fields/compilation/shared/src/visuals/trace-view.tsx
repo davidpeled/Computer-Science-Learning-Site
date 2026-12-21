@@ -76,7 +76,7 @@ export function TraceViewStatic({ shape, frame, className }: TraceViewProps & { 
         <div className="flex max-w-full flex-wrap items-start justify-center gap-x-8 gap-y-5">
           {shape.stack && vertical && frame.stack && <StackColumn label={shape.stack.label} stack={frame.stack} style={color} />}
           {shape.table && frame.table && <Table table={shape.table} frame={frame.table} style={color} />}
-          {shape.output && frame.output && <Output label={shape.output.label} output={frame.output} style={color} />}
+          {shape.output && frame.output && <Output label={shape.output.label} start={shape.output.start ?? 1} output={frame.output} style={color} />}
         </div>
       )}
       {frame.verdict && <Verdict verdict={frame.verdict} />}
@@ -255,7 +255,7 @@ function Table({ table, frame, style }: { table: TraceTableShape; frame: TraceTa
 }
 
 /** What the pass has produced so far, one numbered line each. */
-function Output({ label, output, style }: { label: string; output: TraceOutputFrame; style: CSSProperties }) {
+function Output({ label, start, output, style }: { label: string; start: number; output: TraceOutputFrame; style: CSSProperties }) {
   return (
     <div className="flex min-w-48 flex-col gap-1.5" role="group" aria-label={label}>
       <span className="text-xs font-semibold text-ink-soft">{label}</span>
@@ -263,8 +263,8 @@ function Output({ label, output, style }: { label: string; output: TraceOutputFr
         {output.lines.length === 0 && <li className="px-1.5 py-0.5 text-sm text-ink-muted">nothing yet</li>}
         {output.lines.map((line, index) => (
           <li key={index} className={cn("flex gap-3 rounded-control px-1.5 py-0.5 font-mono text-sm whitespace-pre", LINE[output.marks?.[index] ?? "idle"])} style={style}>
-            <span aria-hidden className="tabular w-4 shrink-0 text-right opacity-70">
-              {index + 1}
+            <span aria-hidden className="tabular min-w-4 shrink-0 text-right opacity-70">
+              {index + start}
             </span>
             {line}
           </li>

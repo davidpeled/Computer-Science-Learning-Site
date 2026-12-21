@@ -20,11 +20,14 @@ export interface Token {
 
 export type BinaryOp = "+" | "-" | "*" | "/";
 
+/** The tokens a node covers, by index, inclusive: set by the parser, so a lesson can bracket the source. */
+export type Span = [from: number, to: number];
+
 export type Expr =
-  | { id: string; kind: "num"; text: string; value: number }
-  | { id: string; kind: "id"; name: string }
-  | { id: string; kind: "neg"; arg: Expr }
-  | { id: string; kind: "bin"; op: BinaryOp; left: Expr; right: Expr };
+  | { id: string; kind: "num"; text: string; value: number; span?: Span }
+  | { id: string; kind: "id"; name: string; span?: Span }
+  | { id: string; kind: "neg"; arg: Expr; span?: Span }
+  | { id: string; kind: "bin"; op: BinaryOp; left: Expr; right: Expr; span?: Span };
 
 export interface Assignment {
   id: string;
@@ -70,31 +73,36 @@ export function parseAssignment(source: string): Assignment {
   // so ids are fixed up afterwards by renumber().
   const unary = (): Expr => {
     const token = peek();
+    const from = pos;
     if (token?.kind === "op" && token.text === "-") {
       pos++;
-      return { id: "", kind: "neg", arg: unary() };
+      const arg = unary();
+      return { id: "", kind: "neg", arg, span: [from, pos - 1] };
     }
     if (token?.kind === "(") {
       pos++;
       const inner = expr();
       expect(")");
+      inner.span = [from, pos - 1];
       return inner;
     }
     if (token?.kind === "id") {
       pos++;
-      return { id: "", kind: "id", name: token.text };
+      return { id: "", kind: "id", name: token.text, span: [from, from] };
     }
     if (token?.kind === "num") {
       pos++;
-      return { id: "", kind: "num", text: token.text, value: Number(token.text) };
+      return { id: "", kind: "num", text: token.text, value: Number(token.text), span: [from, from] };
     }
     throw new SyntaxError(token ? `Unexpected "${token.text}".` : "The expression ends too soon.");
   };
   const level = (ops: string[], operand: () => Expr) => (): Expr => {
+    const from = pos;
     let left = operand();
     while (peek()?.kind === "op" && ops.includes(peek()!.text)) {
       const op = tokens[pos++]!.text as BinaryOp;
-      left = { id: "", kind: "bin", op, left, right: operand() };
+      const right = operand();
+      left = { id: "", kind: "bin", op, left, right, span: [from, pos - 1] };
     }
     return left;
   };

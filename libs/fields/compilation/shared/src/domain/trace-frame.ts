@@ -52,7 +52,8 @@ export interface TraceShape {
   /** Draw a stack, under this title. `vertical` stacks it upwards (activation records); by default it runs left to right, top at the right, as in a parser's trace. */
   stack?: { label: string; vertical?: boolean };
   input?: { label: string };
-  output?: { label: string };
+  /** `start` numbers the lines from it (100, as the textbook numbers three-address code); 1 by default. */
+  output?: { label: string; start?: number };
 }
 
 export interface TraceStackCell {
@@ -143,6 +144,7 @@ export function defineTrace(shape: TraceShape): TraceShape {
   for (const part of [shape.stack, shape.input, shape.output]) {
     if (part && (!part.label || part.label.length > TRACE_LABEL_MAX)) throw new Error(`Part title "${part.label}" must be 1 to ${TRACE_LABEL_MAX} characters.`);
   }
+  if (shape.output?.start !== undefined && (!Number.isInteger(shape.output.start) || shape.output.start < 0)) throw new Error("Output lines are numbered from a whole number.");
   if (!table && !shape.stack && !shape.input && !shape.output) throw new Error("A trace needs at least one part: a stack, an input, a table or an output.");
   return shape;
 }

@@ -712,6 +712,7 @@ function validateScenario(sc) {
       trParts++;
       if (!p || typeof p !== "object" || !trShortText(p.label, TR_LIMITS.label)) add('"' + name + '" must be { "label": "a title of 1 to ' + TR_LIMITS.label + ' characters" }.');
       if (name === "stack" && p && p.vertical !== undefined && typeof p.vertical !== "boolean") add('"stack.vertical" must be true or false.');
+      if (name === "output" && p && p.start !== undefined && (!isInt(p.start) || p.start < 0)) add('"output.start" must be a whole number: the number of the first line.');
     });
     var trRows = {};
     var trColumns = {};

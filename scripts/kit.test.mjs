@@ -581,6 +581,8 @@ describe("validateScenario", () => {
     expect(errors(fill(1, TRACE_MAX_ROWS + 1), wide(1, TRACE_MAX_ROWS + 1))).toContain(`1 to ${TRACE_MAX_ROWS} rows`);
     expect(errors({}, { table: { ...ok.table, columns: [{ id: "id", label: long(TRACE_HEAD_MAX + 1) }, { id: "end", label: "$" }] } })).toContain(`1 to ${TRACE_HEAD_MAX} characters`);
     expect(errors({}, { output: { label: long(TRACE_LABEL_MAX + 1) } })).toContain(`1 to ${TRACE_LABEL_MAX} characters`);
+    expect(errors({}, { output: { label: "Code", start: 100 } })).toBe("");
+    expect(errors({}, { output: { label: "Code", start: 1.5 } })).toMatch(/"output.start" must be a whole number/);
   });
 
   it("checks a pushdown automaton's stack and a CYK chart, with the same limits as the site's automaton-layout.ts", () => {

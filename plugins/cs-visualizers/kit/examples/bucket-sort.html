@@ -1942,7 +1942,7 @@ pre {
 .kit-tr-cell.is-blank { background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-line); }
 .kit-tr-lines { display: flex; flex-direction: column; gap: 0.125rem; margin: 0; padding: 0.5rem; border-radius: var(--radius-panel); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); list-style: none; }
 .kit-tr-line { display: flex; gap: 0.75rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); color: var(--color-ink); font-size: 0.875rem; white-space: pre; }
-.kit-tr-num { width: 1rem; flex-shrink: 0; opacity: 0.7; text-align: right; }
+.kit-tr-num { min-width: 1rem; flex-shrink: 0; opacity: 0.7; text-align: right; }
 .kit-tr-pill.mark-focus, .kit-tr-sym.mark-focus, .kit-tr-cell.mark-focus, .kit-tr-head.mark-focus, .kit-tr-line.mark-focus { background: var(--color-viz-focus); color: var(--color-on-viz); box-shadow: none; }
 .kit-tr-pill.mark-change, .kit-tr-sym.mark-change, .kit-tr-cell.mark-change, .kit-tr-head.mark-change, .kit-tr-line.mark-change { background: var(--color-viz-change); color: var(--color-on-viz); box-shadow: none; }
 .kit-tr-pill.mark-settled, .kit-tr-sym.mark-settled, .kit-tr-cell.mark-settled, .kit-tr-head.mark-settled, .kit-tr-line.mark-settled { background: var(--color-viz-settled); color: var(--color-on-viz); box-shadow: none; }
@@ -3264,6 +3264,7 @@ function validateScenario(sc) {
       trParts++;
       if (!p || typeof p !== "object" || !trShortText(p.label, TR_LIMITS.label)) add('"' + name + '" must be { "label": "a title of 1 to ' + TR_LIMITS.label + ' characters" }.');
       if (name === "stack" && p && p.vertical !== undefined && typeof p.vertical !== "boolean") add('"stack.vertical" must be true or false.');
+      if (name === "output" && p && p.start !== undefined && (!isInt(p.start) || p.start < 0)) add('"output.start" must be a whole number: the number of the first line.');
     });
     var trRows = {};
     var trColumns = {};
@@ -6031,7 +6032,7 @@ function createTrace(stage, sc) {
       if (!output.lines.length) outputList.appendChild(el("li", "kit-tr-empty", "nothing yet"));
       output.lines.forEach(function (line, n) {
         var li = el("li", markClass("kit-tr-line", (output.marks || {})[n]));
-        li.appendChild(el("span", "kit-tr-num", String(n + 1)));
+        li.appendChild(el("span", "kit-tr-num", String(n + (sc.output.start === undefined ? 1 : sc.output.start))));
         li.appendChild(document.createTextNode(line));
         outputList.appendChild(li);
       });

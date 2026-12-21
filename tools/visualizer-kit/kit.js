@@ -1613,7 +1613,7 @@ function createTrace(stage, sc) {
       if (!output.lines.length) outputList.appendChild(el("li", "kit-tr-empty", "nothing yet"));
       output.lines.forEach(function (line, n) {
         var li = el("li", markClass("kit-tr-line", (output.marks || {})[n]));
-        li.appendChild(el("span", "kit-tr-num", String(n + 1)));
+        li.appendChild(el("span", "kit-tr-num", String(n + (sc.output.start === undefined ? 1 : sc.output.start))));
         li.appendChild(document.createTextNode(line));
         outputList.appendChild(li);
       });
