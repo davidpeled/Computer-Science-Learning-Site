@@ -1,0 +1,17 @@
+{
+  "name": "lesson-basic-blocks-e2e",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/e2e/basic-blocks/src",
+  "projectType": "application",
+  "tags": [
+    "type:e2e"
+  ],
+  "implicitDependencies": [
+    "lesson-basic-blocks"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "e2e": {}
+  }
+}

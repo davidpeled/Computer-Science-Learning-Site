@@ -262,13 +262,12 @@ function Output({ label, output, style }: { label: string; output: TraceOutputFr
       <ol className="flex flex-col gap-0.5 rounded-panel bg-surface p-2 ring-1 ring-line ring-inset">
         {output.lines.length === 0 && <li className="px-1.5 py-0.5 text-sm text-ink-muted">nothing yet</li>}
         {output.lines.map((line, index) => (
-          <li
-              key={index} className={cn("flex gap-3 rounded-control px-1.5 py-0.5 font-mono text-sm whitespace-pre", LINE[output.marks?.[index] ?? "idle"])} style={style}>
-              <span aria-hidden className="tabular w-4 shrink-0 text-right opacity-70">
-                {index + 1}
-              </span>
-              {line}
-            </li>
+          <li key={index} className={cn("flex gap-3 rounded-control px-1.5 py-0.5 font-mono text-sm whitespace-pre", LINE[output.marks?.[index] ?? "idle"])} style={style}>
+            <span aria-hidden className="tabular w-4 shrink-0 text-right opacity-70">
+              {index + 1}
+            </span>
+            {line}
+          </li>
         ))}
       </ol>
     </div>

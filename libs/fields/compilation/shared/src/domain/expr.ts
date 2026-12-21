@@ -152,3 +152,101 @@ export function exprTree(e: Expr): TreeShape {
     x.kind === "bin" ? branch(x.id, x.op, node(x.left), node(x.right)) : x.kind === "neg" ? branch(x.id, "-", node(x.arg)) : branch(x.id, nodeLabel(x));
   return defineTree("tree", node(e));
 }
+
+/* ───────────────────────────── Types ───────────────────────────── */
+
+export type BaseType = "int" | "float";
+
+export interface TypedNode {
+  type: BaseType;
+  /** The node's value is an int used where a float is needed: the checker wraps it in inttofloat. */
+  widen?: boolean;
+}
+
+/**
+ * The textbook's type rules for arithmetic: a literal with a fraction is a float, any other an int; a name has
+ * the type the symbol table gives it; an operator on two ints gives an int, and on an int and a float widens the
+ * int and gives a float. Assigning a float to an int is an error (a narrowing the language does not do silently).
+ */
+export function checkTypes(statement: Assignment, symbols: Readonly<Record<string, BaseType>>): { types: Map<string, TypedNode>; error?: string } {
+  const types = new Map<string, TypedNode>();
+  const visit = (e: Expr): BaseType => {
+    if (e.kind === "num") return set(e.id, /\./.test(e.text) ? "float" : "int");
+    if (e.kind === "id") {
+      const type = symbols[e.name];
+      if (!type) throw new TypeError(`${e.name} is not declared.`);
+      return set(e.id, type);
+    }
+    if (e.kind === "neg") return set(e.id, visit(e.arg));
+    const left = visit(e.left);
+    const right = visit(e.right);
+    if (left === right) return set(e.id, left);
+    types.get((left === "int" ? e.left : e.right).id)!.widen = true;
+    return set(e.id, "float");
+  };
+  const set = (id: string, type: BaseType) => {
+    types.set(id, { type });
+    return type;
+  };
+  try {
+    const targetType = symbols[statement.target.name];
+    if (!targetType) throw new TypeError(`${statement.target.name} is not declared.`);
+    set(statement.target.id, targetType);
+    const value = visit(statement.value);
+    if (value === "float" && targetType === "int") return { types, error: `A float cannot be stored in ${statement.target.name}, an int.` };
+    if (value === "int" && targetType === "float") types.get(statement.value.id)!.widen = true;
+    set(statement.id, targetType);
+    return { types };
+  } catch (error) {
+    if (error instanceof TypeError) return { types, error: error.message };
+    throw error;
+  }
+}
+
+/* ───────────────────────── Three-address code ───────────────────────── */
+
+export interface Lowered {
+  /** The instructions, in order: "t1 = rate * 60", "pos = t3". */
+  code: string[];
+  /** The address that holds each node's value: a name, a literal or a temporary. */
+  address: Map<string, string>;
+  /** The instruction (by index) that computed each interior node, for the lesson to point at. */
+  emittedBy: Map<string, number>;
+}
+
+/**
+ * Translates an assignment into three-address code, children first: every operator gets a new temporary
+ * t1, t2, … and an instruction that computes it from its operands' addresses. With `types` (from checkTypes),
+ * an int that must widen gets its own `inttofloat` instruction first, as in the textbook.
+ */
+export function lowerAssignment(statement: Assignment, types?: Map<string, TypedNode>): Lowered {
+  const code: string[] = [];
+  const address = new Map<string, string>();
+  const emittedBy = new Map<string, number>();
+  let temps = 0;
+  const emit = (id: string, rhs: string) => {
+    const t = `t${++temps}`;
+    emittedBy.set(id, code.length);
+    code.push(`${t} = ${rhs}`);
+    return t;
+  };
+  const widen = (e: Expr, place: string) => (types?.get(e.id)?.widen ? emit(`${e.id}:widen`, `inttofloat(${place})`) : place);
+  const visit = (e: Expr): string => {
+    let place: string;
+    if (e.kind === "num") place = e.text;
+    else if (e.kind === "id") place = e.name;
+    else if (e.kind === "neg") place = emit(e.id, `minus ${visit(e.arg)}`);
+    else {
+      const left = visit(e.left);
+      const right = visit(e.right);
+      place = emit(e.id, `${left} ${e.op} ${right}`);
+    }
+    address.set(e.id, place);
+    return widen(e, place);
+  };
+  const value = visit(statement.value);
+  emittedBy.set(statement.id, code.length);
+  code.push(`${statement.target.name} = ${value}`);
+  address.set(statement.target.id, statement.target.name);
+  return { code, address, emittedBy };
+}

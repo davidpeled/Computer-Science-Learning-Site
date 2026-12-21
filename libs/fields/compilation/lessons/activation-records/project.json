@@ -1,0 +1,15 @@
+{
+  "name": "lesson-activation-records",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/lessons/activation-records/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

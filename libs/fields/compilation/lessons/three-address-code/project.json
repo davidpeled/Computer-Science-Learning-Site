@@ -1,0 +1,15 @@
+{
+  "name": "lesson-three-address-code",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/compilation/lessons/three-address-code/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:compilation"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
