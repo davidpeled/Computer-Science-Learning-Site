@@ -7,6 +7,7 @@ export * from "./domain/trace-frame";
 export * from "./domain/grammar";
 export * from "./domain/grammars";
 export * from "./domain/expr";
+export * from "./domain/flow";
 export { lineOf } from "./domain/source-lines";
 export { TraceView, TraceViewStatic, TraceVisualizer, type TraceViewProps, type TraceVisualizerProps } from "./visuals/trace-view";
 export {

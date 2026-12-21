@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const basicBlocks = /* @__PURE__ */ defineTopic({
   slug: "basic-blocks",
   title: "Basic blocks and flow graphs",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "How a compiler cuts three-address code at its leaders into basic blocks, straight runs with one way in and one way out, and joins them into the flow graph where it finds the loops.",
   category: "back-end",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "core",
+  minutes: 10,
+  tags: ["basic block", "leader", "flow graph", "control-flow graph", "cfg", "back edge", "loop", "three-address code", "optimization"],
   load: () => import("./lesson"),
 });

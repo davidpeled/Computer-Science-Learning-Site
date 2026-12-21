@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const dataFlowAnalysis = /* @__PURE__ */ defineTopic({
   slug: "data-flow-analysis",
   title: "Data-flow analysis",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "How a compiler learns facts about every point of a program at once, by solving equations over the flow graph until nothing changes, shown with live variables.",
   category: "back-end",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "advanced",
+  minutes: 12,
+  tags: ["data-flow analysis", "liveness", "live variables", "fixpoint", "reaching definitions", "dead code", "optimization", "flow graph"],
   load: () => import("./lesson"),
 });

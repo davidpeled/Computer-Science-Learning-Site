@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const codeGeneration = /* @__PURE__ */ defineTopic({
   slug: "code-generation",
   title: "Code generation",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "How a code generator turns a basic block into machine instructions, keeping register and address descriptors so it loads each value once and stores only what is still needed.",
   category: "back-end",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "advanced",
+  minutes: 12,
+  tags: ["code generation", "register allocation", "getReg", "register descriptor", "address descriptor", "spill", "instruction selection", "machine code", "basic block"],
   load: () => import("./lesson"),
 });

@@ -32,7 +32,7 @@ export const TRACE_LINE_MAX = 32;
 /** The longest action, such as "reduce by E → E + T". */
 export const TRACE_ACTION_MAX = 40;
 /** The longest part title, such as "Input" or "Symbol table". */
-export const TRACE_LABEL_MAX = 16;
+export const TRACE_LABEL_MAX = 20;
 
 /** The key of one table cell in a frame's cell marks: its row id and its column id. */
 export function traceCellKey(row: string, column: string): string {

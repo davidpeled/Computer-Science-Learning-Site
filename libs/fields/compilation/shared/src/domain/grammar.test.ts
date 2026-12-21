@@ -60,3 +60,15 @@ describe("SLR", () => {
     expect(slrConflicts(slrTable(g)).map((c) => c.actions.map(showAction).join(" / "))).toEqual(["s6 / r5"]);
   });
 });
+
+describe("basic blocks", async () => {
+  const { basicBlocks, flowGraph, leaders, SUM_POSITIVE, useDef } = await import("./flow");
+  it("cut the program at its leaders and join the blocks", () => {
+    expect([...leaders(SUM_POSITIVE).keys()].sort((a, b) => a - b)).toEqual([1, 3, 4, 7, 8, 10]);
+    expect(basicBlocks(SUM_POSITIVE).map((b) => `${b.id}:${b.from}-${b.to}`)).toEqual(["B1:1-2", "B2:3-3", "B3:4-6", "B4:7-7", "B5:8-9", "B6:10-10"]);
+    expect(flowGraph(SUM_POSITIVE).edges.map((e) => `${e.from}>${e.to}`)).toEqual(["B1>B2", "B2>B6", "B2>B3", "B3>B5", "B3>B4", "B4>B5", "B5>B2"]);
+    const b3 = basicBlocks(SUM_POSITIVE)[2]!;
+    expect([...useDef(SUM_POSITIVE, b3).use]).toEqual(["i", "a"]);
+    expect([...useDef(SUM_POSITIVE, b3).def]).toEqual(["t1", "x"]);
+  });
+});

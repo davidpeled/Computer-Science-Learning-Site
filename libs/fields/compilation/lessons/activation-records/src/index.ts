@@ -4,10 +4,10 @@ import { defineTopic } from "@cs/compilation-shared";
 export const activationRecords = /* @__PURE__ */ defineTopic({
   slug: "activation-records",
   title: "Activation records",
-  summary: "TODO: one plain sentence — what will the reader understand after this lesson?",
+  summary: "What a running program keeps for each call: a record on the run-time stack with the arguments, the result, a link to the caller and where to resume, pushed on every call and popped on every return.",
   category: "back-end",
-  difficulty: "intro",
-  minutes: 8,
-  tags: [],
+  difficulty: "core",
+  minutes: 10,
+  tags: ["activation record", "stack frame", "run-time stack", "call stack", "calling sequence", "control link", "access link", "recursion", "heap", "run-time environment"],
   load: () => import("./lesson"),
 });
