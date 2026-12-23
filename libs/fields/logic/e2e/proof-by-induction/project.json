@@ -1,0 +1,17 @@
+{
+  "name": "lesson-proof-by-induction-e2e",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/e2e/proof-by-induction/src",
+  "projectType": "application",
+  "tags": [
+    "type:e2e"
+  ],
+  "implicitDependencies": [
+    "lesson-proof-by-induction"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "e2e": {}
+  }
+}

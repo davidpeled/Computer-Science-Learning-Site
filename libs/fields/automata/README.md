@@ -2,7 +2,7 @@
 
 Automata and formal languages. Three kinds of Nx projects: `shared/` (`@cs/automata-shared`), `field/` (`@cs/automata`: manifest and topic list) and `lessons/<slug>/` (one project per lesson). Paths below are inside `shared/src` unless noted.
 
-- `categories.ts`: Foundations (alphabets, strings and languages), Regular languages (DFA, NFA, the subset construction, minimization, Thompson's construction, the pumping lemma), Context-free languages (pushdown automata, CYK parsing, the pumping lemma for context-free languages), Turing machines (the simulator) and Computability (decidable and recognizable languages, reductions, Rice's theorem)
+- `categories.ts`: Foundations (alphabets, strings and languages), Regular languages (DFA, NFA, the subset construction, minimization, the product construction, Thompson's construction, the pumping lemma), Context-free languages (pushdown automata, CYK parsing, the pumping lemma for context-free languages), Turing machines (the simulator) and Computability (decidable and recognizable languages, reductions, Rice's theorem)
 - `field/src/field.ts`: the manifest (hue 300)
 
 One renderer, the **automaton**:

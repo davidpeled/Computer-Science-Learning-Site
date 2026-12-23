@@ -58,7 +58,7 @@ export default function Lesson() {
           code={{ source: SOUND_SOURCE, lang: "typescript", label: "is-sound.ts" }}
         />
         <Callout kind="note" className="mt-6">
-          The general proof is an induction on the length of the proof. Each line is a hypothesis (true in every row that is in
+          The general proof is an <TextLink to="/logic/proof-by-induction">induction</TextLink> on the length of the proof. Each line is a hypothesis (true in every row that is in
           play), an axiom (a tautology: check A1, A2 and A3 with a truth table) or follows by modus ponens from two earlier lines
           that are already true, and modus ponens never leads from true to false. So every line, the last one included, is true
           in every row in play.

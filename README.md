@@ -13,13 +13,13 @@ Free, visual lessons that explain computer science by playing each idea out one 
 
 Fields so far:
 
-- **Algorithms**: sorting (bubble, merge, quick, bucket), binary search, BFS, DFS, greedy algorithms, graph coloring, dynamic programming and A*.
+- **Algorithms**: sorting (bubble, merge, quick, bucket), binary search, BFS, DFS, greedy algorithms, graph coloring, dynamic programming, A* and loop invariants.
 - **Data Structures**: stack, queue, tree, binary tree, binary search tree, AVL tree, red-black tree, heap, trie, linked list, hash map, graph and union-find.
 - **Design Patterns**: all 23 classic patterns (strategy, observer, visitor, decorator, factory method, builder and the rest), plus pub-sub.
 - **Software Design**: structure, entities, value objects, aggregates, repositories, bounded contexts, componentization, design systems, localization and dependency injection.
-- **Automata**: formal languages, DFAs, NFAs, subset construction, DFA minimization, Thompson's construction and the pumping lemma; pushdown automata, CYK parsing and the pumping lemma for context-free languages; Turing machines, decidable languages, reductions and Rice's theorem.
+- **Automata**: formal languages, DFAs, NFAs, subset construction, DFA minimization, the product construction, Thompson's construction and the pumping lemma; pushdown automata, CYK parsing and the pumping lemma for context-free languages; Turing machines, decidable languages, reductions and Rice's theorem.
 - **Complexity**: Big-O notation, complexity classes (P, NP, co-NP, NP-complete, NP-hard, EXPTIME, L, NL, PSPACE, EXPSPACE) and the halting problem.
-- **Logic**, in the order of the Open University of Israel's course Logic for Computer Science (20466): propositions and connectives, truth tables, equivalence and normal forms, formal proofs, soundness and completeness, compactness; predicates and quantifiers, proofs with quantifiers; theories and their models, Herbrand structures; Gödel's incompleteness theorem, many-sorted and second-order logic, and definability.
+- **Logic**, in the order of the Open University of Israel's course Logic for Computer Science (20466): propositions and connectives, truth tables, equivalence and normal forms, SAT solving, proof by induction, formal proofs, soundness and completeness, compactness; predicates and quantifiers, proofs with quantifiers; theories and their models, Herbrand structures; Gödel's incompleteness theorem, many-sorted and second-order logic, and definability.
 - **Compilation**, following the Open University of Israel's course Compilation (20364) and its textbook, Aho, Lam, Sethi and Ullman's *Compilers: Principles, Techniques, and Tools*: the phases of a compiler, lexical analysis, FIRST and FOLLOW, LL(1) parsing, LR parsing; syntax-directed translation, type checking, three-address code; activation records, basic blocks and flow graphs, code generation and data-flow analysis.
 
 ## Screenshots

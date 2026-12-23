@@ -1,0 +1,15 @@
+{
+  "name": "lesson-sat-solving",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/lessons/sat-solving/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:logic"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "lesson-proof-by-induction",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/logic/lessons/proof-by-induction/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:logic"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -85,6 +85,7 @@ export const LEVELS: Level[] = [
       { to: "/automata/nfa", label: "Nondeterministic finite automata" },
       { to: "/automata/subset-construction", label: "NFA to DFA: the subset construction" },
       { to: "/automata/dfa-minimization", label: "DFA minimization" },
+      { to: "/automata/product-construction", label: "The product construction" },
       { to: "/automata/thompson-construction", label: "Regex to NFA: Thompson's construction" },
       { to: "/automata/pumping-lemma", label: "The pumping lemma" },
     ],
