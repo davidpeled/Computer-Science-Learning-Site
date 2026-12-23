@@ -2,7 +2,7 @@
 
 Three Nx projects: `shared/` (`@cs/algorithms-shared`: everything below except the manifest and lessons), `field/` (`@cs/algorithms`: manifest and topic list) and `lessons/<slug>/` (one project per lesson). Paths below are inside `shared/src` unless noted.
 
-- `categories.ts`: Searching, Sorting and Advanced algorithms, in reading order
+- `categories.ts`: Searching, Sorting, Advanced algorithms and Correctness (loop invariants), in reading order
 - `field/src/field.ts`: the manifest (hue 262, cobalt)
 - `domain/array-frame.ts`: `ArrayFrame` (items with stable ids, marks, pointers, an optional in-play range) plus helpers (`swapItems`, `markAt`, `clearMarks`)
 - `domain/complexity.ts`: the `Complexity` type for the cost table

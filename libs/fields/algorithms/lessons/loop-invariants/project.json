@@ -1,0 +1,15 @@
+{
+  "name": "lesson-loop-invariants",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/algorithms/lessons/loop-invariants/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:algorithms"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

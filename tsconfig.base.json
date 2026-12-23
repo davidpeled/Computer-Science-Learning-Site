@@ -424,6 +424,18 @@
       ],
       "@cs/lesson-data-flow-analysis": [
         "libs/fields/compilation/lessons/data-flow-analysis/src/index.ts"
+      ],
+      "@cs/lesson-sat-solving": [
+        "libs/fields/logic/lessons/sat-solving/src/index.ts"
+      ],
+      "@cs/lesson-product-construction": [
+        "libs/fields/automata/lessons/product-construction/src/index.ts"
+      ],
+      "@cs/lesson-proof-by-induction": [
+        "libs/fields/logic/lessons/proof-by-induction/src/index.ts"
+      ],
+      "@cs/lesson-loop-invariants": [
+        "libs/fields/algorithms/lessons/loop-invariants/src/index.ts"
       ]
     }
   }

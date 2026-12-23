@@ -120,7 +120,8 @@ export default function Lesson() {
           Reading a DNF off any truth table proves that ¬, ∧ and ∨ are enough to write every truth function: the set of
           connectives is <strong>complete</strong>. Since p ∧ q is ¬(p → ¬q) and p ∨ q is ¬p → q, ¬ and → alone are complete
           too, which is why the <TextLink to="/logic/formal-proofs">formal proofs</TextLink> lesson needs no other
-          connectives. CNF, for its part, is the input format of every SAT solver.
+          connectives. CNF, for its part, is the input format of every{" "}
+          <TextLink to="/logic/sat-solving">SAT solver</TextLink>.
         </Callout>
       </LessonSection>
     </>

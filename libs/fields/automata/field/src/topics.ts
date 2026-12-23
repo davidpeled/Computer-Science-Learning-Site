@@ -16,6 +16,7 @@ import { decidableLanguages } from "@cs/lesson-decidable-languages";
 import { reductions } from "@cs/lesson-reductions";
 import { ricesTheorem } from "@cs/lesson-rices-theorem";
 import { chomskyHierarchy } from "@cs/lesson-chomsky-hierarchy";
+import { productConstruction } from "@cs/lesson-product-construction";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -26,6 +27,7 @@ const published: Topic<AutomataCategory>[] = [
   nfa,
   subsetConstruction,
   dfaMinimization,
+  productConstruction,
   thompsonConstruction,
   pumpingLemma,
   pushdownAutomata,
