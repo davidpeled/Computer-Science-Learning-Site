@@ -1,0 +1,15 @@
+{
+  "name": "lesson-temporal-logic",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/formal-verification/lessons/temporal-logic/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:formal-verification"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -78,7 +78,7 @@ export default function Lesson() {
           <p>
             A <strong>translation scheme</strong> writes the rules as actions inside the productions, at the point where
             they run: E → E + T {"{ print('+') }"} prints the expression in postfix as it is parsed. That is how a one-pass
-            compiler, and the course's final project, turns source into code while parsing.
+            compiler turns source into code while parsing.
           </p>
         </Prose>
         <Callout kind="tip" className="mt-6">

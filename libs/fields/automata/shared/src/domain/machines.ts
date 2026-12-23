@@ -1,4 +1,4 @@
-import type { AutomatonShape } from "./automaton-frame";
+import type { AutomatonShape } from "@cs/visualization";
 
 /**
  * Plain finite automata, as data. Lessons run them (and show the code that does) and draw them with an

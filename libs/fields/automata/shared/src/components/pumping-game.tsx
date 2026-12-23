@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Segmented } from "@cs/design-system";
-import { automatonFrame, defineAutomaton } from "../domain/automaton-frame";
+import { AutomatonViewStatic, automatonFrame, defineAutomaton } from "@cs/visualization";
 import { symbols } from "../domain/machines";
 import { SUPERSCRIPTS, pumpParts, type PumpPart } from "../domain/pumping";
-import { AutomatonViewStatic } from "../visuals/automaton-view";
 
 const NO_MACHINE = defineAutomaton([], []);
 const PUMPS = [0, 1, 2, 3];

@@ -1,0 +1,15 @@
+{
+  "name": "formal-verification",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/formal-verification/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:formal-verification"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
