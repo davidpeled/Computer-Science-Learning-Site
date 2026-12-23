@@ -2,7 +2,7 @@
 
 How the text of a program becomes instructions a machine can run. Three kinds of Nx projects: `shared/` (`@cs/compilation-shared`), `field/` (`@cs/compilation`: manifest and topic list) and `lessons/<slug>/` (one project per lesson). Paths below are inside `shared/src` unless noted.
 
-- `categories.ts`: the course of the Open University of Israel, Compilation (20364), and its textbook (Aho, Lam, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed.), in its order: Lexing and parsing (the phases of a compiler, lexical analysis, FIRST and FOLLOW, LL(1) parsing, LR parsing), Translation and meaning (syntax-directed translation, type checking, three-address code) and Run time and code generation (activation records, basic blocks and flow graphs, code generation, data-flow analysis). `field/src/topics.ts` lists the lessons in the same order.
+- `categories.ts`: the categories, in the order of the textbook the lessons follow (Aho, Lam, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed.): Lexing and parsing (the phases of a compiler, lexical analysis, FIRST and FOLLOW, LL(1) parsing, LR parsing), Translation and meaning (syntax-directed translation, type checking, three-address code) and Run time and code generation (activation records, basic blocks and flow graphs, code generation, data-flow analysis). `field/src/topics.ts` lists the lessons in the same order.
 - `field/src/field.ts`: the manifest (hue 215)
 
 One renderer, the **trace**:

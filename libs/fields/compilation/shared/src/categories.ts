@@ -1,11 +1,10 @@
 import { defineCategories, type CategorySlugOf } from "@cs/kernel";
 
 /**
- * Order here is reading order on the field page and in prev/next navigation. It follows the Open University of
- * Israel's course 20364, Compilation, which reads Aho, Lam, Sethi and Ullman's "Compilers: Principles, Techniques,
- * and Tools" in order: the phases of a compiler, lexical analysis, syntax analysis (top-down and bottom-up), then
- * syntax-directed translation, type checking and intermediate code, then run-time environments, code generation
- * and machine-independent optimization.
+ * Order here is reading order on the field page and in prev/next navigation. It follows Aho, Lam, Sethi and
+ * Ullman's "Compilers: Principles, Techniques, and Tools": the phases of a compiler, lexical analysis, syntax
+ * analysis (top-down and bottom-up), then syntax-directed translation, type checking and intermediate code, then
+ * run-time environments, code generation and machine-independent optimization.
  */
 export const compilationCategories = defineCategories([
   {

@@ -1,10 +1,9 @@
 import { defineCategories, type CategorySlugOf } from "@cs/kernel";
 
 /**
- * Order here is reading order on the field page and in prev/next navigation. It follows the units of the Open
- * University of Israel's course 20466, Logic for Computer Science: the propositional language and its calculus,
- * the predicate language and its calculus, model theory and Herbrand structures, then Gödel's incompleteness
- * theorem, many-sorted and second-order logic, and definability.
+ * Order here is reading order on the field page and in prev/next navigation. The propositional language
+ * and its calculus come first, then the predicate language and its calculus, model theory and Herbrand structures,
+ * then Gödel's incompleteness theorem, many-sorted and second-order logic, and definability.
  */
 export const logicCategories = defineCategories([
   {
