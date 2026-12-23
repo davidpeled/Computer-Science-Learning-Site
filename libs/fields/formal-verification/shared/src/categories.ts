@@ -10,7 +10,7 @@ export const formalVerificationCategories = defineCategories([
   {
     slug: "program-proofs",
     title: "Program proofs",
-    summary: "Reasoning about code for every input at once: what a program means, Hoare logic, weakest preconditions and the solvers that finish the proof.",
+    summary: "Reasoning about code for every input at once: what a program means, Hoare logic, weakest preconditions, the solvers that finish the proof, and a verifier checking code that an AI assistant wrote.",
   },
   {
     slug: "model-checking",

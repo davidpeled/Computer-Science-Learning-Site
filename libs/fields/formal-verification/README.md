@@ -2,7 +2,7 @@
 
 How to be sure that a program is right on every run. Three kinds of Nx projects: `shared/` (`@cs/formal-verification-shared`), `field/` (`@cs/formal-verification`: manifest and topic list) and `lessons/<slug>/` (one project per lesson). Paths below are inside `shared/src` unless noted.
 
-- `categories.ts`: Foundations (the introduction, which is about concurrency and interleavings, then transition systems, safety and liveness), Program proofs (program semantics, Hoare logic, weakest preconditions, SMT solving) and Model checking (temporal logic, Büchi automata, binary decision diagrams)
+- `categories.ts`: Foundations (the introduction, which is about concurrency and interleavings, then transition systems, safety and liveness), Program proofs (program semantics, Hoare logic, weakest preconditions, SMT solving, Dafny for LLM-written TypeScript) and Model checking (temporal logic, Büchi automata, binary decision diagrams)
 - `field/src/field.ts`: the manifest (hue 324)
 
 The field has no renderer of its own. States and moves use the **automaton**, proofs line by line and tables of facts use the **trace**, and derivations use the **tree**, all from `@cs/visualization`.
@@ -16,5 +16,7 @@ Code the lessons share:
 - `domain/weakest-precondition.ts`: `weakestPrecondition`, and `obligationsOf` for what is left to prove when there are loops.
 
 `components/fact-table.tsx` has `FactTable`. `field/template/` is what `pnpm new:topic formal-verification …` copies.
+
+The Dafny lesson cannot run Dafny in the browser. Its answers come from real runs of LemmaScript and Dafny (versions in its `source.ts`), and its test backs each one with a search over small bills. Change the code on that page and you have to run the tools again.
 
 Each lesson runs real code (the search, the interpreter, the solver, the diagrams) and records its steps from that run. Its test checks that run against a second way to get the answer where there is one, and that every step fits the renderer.

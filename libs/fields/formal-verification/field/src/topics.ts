@@ -10,6 +10,7 @@ import { smtSolving } from "@cs/lesson-smt-solving";
 import { temporalLogic } from "@cs/lesson-temporal-logic";
 import { buchiAutomata } from "@cs/lesson-buchi-automata";
 import { binaryDecisionDiagrams } from "@cs/lesson-binary-decision-diagrams";
+import { dafnyTypescript } from "@cs/lesson-dafny-typescript";
 // @new-topic-import
 
 /** Lessons readers can see. Move a topic here from `drafts` when it is ready. */
@@ -21,6 +22,7 @@ const published: Topic<FormalVerificationCategory>[] = [
   hoareLogic,
   weakestPreconditions,
   smtSolving,
+  dafnyTypescript,
   temporalLogic,
   buchiAutomata,
   binaryDecisionDiagrams,
