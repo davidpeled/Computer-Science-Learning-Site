@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { automatonFrame, checkAutomatonFrame, defineAutomaton } from "./automaton-frame";
+import { automatonFrame, checkAutomatonFrame, defineAutomaton } from "@cs/visualization";
 import { pumpParts } from "./pumping";
 
 const NONE = defineAutomaton([], []);

@@ -136,7 +136,8 @@ export default function Lesson() {
           </p>
           <p>
             Program verifiers such as Dafny and Frama-C go one step further. You write the invariant next to the loop, and the tool
-            tries to prove Start, Keep and Finish for every input. A sentence that is true but too weak is not enough: “best is one
+            tries to prove Start, Keep and Finish for every input. The rules it uses are{" "}
+            <TextLink to="/formal-verification/hoare-logic">Hoare logic</TextLink>. A sentence that is true but too weak is not enough: “best is one
             of the items” holds on every round and does not say that best is the largest.
           </p>
         </Prose>

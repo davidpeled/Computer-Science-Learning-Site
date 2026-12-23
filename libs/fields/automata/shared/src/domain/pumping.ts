@@ -1,4 +1,4 @@
-import type { TapeGroup } from "./automaton-frame";
+import type { TapeGroup } from "@cs/visualization";
 
 /**
  * Pumping a string, for both pumping lemmas: the regular one cuts s into x y z and repeats y, the context-free

@@ -1,0 +1,15 @@
+{
+  "name": "lesson-interleavings",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/formal-verification/lessons/interleavings/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:formal-verification"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}
