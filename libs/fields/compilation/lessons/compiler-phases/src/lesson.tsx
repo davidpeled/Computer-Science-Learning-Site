@@ -80,8 +80,8 @@ export default function Lesson() {
           <p>
             Phases are a way to think, not always a way to run. A real compiler often makes one <strong>pass</strong> over
             the text that does several phases at once: the parser asks the lexer for one token at a time, and calls the
-            translator each time it recognizes a piece of the grammar. The textbook's compiler, and the one the Open
-            University's course has students write, works that way.
+            translator each time it recognizes a piece of the grammar. The textbook's small compiler
+            works that way.
           </p>
         </Prose>
         <Callout kind="note" className="mt-6">
