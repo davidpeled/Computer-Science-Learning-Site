@@ -1,6 +1,4 @@
-import type { VizMark } from "@cs/visualization";
-import { AUTOMATON_TAPE_MAX } from "../visuals/automaton-layout";
-import { automatonFrame, transitionKey, type AutomatonFrame, type AutomatonResult, type TapeFrame } from "./automaton-frame";
+import { AUTOMATON_TAPE_MAX, automatonFrame, transitionKey, type AutomatonFrame, type AutomatonResult, type TapeFrame, type VizMark } from "@cs/visualization";
 import type { MachineArrow } from "./machines";
 
 /**

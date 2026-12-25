@@ -50,7 +50,7 @@ import {
   AUTOMATON_X_MIN,
   AUTOMATON_Y_MAX,
   AUTOMATON_Y_MIN,
-} from "../libs/fields/automata/shared/src/visuals/automaton-layout";
+} from "../libs/visualization/src/automaton/automaton-layout";
 import { TRUTH_CELL_MAX, TRUTH_LABEL_MAX, TRUTH_MAX_COLUMNS, TRUTH_MAX_ROWS, TRUTH_NOTE_MAX } from "../libs/fields/logic/shared/src/visuals/truth-table-layout";
 import {
   TRACE_ACTION_MAX,
@@ -66,7 +66,7 @@ import {
   TRACE_STACK_MAX,
   TRACE_SYMBOL_MAX,
   TRACE_TAPE_MAX,
-} from "../libs/fields/compilation/shared/src/visuals/trace-layout";
+} from "../libs/visualization/src/trace/trace-layout";
 import { GEOMETRY_FILES, KIT_DIR, buildKit, geometryToPlainJs, tokensToPlainCss } from "./build-visualizer-kit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));

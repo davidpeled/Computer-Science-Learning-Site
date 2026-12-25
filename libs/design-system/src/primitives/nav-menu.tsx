@@ -64,15 +64,17 @@ export interface NavMenuDropdownProps {
   label: string;
   /** The current page belongs to this menu: show the label in the strong ink color. */
   active?: boolean;
+  /** For the menu's item in the row, e.g. to hide it at some widths. */
+  className?: string;
   children: ReactNode;
 }
 
-export function NavMenuDropdown({ label, active, children }: NavMenuDropdownProps) {
+export function NavMenuDropdown({ label, active, className, children }: NavMenuDropdownProps) {
   return (
-    <NavigationMenu.Item>
+    <NavigationMenu.Item className={className}>
       <NavigationMenu.Trigger
         className={cn(
-          "flex items-center gap-1 rounded-control px-3 py-1.5 text-sm font-medium text-ink-muted outline-none select-none",
+          "flex items-center gap-1 rounded-control px-3 py-1.5 text-sm font-medium whitespace-nowrap text-ink-muted outline-none select-none",
           "transition-colors duration-150 ease-out hover-capable:hover:text-ink data-popup-open:text-ink",
           "focus-visible:outline-2 focus-visible:outline-focus",
           active && "text-ink",

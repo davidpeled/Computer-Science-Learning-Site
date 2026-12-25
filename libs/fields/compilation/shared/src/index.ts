@@ -3,13 +3,13 @@
  */
 export { compilationCategories, type CompilationCategory } from "./categories";
 export { defineTopic } from "./define";
-export * from "./domain/trace-frame";
 export * from "./domain/grammar";
 export * from "./domain/grammars";
 export * from "./domain/expr";
 export * from "./domain/flow";
 export { lineOf } from "./domain/source-lines";
-export { TraceView, TraceViewStatic, TraceVisualizer, type TraceViewProps, type TraceVisualizerProps } from "./visuals/trace-view";
+export { FactTable, type FactTableProps } from "./components/fact-table";
+/** The trace renderer lives in @cs/visualization, because formal verification draws with it too. */
 export {
   TRACE_ACTION_MAX,
   TRACE_CELL_MAX,
@@ -25,5 +25,28 @@ export {
   TRACE_SYMBOL_MAX,
   TRACE_TAPE_MAX,
   traceCellSpoken,
-} from "./visuals/trace-layout";
-export { FactTable, type FactTableProps } from "./components/fact-table";
+  type TraceAction,
+  type TraceFrame,
+  type TraceGroup,
+  type TraceHeader,
+  type TraceInputFrame,
+  type TraceOutputFrame,
+  type TraceShape,
+  type TraceStackCell,
+  type TraceStackFrame,
+  type TraceTableFrame,
+  type TraceTableShape,
+  type TraceVerdict,
+  checkTraceFrame,
+  defineTrace,
+  describeTrace,
+  emptyTable,
+  readInput,
+  traceCell,
+  traceCellKey,
+  TraceView,
+  TraceViewStatic,
+  TraceVisualizer,
+  type TraceViewProps,
+  type TraceVisualizerProps,
+} from "@cs/visualization";

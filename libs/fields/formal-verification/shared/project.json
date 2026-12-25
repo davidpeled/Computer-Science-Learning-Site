@@ -1,0 +1,15 @@
+{
+  "name": "formal-verification-shared",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/formal-verification/shared/src",
+  "projectType": "library",
+  "tags": [
+    "type:field-shared",
+    "field:formal-verification"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

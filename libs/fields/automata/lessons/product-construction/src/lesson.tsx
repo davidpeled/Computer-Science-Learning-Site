@@ -83,7 +83,7 @@ export default function Lesson() {
         </Prose>
         <AutomatonVisualizer label="Searching a worker for a run that locks twice, step by step" shape={CHECK_SHAPE} timeline={CHECK} code={{ source: CHECK_SOURCE, lang: "typescript", label: "find-violation.ts" }} />
         <Callout kind="tip" className="mt-6">
-          This is the core of <strong>model checking</strong>. If the search ends without meeting a bad pair, the rule holds on
+          This is the core of <TextLink to="/formal-verification/transition-systems">model checking</TextLink>. If the search ends without meeting a bad pair, the rule holds on
           every run, including the endless ones, because the search visited every pair a run can ever be in. Testing can never tell
           you that.
         </Callout>

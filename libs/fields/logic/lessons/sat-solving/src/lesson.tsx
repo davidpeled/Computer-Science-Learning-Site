@@ -113,7 +113,7 @@ export default function Lesson() {
             None of this changes the worst case. SAT is <TextLink to="/complexity/np-complete">NP-complete</TextLink>, no known
             algorithm is fast on every formula, and small formulas exist that defeat every solver. Problems that come from real
             systems tend to have structure, with many forced moves, and that is what solvers exploit. When rules need numbers or
-            arrays and not only true and false, <strong>SMT solvers</strong> such as Z3 put a SAT solver together with solvers for
+            arrays and not only true and false, <TextLink to="/formal-verification/smt-solving">SMT solvers</TextLink> such as Z3 put a SAT solver together with solvers for
             those.
           </p>
         </Prose>

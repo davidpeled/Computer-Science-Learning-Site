@@ -436,6 +436,45 @@
       ],
       "@cs/lesson-loop-invariants": [
         "libs/fields/algorithms/lessons/loop-invariants/src/index.ts"
+      ],
+      "@cs/formal-verification-shared": [
+        "libs/fields/formal-verification/shared/src/index.ts"
+      ],
+      "@cs/formal-verification": [
+        "libs/fields/formal-verification/field/src/index.ts"
+      ],
+      "@cs/lesson-interleavings": [
+        "libs/fields/formal-verification/lessons/interleavings/src/index.ts"
+      ],
+      "@cs/lesson-transition-systems": [
+        "libs/fields/formal-verification/lessons/transition-systems/src/index.ts"
+      ],
+      "@cs/lesson-safety-and-liveness": [
+        "libs/fields/formal-verification/lessons/safety-and-liveness/src/index.ts"
+      ],
+      "@cs/lesson-program-semantics": [
+        "libs/fields/formal-verification/lessons/program-semantics/src/index.ts"
+      ],
+      "@cs/lesson-hoare-logic": [
+        "libs/fields/formal-verification/lessons/hoare-logic/src/index.ts"
+      ],
+      "@cs/lesson-weakest-preconditions": [
+        "libs/fields/formal-verification/lessons/weakest-preconditions/src/index.ts"
+      ],
+      "@cs/lesson-smt-solving": [
+        "libs/fields/formal-verification/lessons/smt-solving/src/index.ts"
+      ],
+      "@cs/lesson-temporal-logic": [
+        "libs/fields/formal-verification/lessons/temporal-logic/src/index.ts"
+      ],
+      "@cs/lesson-buchi-automata": [
+        "libs/fields/formal-verification/lessons/buchi-automata/src/index.ts"
+      ],
+      "@cs/lesson-binary-decision-diagrams": [
+        "libs/fields/formal-verification/lessons/binary-decision-diagrams/src/index.ts"
+      ],
+      "@cs/lesson-dafny-typescript": [
+        "libs/fields/formal-verification/lessons/dafny-typescript/src/index.ts"
       ]
     }
   }

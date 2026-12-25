@@ -2,7 +2,7 @@
 
 Propositional and first-order logic. Three kinds of Nx projects: `shared/` (`@cs/logic-shared`), `field/` (`@cs/logic`: manifest and topic list) and `lessons/<slug>/` (one project per lesson). Paths below are inside `shared/src` unless noted.
 
-- `categories.ts`: the units of the Open University of Israel's course 20466, Logic for Computer Science, in its order: Propositional logic (propositions and connectives, truth tables, equivalence and normal forms, formal proofs, soundness and completeness, compactness, plus two lessons the course does not have as units: SAT solving with DPLL and proof by induction), Predicate logic (predicates and quantifiers, proofs with quantifiers), Model theory (theories and their models, Herbrand structures) and Limits and extensions (Gödel's incompleteness theorem, many-sorted and second-order logic, definability). `field/src/topics.ts` lists the lessons in the same order.
+- `categories.ts`: the categories, in reading order: Propositional logic (propositions and connectives, truth tables, equivalence and normal forms, SAT solving with DPLL, proof by induction, formal proofs, soundness and completeness, compactness), Predicate logic (predicates and quantifiers, proofs with quantifiers), Model theory (theories and their models, Herbrand structures) and Limits and extensions (Gödel's incompleteness theorem, many-sorted and second-order logic, definability). `field/src/topics.ts` lists the lessons in the same order.
 - `field/src/field.ts`: the manifest (hue 130)
 
 One renderer, the **truth table**:

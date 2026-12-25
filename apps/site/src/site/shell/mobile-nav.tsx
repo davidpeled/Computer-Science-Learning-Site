@@ -6,7 +6,7 @@ import type { NavField } from "./nav-model";
 
 /**
  * The header menu on small screens: the same fields, categories and lessons as the
- * dropdowns, as one scrolling list in a dialog. Hidden from md up.
+ * dropdowns, as one scrolling list in a dialog. Hidden from lg up.
  */
 export function MobileNav({ nav }: { nav: NavField[] }) {
   const [open, setOpen] = useState(false);
@@ -15,7 +15,7 @@ export function MobileNav({ nav }: { nav: NavField[] }) {
 
   return (
     <>
-      <Button intent="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
+      <Button intent="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
         <Menu aria-hidden />
       </Button>
       <ModalDialog open={open} onOpenChange={setOpen} label="Menu">
