@@ -472,6 +472,9 @@
       ],
       "@cs/lesson-binary-decision-diagrams": [
         "libs/fields/formal-verification/lessons/binary-decision-diagrams/src/index.ts"
+      ],
+      "@cs/lesson-dafny-typescript": [
+        "libs/fields/formal-verification/lessons/dafny-typescript/src/index.ts"
       ]
     }
   }
