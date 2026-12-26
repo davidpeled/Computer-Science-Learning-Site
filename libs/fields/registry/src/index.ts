@@ -8,6 +8,7 @@ import { automata } from "@cs/automata";
 import { logic } from "@cs/logic";
 import { compilation } from "@cs/compilation";
 import { formalVerification } from "@cs/formal-verification";
+import { concurrency } from "@cs/concurrency";
 // @new-field-import
 
 /**
@@ -26,6 +27,7 @@ export const fields: readonly Field[] = [
   logic,
   compilation,
   formalVerification,
+  concurrency,
   // @new-field
 ];
 

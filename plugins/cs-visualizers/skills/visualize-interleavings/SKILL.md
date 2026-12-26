@@ -17,7 +17,7 @@ Page settings: `{{FIELD_HUE}}` = `324`, `{{FIELD_NAME}}` = `Formal Verification`
 - **The rule**: one sentence that must be true in the end or all the time ("two visits add two", "at most one holds the lock"). If the code does not say it, take it from a test, a comment or the name, and say that you did.
 - **The protection**, if there is one: a lock, a transaction, an atomic update, a unique index. It removes orders, it does not make the steps faster.
 
-It is something else when the question is how to search the states with a program (`visualize-transition-systems`), or whether a waiting actor ever gets its turn (`visualize-safety-and-liveness`).
+It is something else when the user wants one race explained together with its fix (`visualize-race-conditions`), when the question is how to search the states with a program (`visualize-transition-systems`), or whether a waiting actor ever gets its turn (`visualize-safety-and-liveness`).
 
 ## 2. Scenario outline
 

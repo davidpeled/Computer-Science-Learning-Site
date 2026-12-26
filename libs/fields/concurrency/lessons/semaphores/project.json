@@ -1,0 +1,15 @@
+{
+  "name": "lesson-semaphores",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/concurrency/lessons/semaphores/src",
+  "projectType": "library",
+  "tags": [
+    "type:lesson",
+    "field:concurrency"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

@@ -1728,11 +1728,12 @@ pre {
 .kit-tr-group.mark-settled { border-color: var(--color-viz-settled); color: var(--color-ink); }
 .kit-tr-group.mark-accent { border-color: var(--color-viz-accent); color: var(--color-ink); }
 .kit-tr-group.mark-dim { border-color: var(--color-line); color: var(--color-ink-muted); }
-.kit-tr-scroll { max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-scroll { position: relative; max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
 .kit-tr-table { border-collapse: separate; border-spacing: 0.25rem; font-size: 0.875rem; }
-.kit-tr-corner { padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
+.kit-tr-corner { position: sticky; left: 0; z-index: 1; background: var(--color-surface-sunken); padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
 .kit-tr-head { padding: 0.25rem 0.5rem; border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 0.8125rem; font-weight: 600; text-align: center; white-space: nowrap; }
-.kit-tr-head.is-row { text-align: left; }
+/* Row titles stay in place while a wide table scrolls under them. */
+.kit-tr-head.is-row, .kit-tr-head.is-row.mark-dim { position: sticky; left: 0; z-index: 1; background: var(--color-surface-sunken); text-align: left; }
 .kit-tr-cell {
   height: 2rem;
   min-width: 2.25rem;

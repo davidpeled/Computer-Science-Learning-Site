@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Check, X } from "lucide-react";
 import { cn, type CodeLanguage } from "@cs/design-system";
 import type { VizMark } from "../engine/marks";
@@ -6,7 +6,7 @@ import type { Timeline } from "../engine/timeline";
 import { VisualizerRoot, useCurrentStep, useStepTransitionMs } from "../react/context";
 import { CodeTrace, PlaybackControls, Stage, StepCaption, VizLegend } from "../react/parts";
 import type { TraceAction, TraceFrame, TraceInputFrame, TraceOutputFrame, TraceShape, TraceStackFrame, TraceTableFrame, TraceTableShape, TraceVerdict } from "./trace-frame";
-import { traceCellKey, traceCellSpoken } from "./trace-layout";
+import { traceCellKey, traceCellSpoken, traceScrollLeft } from "./trace-layout";
 
 /** Tailwind needs literal class names, so every mark's classes are spelled out. */
 const CELL: Record<VizMark | "idle", string> = {
@@ -198,14 +198,24 @@ function Input({ label, input, style }: { label: string; input: TraceInputFrame;
 
 /** A table with fixed titles: a parse table, sets per nonterminal, facts per block. */
 function Table({ table, frame, style }: { table: TraceTableShape; frame: TraceTableFrame; style: CSSProperties }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  // On a narrow screen the table scrolls. Follow the cells this step is about, sideways only, so the page stays put.
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    const rightmost = (selector: string) => [...(box?.querySelectorAll<HTMLElement>(selector) ?? [])].sort((a, b) => b.offsetLeft - a.offsetLeft)[0];
+    const cell = rightmost("td[data-active='now']") ?? rightmost("td[data-active='done']");
+    const title = cell?.parentElement?.querySelector<HTMLElement>("th");
+    if (!box || !cell || !title) return;
+    box.scrollLeft = traceScrollLeft(box.scrollLeft, box.clientWidth, title.offsetWidth, cell.offsetLeft, cell.offsetLeft + cell.offsetWidth);
+  }, [frame]);
   return (
     <div className="flex max-w-full min-w-0 flex-col items-center gap-1.5">
       {table.label && <span className="text-xs font-semibold text-ink-soft">{table.label}</span>}
-      <div className="max-w-full overflow-x-auto pb-1">
+      <div ref={scroller} className="relative max-w-full overflow-x-auto pb-1">
         <table className="border-separate border-spacing-1 text-sm" aria-label={table.label ?? "Table"}>
           <thead>
             <tr>
-              <th scope="col" className="px-2 py-1 text-left text-xs font-semibold text-ink-soft">
+              <th scope="col" className="sticky left-0 z-10 bg-surface-sunken px-2 py-1 text-left text-xs font-semibold text-ink-soft">
                 {table.corner ?? <span className="sr-only">Row</span>}
               </th>
               {table.columns.map((column) => (
@@ -225,7 +235,7 @@ function Table({ table, frame, style }: { table: TraceTableShape; frame: TraceTa
               <tr key={row.id}>
                 <th
                   scope="row"
-                  className={cn("rounded-control px-2 text-left font-mono text-xs font-semibold whitespace-nowrap sm:text-sm", HEAD[frame.rowMarks?.[row.id] ?? "idle"])}
+                  className={cn("sticky left-0 z-10 rounded-control bg-surface-sunken px-2 text-left font-mono text-xs font-semibold whitespace-nowrap sm:text-sm", HEAD[frame.rowMarks?.[row.id] ?? "idle"])}
                   style={style}
                 >
                   {row.label}
@@ -234,10 +244,12 @@ function Table({ table, frame, style }: { table: TraceTableShape; frame: TraceTa
                   const value = frame.values[r]?.[c] ?? null;
                   const blank = value === null || value === "";
                   // A row's mark colors the cells that hold something: a blank cell stays blank.
-                  const mark = frame.cellMarks?.[traceCellKey(row.id, column.id)] ?? (blank ? undefined : frame.rowMarks?.[row.id]);
+                  const own = frame.cellMarks?.[traceCellKey(row.id, column.id)];
+                  const mark = own ?? (blank ? undefined : frame.rowMarks?.[row.id]);
                   return (
                     <td
                       key={column.id}
+                      data-active={own === "focus" || own === "change" ? "now" : own === "settled" ? "done" : undefined}
                       className={cn(
                         "tabular h-8 min-w-9 rounded-control px-2 text-center font-mono text-xs whitespace-nowrap ring-1 ring-inset sm:text-sm",
                         blank && !mark ? "bg-surface-sunken ring-line" : CELL[mark ?? "idle"],

@@ -1,0 +1,15 @@
+{
+  "name": "concurrency",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fields/concurrency/field/src",
+  "projectType": "library",
+  "tags": [
+    "type:field",
+    "field:concurrency"
+  ],
+  "targets": {
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

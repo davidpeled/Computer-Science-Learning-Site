@@ -43,3 +43,13 @@ export function traceCellKey(row: string, column: string): string {
 export function traceCellSpoken(value: string | null | undefined): string {
   return value == null || value === "" ? "blank" : value;
 }
+
+/**
+ * Where to scroll a table that is wider than its box, so that the cell a step is about can be seen beside the row
+ * titles, which stay in place. Leaves the scroll position alone when the cell is in view already.
+ */
+export function traceScrollLeft(scrollLeft: number, boxWidth: number, titleWidth: number, cellLeft: number, cellRight: number): number {
+  if (cellLeft < scrollLeft + titleWidth) return Math.max(0, cellLeft - titleWidth);
+  if (cellRight > scrollLeft + boxWidth) return cellRight - boxWidth;
+  return scrollLeft;
+}

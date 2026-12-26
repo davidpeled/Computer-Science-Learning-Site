@@ -22,6 +22,7 @@ Fields so far:
 - **Logic**: propositions and connectives, truth tables, equivalence and normal forms, SAT solving, proof by induction, formal proofs, soundness and completeness, compactness; predicates and quantifiers, proofs with quantifiers; theories and their models, Herbrand structures; Gödel's incompleteness theorem, many-sorted and second-order logic, and definability.
 - **Compilation**, following Aho, Lam, Sethi and Ullman's *Compilers: Principles, Techniques, and Tools*: the phases of a compiler, lexical analysis, FIRST and FOLLOW, LL(1) parsing, LR parsing; syntax-directed translation, type checking, three-address code; activation records, basic blocks and flow graphs, code generation and data-flow analysis.
 - **Formal Verification**: an introduction with interleavings and race conditions, transition systems, safety and liveness; program semantics, Hoare logic, weakest preconditions, SMT solving and Dafny for LLM-written TypeScript; temporal logic, Büchi automata and binary decision diagrams.
+- **Concurrency**: the event loop and async/await, race conditions; locks and deadlock; semaphores and producer-consumer queues.
 
 ## Screenshots
 

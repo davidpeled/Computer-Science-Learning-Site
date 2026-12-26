@@ -1493,10 +1493,11 @@ function createTrace(stage, sc) {
   var heads = {};
   var rowHeads = {};
   var cells = {};
+  var scroll = null;
   if (sc.table) {
     var tableBox = el("div", "kit-tr-part kit-tr-column");
     if (sc.table.label) tableBox.appendChild(el("span", "kit-tr-title", sc.table.label));
-    var scroll = el("div", "kit-tr-scroll");
+    scroll = el("div", "kit-tr-scroll");
     var table = el("table", "kit-tr-table");
     var thead = el("thead");
     var hr = el("tr");
@@ -1605,6 +1606,24 @@ function createTrace(stage, sc) {
           td.className = markClass("kit-tr-cell" + (blank && !mark ? " is-blank" : ""), mark);
         });
       });
+      // On a narrow screen the table scrolls. Follow the rightmost cell this step marks, sideways only: one that is
+      // looked at or changes, or else one that is done.
+      var now = null;
+      var finished = null;
+      sc.table.rows.forEach(function (row) {
+        sc.table.columns.forEach(function (c) {
+          var mark = (t.cellMarks || {})[traceCellKey(row.id, c.id)];
+          var td = cells[traceCellKey(row.id, c.id)];
+          if (mark === "focus" || mark === "change") {
+            if (!now || td.offsetLeft > now.offsetLeft) now = td;
+          } else if (mark === "settled" && (!finished || td.offsetLeft > finished.offsetLeft)) finished = td;
+        });
+      });
+      var active = now || finished;
+      if (active) {
+        var titleWidth = rowHeads[sc.table.rows[0].id].offsetWidth;
+        scroll.scrollLeft = traceScrollLeft(scroll.scrollLeft, scroll.clientWidth, titleWidth, active.offsetLeft, active.offsetLeft + active.offsetWidth);
+      }
     }
 
     if (outputList) {

@@ -475,6 +475,30 @@
       ],
       "@cs/lesson-dafny-typescript": [
         "libs/fields/formal-verification/lessons/dafny-typescript/src/index.ts"
+      ],
+      "@cs/concurrency-shared": [
+        "libs/fields/concurrency/shared/src/index.ts"
+      ],
+      "@cs/concurrency": [
+        "libs/fields/concurrency/field/src/index.ts"
+      ],
+      "@cs/lesson-event-loop": [
+        "libs/fields/concurrency/lessons/event-loop/src/index.ts"
+      ],
+      "@cs/lesson-race-conditions": [
+        "libs/fields/concurrency/lessons/race-conditions/src/index.ts"
+      ],
+      "@cs/lesson-locks": [
+        "libs/fields/concurrency/lessons/locks/src/index.ts"
+      ],
+      "@cs/lesson-deadlock": [
+        "libs/fields/concurrency/lessons/deadlock/src/index.ts"
+      ],
+      "@cs/lesson-semaphores": [
+        "libs/fields/concurrency/lessons/semaphores/src/index.ts"
+      ],
+      "@cs/lesson-producer-consumer": [
+        "libs/fields/concurrency/lessons/producer-consumer/src/index.ts"
       ]
     }
   }

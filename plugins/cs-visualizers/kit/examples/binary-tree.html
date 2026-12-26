@@ -1921,11 +1921,12 @@ pre {
 .kit-tr-group.mark-settled { border-color: var(--color-viz-settled); color: var(--color-ink); }
 .kit-tr-group.mark-accent { border-color: var(--color-viz-accent); color: var(--color-ink); }
 .kit-tr-group.mark-dim { border-color: var(--color-line); color: var(--color-ink-muted); }
-.kit-tr-scroll { max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
+.kit-tr-scroll { position: relative; max-width: 100%; overflow-x: auto; padding-bottom: 0.25rem; }
 .kit-tr-table { border-collapse: separate; border-spacing: 0.25rem; font-size: 0.875rem; }
-.kit-tr-corner { padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
+.kit-tr-corner { position: sticky; left: 0; z-index: 1; background: var(--color-surface-sunken); padding: 0.25rem 0.5rem; color: var(--color-ink-soft); font-size: 0.75rem; font-weight: 600; text-align: left; }
 .kit-tr-head { padding: 0.25rem 0.5rem; border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 0.8125rem; font-weight: 600; text-align: center; white-space: nowrap; }
-.kit-tr-head.is-row { text-align: left; }
+/* Row titles stay in place while a wide table scrolls under them. */
+.kit-tr-head.is-row, .kit-tr-head.is-row.mark-dim { position: sticky; left: 0; z-index: 1; background: var(--color-surface-sunken); text-align: left; }
 .kit-tr-cell {
   height: 2rem;
   min-width: 2.25rem;
@@ -4145,6 +4146,17 @@ function traceCellKey(row, column) {
 function traceCellSpoken(value) {
     return value == null || value === "" ? "blank" : value;
 }
+/**
+ * Where to scroll a table that is wider than its box, so that the cell a step is about can be seen beside the row
+ * titles, which stay in place. Leaves the scroll position alone when the cell is in view already.
+ */
+function traceScrollLeft(scrollLeft, boxWidth, titleWidth, cellLeft, cellRight) {
+    if (cellLeft < scrollLeft + titleWidth)
+        return Math.max(0, cellLeft - titleWidth);
+    if (cellRight > scrollLeft + boxWidth)
+        return cellRight - boxWidth;
+    return scrollLeft;
+}
 
 /*
  * Player and renderers for standalone concept visualizations.
@@ -5641,10 +5653,11 @@ function createTrace(stage, sc) {
   var heads = {};
   var rowHeads = {};
   var cells = {};
+  var scroll = null;
   if (sc.table) {
     var tableBox = el("div", "kit-tr-part kit-tr-column");
     if (sc.table.label) tableBox.appendChild(el("span", "kit-tr-title", sc.table.label));
-    var scroll = el("div", "kit-tr-scroll");
+    scroll = el("div", "kit-tr-scroll");
     var table = el("table", "kit-tr-table");
     var thead = el("thead");
     var hr = el("tr");
@@ -5753,6 +5766,24 @@ function createTrace(stage, sc) {
           td.className = markClass("kit-tr-cell" + (blank && !mark ? " is-blank" : ""), mark);
         });
       });
+      // On a narrow screen the table scrolls. Follow the rightmost cell this step marks, sideways only: one that is
+      // looked at or changes, or else one that is done.
+      var now = null;
+      var finished = null;
+      sc.table.rows.forEach(function (row) {
+        sc.table.columns.forEach(function (c) {
+          var mark = (t.cellMarks || {})[traceCellKey(row.id, c.id)];
+          var td = cells[traceCellKey(row.id, c.id)];
+          if (mark === "focus" || mark === "change") {
+            if (!now || td.offsetLeft > now.offsetLeft) now = td;
+          } else if (mark === "settled" && (!finished || td.offsetLeft > finished.offsetLeft)) finished = td;
+        });
+      });
+      var active = now || finished;
+      if (active) {
+        var titleWidth = rowHeads[sc.table.rows[0].id].offsetWidth;
+        scroll.scrollLeft = traceScrollLeft(scroll.scrollLeft, scroll.clientWidth, titleWidth, active.offsetLeft, active.offsetLeft + active.offsetWidth);
+      }
     }
 
     if (outputList) {
